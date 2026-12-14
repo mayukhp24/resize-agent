@@ -2,16 +2,19 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-13 by Claude (repo scaffold)
+**Last updated:** 2026-12-15 by Mayukh (Ubuntu testbed installed)
 
 ## Where we are
 - Zeroth review: done.
 - Design fixed (see DECISIONS.md). Feasibility check discussed with faculty in Nov 2026.
 - Repo created; no code or experiments yet.
+- Testbed OS done: Ubuntu 26.04.1 LTS dual-booted on the laptop (see SETUP.md, D-008). Kubernetes not installed yet.
+- Dated history of what's been done: [TRACKER.md](TRACKER.md).
 
 ## This week's goal
 Week-1 proof of concept, to remove the big technical unknowns:
-- [ ] kind cluster on Kubernetes 1.35+ running on the laptop, cgroup v2 confirmed
+- [x] Native Linux on the laptop (Ubuntu 26.04.1 LTS, dual-boot)
+- [ ] Kubernetes 1.35+ cluster running on the laptop, cgroup v2 confirmed (kubeadm agreed in principle; plan before installing)
 - [ ] Resize a pod in place with `kubectl patch pod ... --subresource resize` and see `memory.max` / `cpu.max` change
 - [ ] Java: `jcmd <pid> VM.set_flag SoftMaxHeapSize <bytes>` works inside the pod (JDK image, ZGC)
 - [ ] Python: `kill -TTIN` / `-TTOU` changes Gunicorn worker count inside the pod
@@ -20,7 +23,7 @@ Week-1 proof of concept, to remove the big technical unknowns:
 ## Who is on what
 | Person | Working on |
 |---|---|
-| Mayukh | _TBD_ |
+| Mayukh | Testbed: Ubuntu done; Kubernetes setup next |
 | Netra | _TBD_ |
 
 ## Blockers

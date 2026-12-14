@@ -49,3 +49,10 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Decision:** one x86 EC2 instance (e.g. m7i-flex.large), same stack, scaled-down pods, ~5–8 test runs. Test the laptop-trained model without retraining.
 - **Why:** shows results aren't laptop artifacts, at low cost.
 - **Status:** active
+
+## D-008: Testbed OS is native Ubuntu, dual-booted on the laptop  (2026-12-14)
+- **Decision:** run the testbed on Ubuntu 26.04.1 LTS installed natively next to Windows 11 on the laptop's NVMe (100 GiB ext4 root), not inside WSL2 or a VM.
+- **Why:** WSL2 runs Linux inside a Hyper-V VM whose memory Windows grows and reclaims on its own and whose CPUs Windows schedules. That puts an extra layer between a pod's cgroup limits and the real hardware, which is exactly what we measure. Native Linux gives a plain cgroup v2 host and matches the Ubuntu-on-EC2 setup for the AWS run (D-007).
+- **Alternatives considered:** WSL2 + kind (simpler, but the VM layer above); a second SSD for Linux (extra cost and delay); shrinking Windows with encryption still on (Windows would free only 34 GB).
+- **Note:** to make room, Windows device encryption (BitLocker) on C: was turned off; re-encrypt or wipe before the laptop goes for repair or sale. The cluster tool is a separate decision still to be made: kubeadm is agreed in principle, while D-004, `CLAUDE.md` and `SETUP.md` still say kind.
+- **Status:** active

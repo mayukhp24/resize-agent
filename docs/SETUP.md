@@ -6,15 +6,17 @@ Fill in every _TBD_ before the pilot sweep.
 ## Hardware
 | Item | Value |
 |---|---|
+| Model | HyperX OMEN Gaming Laptop 15-ga0xxx |
 | CPU | Intel i7-14650HX |
 | RAM | 24 GB DDR5 |
+| Disk | One NVMe SSD, 954 GB (second M.2 slot empty) |
 | GPU | RTX 5060 mobile (not needed for training; models are CPU tree models) |
 | Power / thermal | Plugged in, other apps closed, log CPU frequency during runs |
 
 ## Software
 | Item | Version | Notes |
 |---|---|---|
-| OS | _TBD_ | Ubuntu 24.04 planned (native or WSL2); must use cgroup v2 |
+| OS | Ubuntu 26.04.1 LTS desktop (amd64) | Native dual-boot with Windows 11 Home, installed 2026-12-15 (see below and D-008). Kernel: _TBD_ (record `uname -r`). Must use cgroup v2: check not run yet |
 | Docker | _TBD_ | |
 | kind | _TBD_ | |
 | Kubernetes | _TBD_ (≥ 1.35) | in-place pod resize is stable from 1.35 |
@@ -25,6 +27,45 @@ Fill in every _TBD_ before the pilot sweep.
 | k6 | _TBD_ | constant-arrival-rate load |
 | Python ML env | _TBD_ | LightGBM / XGBoost, pandas |
 
+Docker / kind rows: the cluster tool is not decided yet. kubeadm is agreed in principle and will be planned before
+anything is installed; this table and the steps below will be updated then.
+
+## Dual-boot install (done 2026-12-15)
+Ubuntu was written to a USB stick with Rufus (ISO mode) and installed with the installer's **Manual installation**.
+
+| Partition | Size | Use |
+|---|---|---|
+| nvme0n1p1 | 512 MB | EFI system partition (Windows' existing one), mounted as `/boot/efi`, **not formatted** |
+| nvme0n1p2 | small | Microsoft reserved (MSR) |
+| nvme0n1p3 | 852.29 GB | Windows C: (NTFS) |
+| nvme0n1p5 | 100 GiB (107.37 GB) | Ubuntu `/` (ext4) |
+| nvme0n1p4 | 1.06 GB | Windows Recovery |
+
+- Boot loader installed on `nvme0n1` (the internal disk, not the USB). GRUB shows a menu at power-on: Ubuntu is the
+  default after about 10 s; pick Windows Boot Manager for Windows. Both boot.
+- Secure Boot left on. No Ubuntu disk encryption. No third-party / NVIDIA drivers. Ubuntu Pro skipped.
+- Hostname `mayukh24-HyperX-OMEN`, user `mayukh24`. `sudo apt update && sudo apt full-upgrade -y` run after first boot.
+- Firmware boot menu if needed: Esc, then F9.
+
+### Windows side (changed to make room)
+- **Device encryption (BitLocker) on C: is off.** It was turned off so C: could be shrunk. Re-encrypt or wipe the
+  laptop before it goes for repair or sale.
+- Hibernation and Fast Startup are off (`powercfg /h off`). Keep them off: a hibernated Windows leaves NTFS in a
+  state Linux shouldn't touch.
+- The page file and System Protection were turned off during the shrink. Check they are back on in Windows.
+
+### Gotchas we hit
+- **Windows Shrink stuck (34 GB, then 0)** even with hibernation, page file and restore points off, a big game
+  uninstalled and `defrag C: /X` run. The real cause showed up only in Linux: `sudo ntfsresize -i -f /dev/nvme0n1p3`
+  reported ~14,600 "extra cluster in $Bitmap" accounting errors. **Fix:** in Windows run `chkdsk C: /f` and reboot
+  (twice, as ntfsresize says). After that Windows Shrink offered 69 GB more.
+- With BitLocker partitions present, the Ubuntu installer only installs alongside Windows into space that is
+  **already unallocated**; it would not shrink C: itself. Shrink in Windows Disk Management first.
+- "Install Ubuntu alongside Windows Boot Manager" asked to resize a partition; Manual installation was clearer.
+- Clock: Ubuntu keeps the hardware clock in UTC and Windows in local time, so Windows can show the wrong time after
+  booting Ubuntu. If it does, in Windows (admin):
+  `reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f`
+
 ## Checks
 ```bash
 stat -fc %T /sys/fs/cgroup/        # expect: cgroup2fs
@@ -32,7 +73,8 @@ kubectl version                    # server ≥ v1.35
 ```
 
 ## Steps
-_To be written as the week-1 proof of concept is done._
+_To be written as the week-1 proof of concept is done. The cluster steps below still assume kind and will be
+rewritten once the cluster tool is decided._
 
 1. Create cluster: `kind create cluster --config manifests/kind-config.yaml` (_TBD_)
 2. Deploy test app: _TBD_

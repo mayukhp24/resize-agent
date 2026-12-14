@@ -1,0 +1,20 @@
+# Progress tracker
+
+A dated record of what has been done, for our own reference and to show faculty.
+One row per piece of work that was finished (or a decision that was made). Oldest first: **add new rows at the bottom.**
+Dates are India time (IST). Keep each row to one line; the details go in `LOG.md`, `DECISIONS.md` or `SETUP.md`.
+
+| Date | What was done | Who | Details |
+|---|---|---|---|
+| Nov 2026 | Zeroth review done and design fixed; feasibility check discussed with faculty | Mayukh, Netra | [DECISIONS.md](DECISIONS.md) D-001 to D-007 |
+| 2026-12-13 | Shared GitHub repo set up: folder layout, docs, project brief | Mayukh | [LOG.md](LOG.md) |
+| 2026-12-14 | Timeline set to about one month, aiming for mid-January 2027 | Mayukh | |
+| 2026-12-14 | Testbed decided: native Ubuntu dual-booted on the laptop, not WSL2 | Mayukh | [DECISIONS.md](DECISIONS.md) D-008 |
+| 2026-12-14 | Ubuntu 26.04.1 LTS installer USB written (Rufus, ISO mode) | Mayukh | [SETUP.md](SETUP.md) |
+| 2026-12-14 | Tried to free disk space in Windows: Shrink gave 34 GB, then 0 | Mayukh | [LOG.md](LOG.md) |
+| 2026-12-15 | Windows device encryption (BitLocker) on C: turned off so the disk could be shrunk | Mayukh | [SETUP.md](SETUP.md) |
+| 2026-12-15 | Found the real blocker (NTFS `$Bitmap` errors), fixed with `chkdsk /f`, freed 100 GB | Mayukh | [LOG.md](LOG.md) |
+| 2026-12-15 | Ubuntu 26.04.1 LTS installed alongside Windows (100 GiB), fully updated | Mayukh | [SETUP.md](SETUP.md) |
+| 2026-12-15 | Dual-boot verified: GRUB menu boots both Ubuntu and Windows | Mayukh | [SETUP.md](SETUP.md) |
+
+What comes next is in [STATUS.md](STATUS.md).
