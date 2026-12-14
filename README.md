@@ -22,6 +22,7 @@ and builds a **resize-aware agent** that makes them use it safely:
 |---|---|
 | `docs/STATUS.md` | Where the project is right now, this week's goal, who is on what. **Read this first.** |
 | `docs/LOG.md` | Dated entries: each experiment, failure, workaround and result |
+| `docs/TRACKER.md` | One-line dated record of what's been done, for us and for faculty |
 | `docs/DECISIONS.md` | Design choices and why (useful for review panels) |
 | `docs/SETUP.md` | Exact testbed setup on the laptop |
 | `CLAUDE.md` | Short brief so any Claude session starts with full context |
@@ -38,7 +39,7 @@ The laptop is the only testbed, so everything that runs, runs there. GitHub is t
 
 1. **Never commit to `main` directly.** One branch per task, merged through a pull request, so both of us see every change.
 2. **Update `docs/STATUS.md` at the end of every work session.** That replaces sharing Claude chats.
-3. **Add a `docs/LOG.md` entry** for every experiment or failure, even a failed one.
+3. **Add a `docs/LOG.md` entry** for every experiment or failure, even a failed one, and a one-line row in `docs/TRACKER.md` for anything finished.
 4. **Use GitHub Issues as the to-do list**, each assigned to one person.
 5. **Commit raw results** under `experiments/results/<YYYY-MM-DD>_<short-name>/`, with a `meta.md` naming the commit that produced them.
 
