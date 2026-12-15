@@ -16,7 +16,7 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
 ## This week's goal
 Week-1 proof of concept, to remove the big technical unknowns:
 - [x] Native Linux on the laptop (Ubuntu 26.04.1 LTS, dual-boot)
-- [ ] Kubernetes 1.37 cluster running on the laptop (kubeadm, plan agreed in D-009; install scripts next)
+- [ ] Kubernetes 1.37 cluster running on the laptop (kubeadm, D-009; install scripts in `scripts/cluster/`, pre-checks passed)
 - [ ] Resize a pod in place with `kubectl patch pod ... --subresource resize` and see `memory.max` / `cpu.max` change
 - [ ] Java: `jcmd <pid> VM.set_flag SoftMaxHeapSize <bytes>` works inside the pod (JDK image, ZGC)
 - [ ] Python: `kill -TTIN` / `-TTOU` changes Gunicorn worker count inside the pod

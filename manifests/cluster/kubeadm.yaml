@@ -1,0 +1,38 @@
+# kubeadm config for the single-node testbed cluster (D-009). Used by scripts/cluster/04-kubeadm-init.sh.
+# Check it with: kubeadm config validate --config manifests/cluster/kubeadm.yaml
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: 10.250.0.1   # fixed IP on the k8s0 dummy interface, not the Wi-Fi address
+  bindPort: 6443
+nodeRegistration:
+  name: omen
+  criSocket: unix:///run/containerd/containerd.sock
+  kubeletExtraArgs:
+    - name: node-ip
+      value: 10.250.0.1
+  # Single node: no control-plane taint, so test pods can run here. An empty list means "no taints";
+  # leaving the field out would add the default control-plane taint.
+  taints: []
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+clusterName: resize-testbed
+kubernetesVersion: v1.37.4
+controlPlaneEndpoint: 10.250.0.1:6443
+networking:
+  podSubnet: 10.244.0.0/16       # Flannel's default network
+  serviceSubnet: 10.96.0.0/12
+apiServer:
+  certSANs:
+    - 10.250.0.1
+    - omen
+---
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd
+failSwapOn: true
+# In-place pod resize does not support the static CPU or memory manager policies, so both stay at the default.
+cpuManagerPolicy: none
+memoryManagerPolicy: None
+# systemReserved / kubeReserved are added after idle usage is measured on the running cluster (after 06-check-resize.sh).

@@ -7,7 +7,7 @@ Fill in every _TBD_ before the pilot sweep.
 | Item | Value |
 |---|---|
 | Model | HyperX OMEN Gaming Laptop 15-ga0xxx |
-| CPU | Intel i7-14650HX |
+| CPU | Intel i7-14650HX: 16 cores (8 performance, 8 efficiency), 24 threads. In Linux, CPUs 0–15 are the performance-core threads and 16–23 the efficiency cores (`/sys/devices/cpu_core/cpus`, `/sys/devices/cpu_atom/cpus`) |
 | RAM | 24 GB DDR5 |
 | Disk | One NVMe SSD, 954 GB (second M.2 slot empty) |
 | GPU | RTX 5060 mobile (not needed for training; models are CPU tree models) |
@@ -22,6 +22,11 @@ Fill in every _TBD_ before the pilot sweep.
 | git | 2.53.0 | Ubuntu package |
 | GitHub CLI (`gh`) | 2.107.0 | GitHub's apt repo (cli.github.com/packages); signed in as mayukhp24 over HTTPS |
 | Claude Code | 2.1.347 | Native installer, auto-updates on, so this changes. Not part of the measured stack |
+| systemd | 259 (259.9-0ubuntu0.1) | `systemctl --version`, checked 2026-12-16 |
+| sudo | sudo-rs 0.2.13 | Ubuntu 26.04's default sudo (Rust). Scripts use plain `sudo bash <script>` |
+| NetworkManager | 1.54.3 | manages Wi-Fi and the `k8s0` dummy interface |
+| iptables | 1.8.11 (nf_tables backend) | |
+| Swap | 8 GB `/swap.img` at install | turned off by `scripts/cluster/01-host-prep.sh` (D-009) |
 | containerd | _TBD_ (planned 2.3.8, D-009) | upstream release files, systemd cgroup driver |
 | runc | _TBD_ | upstream release file |
 | Kubernetes (kubeadm, kubelet) | _TBD_ (planned 1.37.4, D-009) | `pkgs.k8s.io` v1.37 repo, `apt-mark hold`; in-place pod resize is stable from 1.35 |
@@ -96,18 +101,10 @@ kubectl version                    # server ≥ v1.35
 _Being written as the week-1 proof of concept is done._
 
 ### Cluster (D-009)
-Root steps are scripts under `scripts/cluster/`: Mayukh reads each one and runs it with sudo; Claude checks the
-result without sudo. Planned order (scripts to come):
-
-1. Read-only pre-checks (no sudo).
-2. Host prep: swap off, `overlay` and `br_netfilter` modules, IP forwarding, dummy interface with `10.250.0.1`.
-3. containerd and runc from upstream, systemd cgroup driver.
-4. kubeadm, kubelet and kubectl 1.37 from `pkgs.k8s.io`, held.
-5. `kubeadm init --config manifests/cluster/kubeadm.yaml`, admin kubeconfig copied to `~/.kube/config`.
-6. Control-plane taint removed, Flannel applied, node `omen` Ready.
-7. Checks, then CPU and memory reservations set from measured idle usage.
-
-Undo: `kubeadm reset` and removing the packages returns the host to its current state.
+Scripts and run order: [`scripts/cluster/README.md`](../scripts/cluster/README.md). Root steps (01 to 04) are run by
+Mayukh with `sudo bash ...` after reading them; Claude runs 05 and 06 without sudo and checks each log in
+`~/resize-agent-logs/cluster/`. Pinned versions are in `scripts/cluster/lib.sh`; the kubeadm and kubelet settings are
+in `manifests/cluster/kubeadm.yaml`.
 
 ### Experiments
 1. Deploy test app: _TBD_

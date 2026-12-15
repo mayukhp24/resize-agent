@@ -1,0 +1,26 @@
+# Throwaway pod for scripts/cluster/06-check-resize.sh: proves in-place resize changes the container's cgroup limits.
+# Guaranteed QoS (requests = limits) so a resize keeps the QoS class.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: resize-test
+  labels:
+    app: resize-test
+spec:
+  terminationGracePeriodSeconds: 0
+  containers:
+    - name: main
+      image: docker.io/library/busybox:1.37
+      command: ["sleep", "86400"]
+      resizePolicy:
+        - resourceName: cpu
+          restartPolicy: NotRequired
+        - resourceName: memory
+          restartPolicy: NotRequired
+      resources:
+        requests:
+          cpu: 500m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 128Mi
