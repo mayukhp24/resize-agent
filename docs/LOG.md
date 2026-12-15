@@ -14,6 +14,23 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-16: Live view of Claude's laptop work, tested  (Mayukh)
+- **Goal:** let Mayukh watch what Claude sessions run on the laptop as it happens (viva prep), without giving Claude
+  more access. A shared tmux window was considered and dropped: sudo remembers the password per terminal for a few
+  minutes, and Claude Code's permission checks would only see `tmux send-keys`, not the real command.
+- **What we ran:** commit `abde8bc` (branch `claude/project-thread-qlrtvd`) in a temporary worktree under
+  `~/resize-agent/.claude/worktrees/`, with two short headless Claude runs (Claude Code 2.1.347, Python 3.14.4)
+  logging to a temp file, then `watch.sh` on that file. Worktree and temp files removed afterwards.
+- **Result:** the hook fired in the worktree (`~/resize-agent` is trusted, so its project hooks load). Logged
+  correctly: a command starting with its reason and exact text, success with output and duration (`✓ ok (1.0 s)`),
+  failure with the error and exit code (`✗ failed (exit 2, 0.1 s)`). `watch.sh` showed the log. A command that
+  Claude Code's permissions blocked shows `▶` with no result line, as expected.
+- **Problem / failure:** the file-edit line (`✎`) wasn't tested end to end, because the test runs weren't allowed
+  to write files; the same line came out right when the script was fed a sample Write event. Remote Control names
+  worktrees `bridge-cse_<id>`, so the session tag was changed to `rc-` plus the last 5 characters.
+- **Next:** after merge, `git pull` and restart `claude remote-control --spawn worktree`; the first file edit
+  settles the `✎` line.
+
 ## 2026-12-16: Idle measurement and kubelet reservations  (Mayukh)
 - **Goal:** size `systemReserved` / `kubeReserved` so pods can't take memory the desktop needs (swap is off).
 - **What we ran:** with Firefox closed, after a 2 min settle, sampled the cgroups of pods, system services and the

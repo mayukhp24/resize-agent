@@ -27,11 +27,13 @@ PAD = " " * 9  # lines under a header line up after the time
 
 
 def who(ev):
-    """Short name for the session: its worktree (one per project thread), else main + session id."""
+    """Short tag that tells sessions apart: from its worktree (one per project thread), else main + session id."""
     for path in (os.environ.get("CLAUDE_PROJECT_DIR", ""), ev.get("cwd", "")):
         m = re.search(r"/\.claude/worktrees/([^/]+)", path)
         if m:
-            return m.group(1)[:24]
+            name = m.group(1)
+            # Remote Control names each worktree bridge-cse_<long id>; the id's last 5 characters are enough.
+            return "rc-" + name[-5:] if name.startswith("bridge-") else name[:24]
     return "main-" + str(ev.get("session_id", ""))[:4]
 
 

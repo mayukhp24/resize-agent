@@ -17,18 +17,19 @@ After the first `git pull` that brings this in, stop `claude remote-control` wit
 
 ## What you see
 ```
-02:05:12 java-knob ▶ Read the heap flag in the pod to check the change worked
+02:05:12 rc-EJksw ▶ Read the heap flag in the pod to check the change worked
          $ kubectl exec java-app -- jcmd 1 VM.flags | grep SoftMax
            -XX:SoftMaxHeapSize=536870912
-02:05:13 java-knob ✓ ok (0.8 s)
-02:05:20 java-knob ✎ edited manifests/java-app.yaml
+02:05:13 rc-EJksw ✓ ok (0.8 s)
+02:05:20 rc-EJksw ✎ edited manifests/java-app.yaml
 ```
 - `▶` means a command is starting. The text after it is Claude's reason, and the `$` line is the exact command.
 - Indented lines are the command's output. Long output shows the first 15 and the last 10 lines. Claude still sees
   all of it.
 - `✓ ok` and `✗ failed (exit N)` show how the command ended, and how long it ran.
 - `✎` means Claude created or edited a file.
-- The name after the time is the session's worktree, one per project thread. `main-xxxx` is a session in
+- The tag after the time tells sessions apart when two threads work at once. `rc-xxxxx` is a project thread's
+  session (the end of its worktree name, `.claude/worktrees/bridge-cse_…xxxxx`). `main-xxxx` is a session started in
   `~/resize-agent` itself.
 - A `▶` with no result yet means the command is still running, is waiting for permission, or was blocked.
 
