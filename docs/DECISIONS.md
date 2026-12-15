@@ -16,7 +16,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Decision:** study three runtimes. Java gets the ML model, Python gets rule-based worker sizing (ML optional), Go is measured only.
 - **Why:** keeps the project doable in ~2 months; Go mostly adapts by itself (GOMAXPROCS follows the CPU limit since Go 1.25), so ML adds little there.
 - **Alternatives considered:** Node.js as a fourth runtime (dropped for scope).
-- **Status:** active
+- **Status:** active, changed by D-012 (the agent also handles Go; Python gets no ML)
 
 ## D-002: Java knob is ZGC `SoftMaxHeapSize` on a stock JDK  (2026)
 - **Decision:** set `SoftMaxHeapSize` live with `jcmd`, with `-Xmx` at the resize ceiling. No patched JVM.
@@ -33,7 +33,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Decision:** ~40–50 runs × 6–10 min at 1 sample/s (~128k–168k rows), on a kind cluster on the laptop. Split by run. Release on Zenodo.
 - **Why:** public cluster traces (Google Borg, Alibaba) only show container totals at coarse intervals and have no in-runtime metrics or resize events. Laptop keeps cost at zero.
 - **Note:** rows within a run are highly correlated; the real sample size is about the number of runs.
-- **Status:** active, except the cluster tool: kind is superseded by D-009 (kubeadm)
+- **Status:** active, except the cluster tool: kind is superseded by D-009 (kubeadm), and the run count by D-012
 
 ## D-005: Mixed CPU+memory app is evaluation-only  (2026-11)
 - **Decision:** train on a CPU-heavy and a memory-heavy app; hold out a mixed app for final evaluation, with no data, tuning or feature choices taken from it.
@@ -43,7 +43,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 ## D-006: Feasibility gates before the full sweep  (2026-11)
 - **Decision:** knob check → pilot (repeatability within ~10%, learning curve over 5/10/20/40 runs) → full sweep + train → mixed-app test → build agent.
 - **Why:** catches a useless knob or noisy measurements in hours instead of after days of collection.
-- **Status:** active
+- **Status:** active; the learning-curve points are changed by D-012 (20/30/40/50 Java runs)
 
 ## D-007: AWS only for a short validation run  (2026)
 - **Decision:** one x86 EC2 instance (e.g. m7i-flex.large), same stack, scaled-down pods, ~5–8 test runs. Test the laptop-trained model without retraining.
@@ -139,4 +139,25 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Note:** `m7i-flex.large` is free-tier only for AWS accounts created on or after 15 July 2025
   ([EC2 free tier](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html)); check the account
   date before the AWS run.
+- **Status:** active
+
+## D-012: Dataset covers all three runtimes; the agent handles all three, ML for Java only  (2026-12-16)
+- **Decision:**
+  - Java, Python and Go are all measured and collected for the dataset, whether or not the agent gains much on them.
+    The dataset is published openly next to the paper (D-004) so others can build on it.
+  - The agent works on all three. Java: ML + ACI sets `SoftMaxHeapSize` (D-002, D-003); the ML is trained on the
+    dataset. Python and Go: each runtime's built-in mechanisms only, no ML. Python: Gunicorn worker count with
+    `TTIN` / `TTOU`. Go: the runtime's own `GOMAXPROCS` update (Go 1.25+), and `GOMEMLIMIT` through
+    `debug.SetMemoryLimit`.
+  - ML for Python is kept as future work: named in the paper and the report, not built in this project.
+  - **Run counts:** Java about 50 runs (pod sizes × load levels × resize up and down, 3 repeats each); Python and Go
+    about 20–25 runs each; about 90–100 runs in total, each 6–10 min at 1 row/s. After the pilot, a model is trained on
+    20, 30, 40 and 50 Java runs (a learning curve) to confirm that ~50 is enough; the curve is a figure in the paper.
+- **Why:** a public dataset is more useful if it covers more than the one runtime the ML targets. That is also why the
+  runs get this much care (native Linux, browser closed): the numbers must be accurate enough for others to use.
+  Python and Go are not the main use case, so their built-in knobs are enough there. Java carries the ML, so it gets the
+  most runs; Python and Go need enough runs to describe their behaviour in the dataset, not to train a model.
+- **Changes:** D-001 said Go is measured only and Python's ML is optional. Go now also gets agent rules, and Python gets
+  no ML in this project (future work). D-004's ~40–50 runs becomes the per-runtime counts above, and D-006's learning
+  curve over 5/10/20/40 runs becomes 20/30/40/50 Java runs.
 - **Status:** active
