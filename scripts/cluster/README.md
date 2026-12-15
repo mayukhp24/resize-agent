@@ -27,6 +27,9 @@ short root step, written once the numbers are known.
 
 `05-flannel.sh` saves the manifest it applied as `manifests/cluster/kube-flannel.yml`; commit that file.
 
+On 2026-12-16 steps 02 to 04 were typed in by hand as the equivalent plain commands (same versions and settings),
+and 05 and 06 were run as scripts. `crictl` was not installed then; `03` now installs `cri-tools`.
+
 ## Start over
 ```bash
 sudo kubeadm reset -f        # removes the cluster, keeps the packages; reboot afterwards to clear leftover iptables rules

@@ -19,5 +19,7 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-16 | Claude Code + Remote Control set up on Ubuntu; project threads can now run commands on the laptop | Mayukh | [SETUP.md](SETUP.md) |
 | 2026-12-16 | Kernel recorded (7.0.0-48-generic) and cgroup v2 confirmed on the testbed | Mayukh | [SETUP.md](SETUP.md) |
 | 2026-12-16 | Kubernetes cluster plan agreed: single-node kubeadm, K8s 1.37, containerd 2.3, Flannel, swap off, fixed IP | Mayukh | [DECISIONS.md](DECISIONS.md) D-009 |
+| 2026-12-16 | Kubernetes 1.37.4 cluster installed on the laptop (kubeadm, containerd 2.3.8, Flannel); node `omen` Ready | Mayukh | [SETUP.md](SETUP.md), [LOG.md](LOG.md) |
+| 2026-12-16 | In-place pod resize verified: `cpu.max` and `memory.max` followed a resize up and down, no restart | Mayukh | [LOG.md](LOG.md) |
 
 What comes next is in [STATUS.md](STATUS.md).

@@ -14,6 +14,32 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-16: Kubernetes 1.37 cluster installed, in-place resize verified  (Mayukh)
+- **Goal:** build the D-009 cluster and confirm that an in-place resize changes the container's cgroup limits.
+- **What we ran:** `01-host-prep.sh` with sudo; steps 02 to 04 typed in by hand as the equivalent plain commands
+  (containerd 2.3.8 and runc 1.5.3 from upstream with checksums checked, `SystemdCgroup = true`; kubelet, kubeadm,
+  kubectl `1.37.4-1.1` from `pkgs.k8s.io`, held; `kubeadm init --config manifests/cluster/kubeadm.yaml`). Then
+  `05-flannel.sh` and `06-check-resize.sh` without sudo. Logs for 05 and 06 are in `~/resize-agent-logs/cluster/`.
+- **Result:** `kubeadm init` succeeded at 01:24 IST. Node `omen` Ready on v1.37.4 at 10.250.0.1, containerd 2.3.8,
+  no taints, all 8 system pods Running with 0 restarts. Kubelet runs with `cgroupDriver=systemd`,
+  `cpuManagerPolicy=none`, `memoryManagerPolicy=None`, `failSwapOn=true`; swap off.
+  Resize check on a Guaranteed busybox pod (no restart at any stage, QoS stayed Guaranteed):
+
+  | Stage | `cpu.max` | `memory.max` | Restarts |
+  |---|---|---|---|
+  | Start: 500m, 128Mi | 50000 100000 | 134217728 | 0 |
+  | Up: 1 CPU, 256Mi | 100000 100000 | 268435456 | 0 |
+  | Down: 500m, 128Mi | 50000 100000 | 134217728 | 0 |
+
+  This shows Kubernetes changes the limits in place; it says nothing yet about whether the runtimes use them.
+  Idle snapshot over 60 s (Firefox and Claude open, cluster ~3 min old, so not used for sizing): pods ~0.11 cores
+  and ~390 MiB anon; system services ~0.05 cores; desktop session ~0.15 cores and ~3.3 GiB anon; ~17 GiB available.
+  Node allocatable memory is 22.6 GiB because no reservations are set yet.
+- **Problem / failure:** `kubeadm init` warned that hostname `omen` could not be resolved (harmless). `crictl` is
+  missing: the 1.37 packages don't pull in `cri-tools`, so `03-kube-packages.sh` now installs it explicitly.
+- **Workaround / fix:** see above. Reservations to be set from a measurement with the browser closed.
+- **Next:** set `systemReserved` / `kubeReserved`; then the Java `SoftMaxHeapSize` check inside a pod.
+
 ## 2026-12-16: Pre-checks for the Kubernetes install  (Mayukh)
 - **Goal:** confirm the laptop is ready for the D-009 cluster before writing the install scripts.
 - **What we ran:** read-only checks through Remote Control, no sudo: swap, network, disk, ports, existing container
