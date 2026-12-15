@@ -13,7 +13,7 @@ No dates on purpose: the timeline may change.
 - **But the app may not notice.** Many apps, Java and Python ones for example, set themselves up for the size they had
   when they started. Like moving someone into a bigger office while they keep working at the old small desk.
 - **What we do.** Measure whether that really happens, build a small helper that tells each app to use its new size
-  safely, and share all our measurements publicly.
+  safely, teach the Java helper with machine learning, and share all our measurements publicly.
 
 ## The steps
 
@@ -35,14 +35,15 @@ flowchart TD
         G2 -- "yes" --> D4
     end
     S4["4. Study the results<br/>does each language use its new size?"]:::todo
-    S5["5. Build the helper agent<br/>Java: machine learning predicts memory needs<br/>Python and Go: their own built-in settings"]:::todo
-    S6["6. Final test<br/>unseen runs and the mixed apps,<br/>once more on a cloud computer"]:::todo
-    S7(["7. Share it<br/>open dataset, paper, report, viva"]):::todo
+    S5["5. Build the helper agent<br/>simple fixed rules for Java, Python and Go"]:::todo
+    S6["6. Teach the Java helper with machine learning<br/>learns from the dataset, predicts the memory needed<br/>in the next 30 seconds, adds a safety margin"]:::todo
+    S7["7. Final test<br/>unseen runs and the mixed apps,<br/>once more on a cloud computer"]:::todo
+    S8(["8. Share it<br/>open dataset, paper, report, viva"]):::todo
 
     S1 --> S2 --> G1
     G1 -- "no" --> X1
     G1 -- "yes" --> D
-    D --> S4 --> S5 --> S6 --> S7
+    D --> S4 --> S5 --> S6 --> S7 --> S8
 
     classDef done fill:#111418,color:#ffffff,stroke:#111418
     classDef next fill:#e6261f,color:#ffffff,stroke:#e6261f
@@ -51,6 +52,10 @@ flowchart TD
 ```
 
 Dark = done, red = next, white = to do. The diamonds are yes/no checks.
+
+Machine learning is only for Java: Go mostly adjusts itself, and machine learning for Python is left as future work.
+If asked for the technical names: gradient-boosted trees make the prediction, and adaptive conformal inference (ACI)
+sets the safety margin, aiming for the prediction to fall short only 1% of the time.
 
 ## Alongside, the whole way
 
