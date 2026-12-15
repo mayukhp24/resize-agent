@@ -26,7 +26,8 @@ covering all three runtimes:
 | `docs/LOG.md` | Dated entries: each experiment, failure, workaround and result |
 | `docs/TRACKER.md` | One-line dated record of what's been done, for us and for faculty |
 | `docs/DECISIONS.md` | Design choices and why (useful for review panels) |
-| `docs/FLOWCHART.md` | The whole project as flowcharts: phases, go/no-go gates, college and viva tracks |
+| `docs/FLOWCHART.md` | The project as one simple flowchart in plain words, for explaining it to anyone |
+| `docs/REFERENCE_FLOWCHART.md` | The detailed flowcharts: every phase, go/no-go gates, college and viva tracks |
 | `docs/SETUP.md` | Exact testbed setup on the laptop |
 | `CLAUDE.md` | Short brief so any Claude session starts with full context |
 | `apps/` | Test services (Java Spring Boot, Python Gunicorn, Go) |
