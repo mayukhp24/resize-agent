@@ -51,6 +51,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
       Tracking). Python: worker count, memory per worker. Go: `runtime/metrics` (heap, GC, `GOMAXPROCS`, `GOMEMLIMIT`)
 - [ ] Decide where test pods, the load generator and monitoring run across the 8 performance and 8 efficiency cores (D-009 "later")
 - [ ] Fix the power profile and log CPU frequency and temperature during runs (laptop throttling is a noise source)
+- [ ] Run hygiene list, checked before every measured run: browser and other apps closed, on the charger, same power
+      profile, no other test pods, Remote Control idle
 - [ ] Run driver: one config file deploys the app, starts load and sampling, resizes at a set time, applies the policy, collects, tears down
 - [ ] Each run writes `experiments/results/<date>_<name>/` with `meta.md` naming the commit, and one merged 1 s CSV
 - [ ] Resize events and knob changes logged with timestamps in the same CSV
@@ -86,17 +88,18 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Findings written up (becomes the study section of the paper and the report)
 - [ ] VIVA.md: the main finding per runtime, with numbers from `experiments/results/`
 
-## 7. Rule-based resize-aware agent (deliverable 2)
+## 7. Resize-aware agent with rules, for all three runtimes (deliverable 2, D-012)
 - [ ] Agent design: how it notices a resize (pod status or cgroup files), where it runs (sidecar or one per node), how
       it reaches the process (`jcmd`, signals), what permissions it needs; DECISIONS entry
 - [ ] Java rule: set `SoftMaxHeapSize` from the new memory limit by a fixed rule, never above `-Xmx`
-- [ ] Python rule: set the Gunicorn worker count from the new CPU and memory limits with `TTIN` / `TTOU`
-- [ ] Go: decide whether the agent touches Go at all (D-001: measured only). A running Go process can change
-      `GOMEMLIMIT` only from inside (`debug.SetMemoryLimit`), so it would need a hook in the app
+- [ ] Python, built-in mechanism only, no ML (ML for Python is future work): set the Gunicorn worker count from the new CPU and memory limits with `TTIN` / `TTOU`
+- [ ] Go, built-in mechanisms only, no ML: Go 1.25+ updates `GOMAXPROCS` itself after a CPU resize; after a memory
+      resize the agent updates `GOMEMLIMIT`, which a running process can only change from inside
+      (`debug.SetMemoryLimit`), so the Go apps need a small hook for it
 - [ ] Safety: bounds, rate limit, order of steps on a memory decrease (shrink first), every action logged
 - [ ] Tests: unit tests for the rules, an end-to-end test on the cluster
 - [ ] Agent's own CPU and memory overhead measured
-- [ ] Rule-based agent vs the baselines on the CPU-heavy and memory-heavy apps
+- [ ] Agent vs the baselines on the CPU-heavy and memory-heavy apps of each runtime
 - [ ] VIVA.md: the agent's design, and the reason behind each rule
 
 ## 8. Dataset collection (D-004, deliverable 4)
@@ -122,11 +125,11 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Ablation: ACI vs a fixed safety margin
 - [ ] Prediction + margin turned into a `SoftMaxHeapSize` value that fits inside the container limit
 - [ ] ML agent: the model inside the Java agent, deciding once a second; its overhead measured
-- [ ] Python: decide whether ML is worth adding once the rule-based results are in (README: ML optional)
 - [ ] VIVA.md: gradient-boosted trees, ACI in plain words, the feature list, how leakage is prevented
 
 ## 10. Final evaluation
-- [ ] ML agent vs rule-based agent vs baselines (no change, restart-based resize, JVM default 25%, fixed 75% rule, static bound) on the test runs
+- [ ] Java: ML agent vs rule-based agent vs baselines (no change, restart-based resize, JVM default 25%, fixed 75% rule, static bound) on the test runs
+- [ ] Python and Go: agent (built-in mechanisms) vs no change vs restart-based resize on the test runs
 - [ ] Held-out mixed apps (Java, Python, Go): first data collected from them, same comparison (D-005)
 - [ ] Metrics: p99 latency, throughput, memory used vs limit, OOM kills, GC CPU time, ACI miss rate
 - [ ] AWS validation run (D-007, D-011):
@@ -137,11 +140,19 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
   - [ ] Compared as each machine's change against its own baseline, not raw latencies
   - [ ] Results committed; instance terminated and volumes deleted; bill checked
 - [ ] Threats to validity written down (one laptop, mixed core types, synthetic apps, ...)
+- [ ] Future work written down, starting with ML for Python worker sizing (D-012)
 - [ ] VIVA.md: headline results and their limits
 
-## 11. Release
-- [ ] Dataset on Zenodo (D-004): cleaned (no hostnames or home network addresses), datasheet, schema, license, DOI
-- [ ] Code: README run instructions complete, a tagged release; decide whether the repo goes public
+## 11. Public dataset and code release (deliverable 4, D-004, D-012)
+The dataset is published next to the paper so others can build on it; this is why the runs need native Linux and a quiet laptop.
+- [ ] Contents fixed: every run of all three runtimes, the 1 s CSVs and each run's `meta.md`; failed runs marked, not dropped
+- [ ] Cleaned: no hostnames, user names or home network addresses
+- [ ] Documentation (README / datasheet): what was measured and how, hardware and software versions, schema and units,
+      how runs vary, the train / test split, known limits
+- [ ] License chosen for the data (for example CC BY 4.0) and stated in the dataset and the repo
+- [ ] Example loader: a short script or notebook that reads the data and redraws one figure from the paper
+- [ ] On Zenodo with a DOI; the DOI cited in the paper, the report and the README
+- [ ] Code: README run instructions complete, a release tagged to match the dataset version; decide whether the repo goes public, and its code license
 - [ ] Reproduce one run from a fresh cluster by following SETUP.md alone
 
 ## A. College track (alongside)
@@ -159,7 +170,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 
 ### Publication (mandatory)
 - [ ] Journal chosen from the college journal list (scope, indexing, fees, review time checked)
-- [ ] Paper drafted from the study and evaluation results
+- [ ] Paper drafted from the study and evaluation results; it describes and links the dataset (check the journal's data-availability rules)
 - [ ] Guide's review and revisions
 - [ ] Submitted; submission proof kept
 - [ ] Reviewers answered; final version; acceptance or publication proof for the report

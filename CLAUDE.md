@@ -13,7 +13,9 @@ Deliverables: (1) empirical study, (2) rule-based resize-aware agent, (3) ML + A
 - Java: ZGC, stock JDK, knob `SoftMaxHeapSize` set live via `jcmd <pid> VM.set_flag`. `-Xmx` set at the resize ceiling.
 - ML: gradient-boosted trees (LightGBM/XGBoost) predict peak heap need and peak non-heap overhead over the next 30 s,
   from 1-sample-per-second rows. ACI (adaptive conformal inference, target miss rate 1%) adds the safety margin.
-- Python: Gunicorn worker count via `TTIN`/`TTOU`. Go: `GOMEMLIMIT`, measured only, no ML.
+- Python: Gunicorn worker count via `TTIN`/`TTOU`, no ML (ML for Python is future work).
+  Go: built-in mechanisms only (`GOMAXPROCS` self-update, `GOMEMLIMIT` via `debug.SetMemoryLimit`), no ML (D-012).
+  All three runtimes go into the public dataset.
 - Dataset: ~40–50 runs × 6–10 min at 1 row/s (~128k–168k rows). Split train/test **by run**, never by row.
 - Workloads: CPU-heavy and memory-heavy apps for training; a mixed CPU+memory app is held out for evaluation only.
 - Baselines: no change, restart-based resize, JVM default 25%, fixed 75% rule, static bound.

@@ -16,7 +16,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Decision:** study three runtimes. Java gets the ML model, Python gets rule-based worker sizing (ML optional), Go is measured only.
 - **Why:** keeps the project doable in ~2 months; Go mostly adapts by itself (GOMAXPROCS follows the CPU limit since Go 1.25), so ML adds little there.
 - **Alternatives considered:** Node.js as a fourth runtime (dropped for scope).
-- **Status:** active
+- **Status:** active, changed by D-012 (the agent also handles Go; Python gets no ML)
 
 ## D-002: Java knob is ZGC `SoftMaxHeapSize` on a stock JDK  (2026)
 - **Decision:** set `SoftMaxHeapSize` live with `jcmd`, with `-Xmx` at the resize ceiling. No patched JVM.
@@ -139,4 +139,20 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Note:** `m7i-flex.large` is free-tier only for AWS accounts created on or after 15 July 2025
   ([EC2 free tier](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html)); check the account
   date before the AWS run.
+- **Status:** active
+
+## D-012: Dataset covers all three runtimes; the agent handles all three, ML for Java only  (2026-12-16)
+- **Decision:**
+  - Java, Python and Go are all measured and collected for the dataset, whether or not the agent gains much on them.
+    The dataset is published openly next to the paper (D-004) so others can build on it.
+  - The agent works on all three. Java: ML + ACI sets `SoftMaxHeapSize` (D-002, D-003); the ML is trained on the
+    dataset. Python and Go: each runtime's built-in mechanisms only, no ML. Python: Gunicorn worker count with
+    `TTIN` / `TTOU`. Go: the runtime's own `GOMAXPROCS` update (Go 1.25+), and `GOMEMLIMIT` through
+    `debug.SetMemoryLimit`.
+  - ML for Python is kept as future work: named in the paper and the report, not built in this project.
+- **Why:** a public dataset is more useful if it covers more than the one runtime the ML targets. That is also why the
+  runs get this much care (native Linux, browser closed): the numbers must be accurate enough for others to use.
+  Python and Go are not the main use case, so their built-in knobs are enough there.
+- **Changes:** D-001 said Go is measured only and Python's ML is optional. Go now also gets agent rules, and Python gets no ML in this project (future work).
+- **Open:** whether ~40–50 runs (D-004) is per runtime or in total.
 - **Status:** active

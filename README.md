@@ -8,13 +8,14 @@ Team: Mayukh Patra and Netra Gupta.
 Kubernetes can resize a running pod's CPU and memory in place (stable since Kubernetes 1.35).
 The container's cgroup limits change, but the language runtime inside often doesn't notice.
 This project measures whether Java, Python and Go actually use resources after an in-place resize,
-and builds a **resize-aware agent** that makes them use it safely:
+builds a **resize-aware agent** that makes them use it safely, and publishes the measurements as an **open dataset**
+covering all three runtimes:
 
 | Runtime | What the agent changes (the "knob") | ML? |
 |---|---|---|
 | Java (ZGC) | `SoftMaxHeapSize`, set live with `jcmd`; an ML model predicts heap need and non-heap overhead, and ACI adds a safety margin | Yes |
-| Python (Gunicorn) | Worker count, via `TTIN` / `TTOU` signals | Rules first, ML optional |
-| Go | `GOMEMLIMIT` / `SetMemoryLimit` | No, measured only |
+| Python (Gunicorn) | Worker count, via `TTIN` / `TTOU` signals | No, built-in mechanism only; ML is future work (D-012) |
+| Go | `GOMAXPROCS` (Go updates it itself), `GOMEMLIMIT` via `debug.SetMemoryLimit` | No, built-in mechanisms only (D-012) |
 
 ## Repository layout
 
