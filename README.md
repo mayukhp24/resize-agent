@@ -29,7 +29,7 @@ and builds a **resize-aware agent** that makes them use it safely:
 | `apps/` | Test services (Java Spring Boot, Python Gunicorn, Go) |
 | `agents/` | The resize-aware agent, one folder per runtime |
 | `manifests/` | Kubernetes YAML (kubeadm cluster config under `cluster/`, pods, load jobs) |
-| `scripts/` | Cluster install scripts (`cluster/`), sampler, run drivers, helpers |
+| `scripts/` | Cluster install scripts (`cluster/`), live view of Claude's laptop work (`live/`), sampler, run drivers, helpers |
 | `ml/` | Feature extraction, training, ACI |
 | `experiments/` | Run configs, plus raw results under `experiments/results/` |
 
