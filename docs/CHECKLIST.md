@@ -105,13 +105,15 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 ## 8. Dataset collection (D-004, deliverable 4)
 - [ ] Schema: columns, units, run id, per-runtime columns, and the Java labels (peak heap need and peak non-heap
       overhead over the next 30 s), written down in `ml/`
-- [ ] Run count: decide whether ~40–50 runs (D-004) is per runtime or in total, now that all three runtimes are collected; DECISIONS entry
-- [ ] Run plan: what varies between runs (app, load pattern, resize steps, starting size), including "AWS-size" runs (D-011)
-- [ ] Learning curve (D-006): train a first model on 5, 10, 20 and 40 runs as they come in, to see whether more runs still help
-- [ ] Full sweep at 1 row/s, 6–10 min per run, on the CPU-heavy and memory-heavy apps of all three runtimes:
-  - [ ] Java
-  - [ ] Python
-  - [ ] Go
+- [x] Run count decided: Java about 50 runs, Python and Go about 20–25 each, about 90–100 in total (D-012)
+- [ ] Run plan written: for Java, pod sizes × load levels × resize up and down, 3 repeats each; the Python and Go
+      runs chosen the same way at a smaller scale; "AWS-size" setups included (D-011)
+- [ ] Full sweep at 1 row/s, 6–10 min per run, on the CPU-heavy and memory-heavy apps:
+  - [ ] Java, about 50 runs
+  - [ ] Python, about 20–25 runs
+  - [ ] Go, about 20–25 runs
+- [ ] Learning curve (D-012): as the Java runs come in after the pilot, train on 20, 30, 40 and 50 runs to confirm
+      that ~50 is enough; the curve goes in the paper as a figure
 - [ ] Checks on every run; failed runs marked in the run list, not deleted
 - [ ] Train / test split by run, never by row; the split list committed
 - [ ] VIVA.md: why we split by run, and why rows inside one run aren't independent samples
