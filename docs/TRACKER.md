@@ -18,5 +18,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-15 | Dual-boot verified: GRUB menu boots both Ubuntu and Windows | Mayukh | [SETUP.md](SETUP.md) |
 | 2026-12-16 | Claude Code + Remote Control set up on Ubuntu; project threads can now run commands on the laptop | Mayukh | [SETUP.md](SETUP.md) |
 | 2026-12-16 | Kernel recorded (7.0.0-48-generic) and cgroup v2 confirmed on the testbed | Mayukh | [SETUP.md](SETUP.md) |
+| 2026-12-16 | Kubernetes cluster plan agreed: single-node kubeadm, K8s 1.37, containerd 2.3, Flannel, swap off, fixed IP | Mayukh | [DECISIONS.md](DECISIONS.md) D-009 |
 
 What comes next is in [STATUS.md](STATUS.md).

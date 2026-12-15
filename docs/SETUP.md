@@ -7,7 +7,7 @@ Fill in every _TBD_ before the pilot sweep.
 | Item | Value |
 |---|---|
 | Model | HyperX OMEN Gaming Laptop 15-ga0xxx |
-| CPU | Intel i7-14650HX |
+| CPU | Intel i7-14650HX: 16 cores (8 performance, 8 efficiency), 24 threads. In Linux, CPUs 0–15 are the performance-core threads and 16–23 the efficiency cores (`/sys/devices/cpu_core/cpus`, `/sys/devices/cpu_atom/cpus`) |
 | RAM | 24 GB DDR5 |
 | Disk | One NVMe SSD, 954 GB (second M.2 slot empty) |
 | GPU | RTX 5060 mobile (not needed for training; models are CPU tree models) |
@@ -22,18 +22,24 @@ Fill in every _TBD_ before the pilot sweep.
 | git | 2.53.0 | Ubuntu package |
 | GitHub CLI (`gh`) | 2.107.0 | GitHub's apt repo (cli.github.com/packages); signed in as mayukhp24 over HTTPS |
 | Claude Code | 2.1.347 | Native installer, auto-updates on, so this changes. Not part of the measured stack |
-| Docker | _TBD_ | |
-| kind | _TBD_ | |
-| Kubernetes | _TBD_ (≥ 1.35) | in-place pod resize is stable from 1.35 |
-| kubectl | _TBD_ | |
+| systemd | 259 (259.9-0ubuntu0.1) | `systemctl --version`, checked 2026-12-16 |
+| sudo | sudo-rs 0.2.13 | Ubuntu 26.04's default sudo (Rust). Scripts use plain `sudo bash <script>` |
+| NetworkManager | 1.54.3 | manages Wi-Fi and the `k8s0` dummy interface |
+| iptables | 1.8.11 (nf_tables backend) | |
+| Swap | 8 GB `/swap.img` at install | turned off by `scripts/cluster/01-host-prep.sh` (D-009) |
+| containerd | _TBD_ (planned 2.3.8, D-009) | upstream release files, systemd cgroup driver |
+| runc | _TBD_ | upstream release file |
+| Kubernetes (kubeadm, kubelet) | _TBD_ (planned 1.37.4, D-009) | `pkgs.k8s.io` v1.37 repo, `apt-mark hold`; in-place pod resize is stable from 1.35 |
+| kubectl | _TBD_ (planned 1.37.4) | same repo, held |
+| Flannel | _TBD_ | pod CIDR `10.244.0.0/16`, on the dummy interface |
 | JDK image | _TBD_ | must be a JDK (not JRE) so `jcmd` is available; ZGC |
 | Python / Gunicorn | _TBD_ | |
 | Go | _TBD_ | |
 | k6 | _TBD_ | constant-arrival-rate load |
 | Python ML env | _TBD_ | LightGBM / XGBoost, pandas |
 
-Docker / kind rows: the cluster tool is not decided yet. kubeadm is agreed in principle and will be planned before
-anything is installed; this table and the steps below will be updated then.
+Cluster: single-node kubeadm, decided in D-009 (2026-12-16). "Planned" versions are filled in with the exact
+installed versions once the install is done.
 
 ## Dual-boot install (done 2026-12-15)
 Ubuntu was written to a USB stick with Rufus (ISO mode) and installed with the installer's **Manual installation**.
@@ -92,13 +98,18 @@ kubectl version                    # server ≥ v1.35
 ```
 
 ## Steps
-_To be written as the week-1 proof of concept is done. The cluster steps below still assume kind and will be
-rewritten once the cluster tool is decided._
+_Being written as the week-1 proof of concept is done._
 
-1. Create cluster: `kind create cluster --config manifests/kind-config.yaml` (_TBD_)
-2. Deploy test app: _TBD_
-3. Resize in place: `kubectl patch pod <pod> --subresource resize --patch '...'`
-4. Start sampler: _TBD_
+### Cluster (D-009)
+Scripts and run order: [`scripts/cluster/README.md`](../scripts/cluster/README.md). Root steps (01 to 04) are run by
+Mayukh with `sudo bash ...` after reading them; Claude runs 05 and 06 without sudo and checks each log in
+`~/resize-agent-logs/cluster/`. Pinned versions are in `scripts/cluster/lib.sh`; the kubeadm and kubelet settings are
+in `manifests/cluster/kubeadm.yaml`.
+
+### Experiments
+1. Deploy test app: _TBD_
+2. Resize in place: `kubectl patch pod <pod> --subresource resize --patch '...'`
+3. Start sampler: _TBD_
 
 ## Known quirks
 - ZGC uncommits memory slowly by default; consider a small `-XX:ZUncommitDelay` for experiments.

@@ -17,7 +17,9 @@ Deliverables: (1) empirical study, (2) rule-based resize-aware agent, (3) ML + A
 - Baselines: no change, restart-based resize, JVM default 25%, fixed 75% rule, static bound.
 
 ## Constraints
-- Testbed: Mayukh's laptop only (i7-14650HX, 24 GB DDR5, RTX 5060 mobile), kind cluster on K8s 1.35+, cgroup v2.
+- Testbed: Mayukh's laptop only (i7-14650HX, 24 GB DDR5, RTX 5060 mobile), native Ubuntu 26.04 (D-008),
+  single-node kubeadm cluster on K8s 1.37 with containerd 2.3 (D-009), cgroup v2.
+- Claude can't type the sudo password on the laptop: root steps go in `scripts/cluster/` for Mayukh to review and run (D-009).
 - AWS: one short validation run only (single EC2 instance), keep cost low.
 - Timeline: about 2 months.
 

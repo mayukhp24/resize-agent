@@ -14,6 +14,18 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-16: Pre-checks for the Kubernetes install  (Mayukh)
+- **Goal:** confirm the laptop is ready for the D-009 cluster before writing the install scripts.
+- **What we ran:** read-only checks through Remote Control, no sudo: swap, network, disk, ports, existing container
+  tools, kernel modules, sysctls, cgroup files, sudo version, package repo reachability.
+- **Result:** no blockers. Swap on (8 GB `/swap.img`, unused). IP forwarding off; `overlay` and `br_netfilter` not
+  loaded but available, as are `dummy` and `vxlan`. No containerd, Docker or Kubernetes installed; ports 6443, 2379,
+  2380, 10250, 10256, 10257, 10259 free. 78 GB disk free, 18 GiB RAM available. cgroup v2, AppArmor and NTP on.
+  sudo is sudo-rs 0.2.13. `pkgs.k8s.io` v1.37 has kubeadm up to 1.37.4. Pod cgroup files under `/sys/fs/cgroup`
+  are readable without sudo. CPUs 0–15 are performance-core threads, 16–23 efficiency cores. No experiments run.
+- **Problem / failure:** none. The firewall (ufw) status needs root, so `01-host-prep.sh` prints it and stops if it is active.
+- **Next:** Mayukh reviews and runs `scripts/cluster/01` to `04`; Claude runs `05` and `06`.
+
 ## 2026-12-16: Claude Code and Remote Control on the Ubuntu testbed  (Mayukh)
 - **Goal:** let Claude threads in the project run commands on the laptop, and close the open Ubuntu checks.
 - **What we ran:** Claude Code native installer, `claude auth login`, GitHub CLI from GitHub's apt repo, `gh auth login`,
