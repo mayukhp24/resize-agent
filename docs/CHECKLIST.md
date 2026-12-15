@@ -63,8 +63,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Java (Spring Boot): a CPU-heavy app and a memory-heavy app
 - [ ] Python (Gunicorn): a CPU-heavy app and a memory-heavy app
 - [ ] Go: a CPU-heavy app and a memory-heavy app
-- [ ] Mixed CPU+memory app (Java, for the ML evaluation; decide whether Python needs one): written and smoke-tested
-      only. No data, tuning or feature choices from it until the final evaluation (D-005)
+- [ ] Mixed CPU+memory app for each of Java, Python and Go: written and smoke-tested only. No data, tuning or
+      feature choices from it until the final evaluation (D-005)
 - [ ] Pod manifests: explicit CPU and memory limits, explicit worker counts, `resizePolicy` per resource (D-011), plus "AWS-size" variants
 - [ ] Image and app versions recorded in SETUP.md
 - [ ] VIVA.md: what each app stresses, and why the mixed app is held out
@@ -100,10 +100,15 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] VIVA.md: the agent's design, and the reason behind each rule
 
 ## 8. Dataset collection (D-004, deliverable 4)
-- [ ] Schema: columns, units, run id, labels (peak heap need and peak non-heap overhead over the next 30 s), written down in `ml/`
+- [ ] Schema: columns, units, run id, per-runtime columns, and the Java labels (peak heap need and peak non-heap
+      overhead over the next 30 s), written down in `ml/`
+- [ ] Run count: decide whether ~40–50 runs (D-004) is per runtime or in total, now that all three runtimes are collected; DECISIONS entry
 - [ ] Run plan: what varies between runs (app, load pattern, resize steps, starting size), including "AWS-size" runs (D-011)
 - [ ] Learning curve (D-006): train a first model on 5, 10, 20 and 40 runs as they come in, to see whether more runs still help
-- [ ] Full sweep: ~40–50 runs × 6–10 min at 1 row/s (~128k–168k rows) on the Java CPU-heavy and memory-heavy apps
+- [ ] Full sweep at 1 row/s, 6–10 min per run, on the CPU-heavy and memory-heavy apps of all three runtimes:
+  - [ ] Java
+  - [ ] Python
+  - [ ] Go
 - [ ] Checks on every run; failed runs marked in the run list, not deleted
 - [ ] Train / test split by run, never by row; the split list committed
 - [ ] VIVA.md: why we split by run, and why rows inside one run aren't independent samples
@@ -122,7 +127,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 
 ## 10. Final evaluation
 - [ ] ML agent vs rule-based agent vs baselines (no change, restart-based resize, JVM default 25%, fixed 75% rule, static bound) on the test runs
-- [ ] Held-out mixed app: first data collected from it, same comparison (D-005)
+- [ ] Held-out mixed apps (Java, Python, Go): first data collected from them, same comparison (D-005)
 - [ ] Metrics: p99 latency, throughput, memory used vs limit, OOM kills, GC CPU time, ACI miss rate
 - [ ] AWS validation run (D-007, D-011):
   - [ ] Check the AWS account's creation date: `m7i-flex.large` is free tier only for accounts created on or after 15 July 2025
