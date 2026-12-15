@@ -48,7 +48,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 ## D-007: AWS only for a short validation run  (2026)
 - **Decision:** one x86 EC2 instance (e.g. m7i-flex.large), same stack, scaled-down pods, ~5–8 test runs. Test the laptop-trained model without retraining.
 - **Why:** shows results aren't laptop artifacts, at low cost.
-- **Status:** active
+- **Status:** active, extended by D-011
 
 ## D-008: Testbed OS is native Ubuntu, dual-booted on the laptop  (2026-12-14)
 - **Decision:** run the testbed on Ubuntu 26.04.1 LTS installed natively next to Windows 11 on the laptop's NVMe (100 GiB ext4 root), not inside WSL2 or a VM.
@@ -104,4 +104,39 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Later, not decided here:** how to get true 1 s data (cAdvisor refreshes on its own housekeeping timer, so a
   1 s scrape alone is not enough); CPU placement across the 8 performance and 8 efficiency cores; how app images
   are built and loaded (avoid Docker Engine, which brings a second containerd).
+- **Status:** active
+
+## D-010: Kubelet reservations on the laptop  (2026-12-16)
+- **Decision:** `systemReserved` 1 CPU / 4 GiB, `kubeReserved` 0.5 CPU / 512 MiB, hard eviction at
+  `memory.available` < 500 MiB (other eviction signals at their defaults). Only the pods' cgroup is capped
+  (`enforceNodeAllocatable: [pods]`); the desktop and system services are not.
+- **Why:** with no reservations Kubernetes counted 22.6 GiB as allocatable while the desktop used several GiB, and with
+  swap off an overcommit ends in OOM kills mid-run. An idle measurement (5 min, browser closed, cluster 13 min old)
+  showed about 2.4 GiB and 0.07 cores used outside pods; 4 GiB leaves about 1.5 GiB of headroom for the terminal,
+  Remote Control and a host-side load generator. Experiments need only a few GiB, so the headroom costs nothing.
+  Raising eviction from 100 MiB to 500 MiB lets the kubelet evict a pod before the kernel OOM killer picks a process.
+- **Alternatives considered:** 3 GiB system reservation (less headroom); matching the AWS instance size (see D-011:
+  pods see their own limits, not the node's, so node-level matching isn't needed); capping `system.slice` too
+  (could OOM-kill the desktop).
+- **Note:** CPU reservations only affect scheduling and CPU weights, not a hard cap. CPU placement across the
+  performance and efficiency cores is still to be decided.
+- **Status:** active
+
+## D-011: An "AWS-size" pod setup is part of the laptop runs  (2026-12-16)
+- **Decision:** the laptop runs include at least one setup small enough for the AWS validation instance, for example
+  400m→800m CPU and 1→2 GiB, and the AWS run (D-007) repeats exactly those setups. Results are compared as each
+  machine's change against its own baseline (for example "p99 fell X%"), not as raw latencies.
+  Test pods always have explicit CPU and memory limits; worker counts and similar settings are set explicitly, never
+  derived from the host CPU count.
+- **Why:** runtimes size themselves from their container's limits, so comparability comes from identical pod sizes and
+  resize steps, not from identical machines. The free-tier `m7i-flex.large` has 2 vCPU and 8 GiB, and the cluster's
+  own pods request about 0.95 CPU, so roughly 1 CPU is left for test pods: a 1→2 CPU resize won't fit there. Flex
+  instances don't guarantee full CPU speed all the time, and the CPU models differ, so raw milliseconds aren't
+  comparable. Some code reads the host rather than the container (Python's `os.cpu_count()` is 24 on the laptop and
+  2 on AWS).
+- **Alternatives considered:** shrinking the laptop to 2 CPU / 8 GiB (cuts the training range and still leaves CPU
+  model, core types and virtualisation different).
+- **Note:** `m7i-flex.large` is free-tier only for AWS accounts created on or after 15 July 2025
+  ([EC2 free tier](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html)); check the account
+  date before the AWS run.
 - **Status:** active
