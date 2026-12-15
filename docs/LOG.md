@@ -14,7 +14,7 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
-## 2026-12-16: Live view of Claude's laptop work, tested  (Mayukh)
+## 2026-12-16: Live view of Claude's laptop work, tested and in use  (Mayukh)
 - **Goal:** let Mayukh watch what Claude sessions run on the laptop as it happens (viva prep), without giving Claude
   more access. A shared tmux window was considered and dropped: sudo remembers the password per terminal for a few
   minutes, and Claude Code's permission checks would only see `tmux send-keys`, not the real command.
@@ -28,8 +28,15 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 - **Problem / failure:** the file-edit line (`✎`) wasn't tested end to end, because the test runs weren't allowed
   to write files; the same line came out right when the script was fed a sample Write event. Remote Control names
   worktrees `bridge-cse_<id>`, so the session tag was changed to `rc-` plus the last 5 characters.
-- **Next:** after merge, `git pull` and restart `claude remote-control --spawn worktree`; the first file edit
-  settles the `✎` line.
+- **After merge (PR #8, 02:16 IST):** `git pull`, Remote Control restarted, `watch.sh` running in its own terminal;
+  the hook has logged since 02:19:33. At 02:24 a session created and edited a test file in its worktree, and the
+  live view showed `✎ created live-view-test.txt` and `✎ edited live-view-test.txt`, so the file-edit line works too.
+- **Problem / failure 2:** the first `watch.sh` printed nothing at all. Its terminal (pts/1) had been stuck since
+  01:54: a pasted block included its ``` fence lines, which bash reads as a command substitution, so it showed a
+  prompt but hid every command's output, and the rest of the pasted block (the D-010 kubelet-config commands) was
+  still queued to run when that shell exited. Ended with `kill -9` on its three shells (02:24) so the queue never
+  ran; checked afterwards that the kubelet config holds the reservations once, kubelet active, `omen` Ready.
+- **Lesson:** paste only the command lines, never the ``` lines (added to SETUP.md known quirks).
 
 ## 2026-12-16: Idle measurement and kubelet reservations  (Mayukh)
 - **Goal:** size `systemReserved` / `kubeReserved` so pods can't take memory the desktop needs (swap is off).

@@ -116,6 +116,10 @@ in `manifests/cluster/kubeadm.yaml`.
 3. Start sampler: _TBD_
 
 ## Known quirks
+- When pasting commands into a terminal, copy only the command lines, never the ``` lines around a code block. Bash
+  reads a ``` line as a command substitution: the terminal still shows a prompt but hides all output, and the rest of
+  the paste waits to run when that shell exits. If a terminal goes silent like this, don't close it or type `exit`:
+  find its shells with `ps -t pts/N` from another terminal and end them with `kill -9` (2026-12-16, see LOG.md).
 - Kubelet reservations (D-010, set 2026-12-16): `systemReserved` 1 CPU / 4Gi, `kubeReserved` 500m / 512Mi, eviction at
   `memory.available` < 500Mi. Node allocatable is 22.5 CPU / 17.7 GiB, and all pods together are capped at 18.2 GiB
   (`kubepods.slice/memory.max` = 19511435264). They are in `/var/lib/kubelet/config.yaml` (backup:
