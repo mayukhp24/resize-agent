@@ -26,5 +26,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-16 | Scope confirmed: dataset covers Java, Python and Go; agent handles all three, ML for Java only | Mayukh | [DECISIONS.md](DECISIONS.md) D-012 |
 | 2026-12-16 | Project checklist written: every remaining step to the viva, by phase, done steps ticked | Mayukh | [CHECKLIST.md](CHECKLIST.md) |
 | 2026-12-16 | Live view added: every Claude command and file edit on the laptop shows in a terminal as it happens | Mayukh | [scripts/live/README.md](../scripts/live/README.md) |
+| 2026-12-16 | Project flowcharts drawn: a simple one to explain the project to anyone, and a detailed reference one | Mayukh | [FLOWCHART.md](FLOWCHART.md), [REFERENCE_FLOWCHART.md](REFERENCE_FLOWCHART.md) |
 
 What comes next is in [STATUS.md](STATUS.md).
