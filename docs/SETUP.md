@@ -22,18 +22,19 @@ Fill in every _TBD_ before the pilot sweep.
 | git | 2.53.0 | Ubuntu package |
 | GitHub CLI (`gh`) | 2.107.0 | GitHub's apt repo (cli.github.com/packages); signed in as mayukhp24 over HTTPS |
 | Claude Code | 2.1.347 | Native installer, auto-updates on, so this changes. Not part of the measured stack |
-| Docker | _TBD_ | |
-| kind | _TBD_ | |
-| Kubernetes | _TBD_ (≥ 1.35) | in-place pod resize is stable from 1.35 |
-| kubectl | _TBD_ | |
+| containerd | _TBD_ (planned 2.3.8, D-009) | upstream release files, systemd cgroup driver |
+| runc | _TBD_ | upstream release file |
+| Kubernetes (kubeadm, kubelet) | _TBD_ (planned 1.37.4, D-009) | `pkgs.k8s.io` v1.37 repo, `apt-mark hold`; in-place pod resize is stable from 1.35 |
+| kubectl | _TBD_ (planned 1.37.4) | same repo, held |
+| Flannel | _TBD_ | pod CIDR `10.244.0.0/16`, on the dummy interface |
 | JDK image | _TBD_ | must be a JDK (not JRE) so `jcmd` is available; ZGC |
 | Python / Gunicorn | _TBD_ | |
 | Go | _TBD_ | |
 | k6 | _TBD_ | constant-arrival-rate load |
 | Python ML env | _TBD_ | LightGBM / XGBoost, pandas |
 
-Docker / kind rows: the cluster tool is not decided yet. kubeadm is agreed in principle and will be planned before
-anything is installed; this table and the steps below will be updated then.
+Cluster: single-node kubeadm, decided in D-009 (2026-12-16). "Planned" versions are filled in with the exact
+installed versions once the install is done.
 
 ## Dual-boot install (done 2026-12-15)
 Ubuntu was written to a USB stick with Rufus (ISO mode) and installed with the installer's **Manual installation**.
@@ -92,13 +93,26 @@ kubectl version                    # server ≥ v1.35
 ```
 
 ## Steps
-_To be written as the week-1 proof of concept is done. The cluster steps below still assume kind and will be
-rewritten once the cluster tool is decided._
+_Being written as the week-1 proof of concept is done._
 
-1. Create cluster: `kind create cluster --config manifests/kind-config.yaml` (_TBD_)
-2. Deploy test app: _TBD_
-3. Resize in place: `kubectl patch pod <pod> --subresource resize --patch '...'`
-4. Start sampler: _TBD_
+### Cluster (D-009)
+Root steps are scripts under `scripts/cluster/`: Mayukh reads each one and runs it with sudo; Claude checks the
+result without sudo. Planned order (scripts to come):
+
+1. Read-only pre-checks (no sudo).
+2. Host prep: swap off, `overlay` and `br_netfilter` modules, IP forwarding, dummy interface with `10.250.0.1`.
+3. containerd and runc from upstream, systemd cgroup driver.
+4. kubeadm, kubelet and kubectl 1.37 from `pkgs.k8s.io`, held.
+5. `kubeadm init --config manifests/cluster/kubeadm.yaml`, admin kubeconfig copied to `~/.kube/config`.
+6. Control-plane taint removed, Flannel applied, node `omen` Ready.
+7. Checks, then CPU and memory reservations set from measured idle usage.
+
+Undo: `kubeadm reset` and removing the packages returns the host to its current state.
+
+### Experiments
+1. Deploy test app: _TBD_
+2. Resize in place: `kubectl patch pod <pod> --subresource resize --patch '...'`
+3. Start sampler: _TBD_
 
 ## Known quirks
 - ZGC uncommits memory slowly by default; consider a small `-XX:ZUncommitDelay` for experiments.

@@ -28,8 +28,8 @@ and builds a **resize-aware agent** that makes them use it safely:
 | `CLAUDE.md` | Short brief so any Claude session starts with full context |
 | `apps/` | Test services (Java Spring Boot, Python Gunicorn, Go) |
 | `agents/` | The resize-aware agent, one folder per runtime |
-| `manifests/` | Kubernetes YAML (kind cluster config, pods, k6 jobs) |
-| `scripts/` | Sampler, run drivers, helpers |
+| `manifests/` | Kubernetes YAML (kubeadm cluster config under `cluster/`, pods, load jobs) |
+| `scripts/` | Cluster install scripts (`cluster/`), sampler, run drivers, helpers |
 | `ml/` | Feature extraction, training, ACI |
 | `experiments/` | Run configs, plus raw results under `experiments/results/` |
 
