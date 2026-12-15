@@ -14,6 +14,18 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-16: Claude Code and Remote Control on the Ubuntu testbed  (Mayukh)
+- **Goal:** let Claude threads in the project run commands on the laptop, and close the open Ubuntu checks.
+- **What we ran:** Claude Code native installer, `claude auth login`, GitHub CLI from GitHub's apt repo, `gh auth login`,
+  `gh repo clone`, then `claude remote-control --spawn worktree` in `~/resize-agent`. A project thread then ran
+  read-only checks on the laptop through Remote Control.
+- **Result:** connection works. Kernel 7.0.0-48-generic, `/sys/fs/cgroup` is `cgroup2fs` (cgroup v2), 24 CPU threads,
+  22 GiB RAM visible. Versions in `SETUP.md`. No experiments run.
+- **Problem / failure:** right after sign-in, `claude doctor` said it couldn't verify Remote Control eligibility
+  (feature-flag service unreachable). `claude remote-control` connected anyway on the first try.
+- **Workaround / fix:** none needed.
+- **Next:** plan the Kubernetes 1.35+ setup (kubeadm agreed in principle) before installing anything.
+
 ## 2026-12-15: Dual-boot Ubuntu testbed installed  (Mayukh)
 - **Goal:** native Linux on the laptop for the testbed (D-008), with Windows kept. At least 60 GB for Ubuntu, ideally 100 GB,
   so Kubernetes image garbage collection and disk-pressure eviction don't kick in during runs.
