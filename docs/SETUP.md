@@ -114,8 +114,11 @@ in `manifests/cluster/kubeadm.yaml`.
 3. Start sampler: _TBD_
 
 ## Known quirks
-- Kubelet has no CPU or memory reservations yet, so Kubernetes counts nearly all 22.6 GiB as allocatable to pods while
-  the desktop uses several GiB. Set `systemReserved` / `kubeReserved` before experiments (to be measured with the browser closed).
+- Kubelet reservations (D-010, set 2026-12-16): `systemReserved` 1 CPU / 4Gi, `kubeReserved` 500m / 512Mi, eviction at
+  `memory.available` < 500Mi. Node allocatable is 22.5 CPU / 17.7 GiB, and all pods together are capped at 18.2 GiB
+  (`kubepods.slice/memory.max` = 19511435264). They are in `/var/lib/kubelet/config.yaml` (backup:
+  `config.yaml.bak`), the `kubelet-config` ConfigMap, and `manifests/cluster/kubeadm.yaml` for rebuilds.
+- Close Firefox and other apps during measured runs: with it open the desktop used about 3.3 GiB more and ~0.15 cores.
 - `kubeadm init` warns that hostname `omen` can't be resolved. Harmless: the node is reached by 10.250.0.1.
   `echo "10.250.0.1 omen" | sudo tee -a /etc/hosts` silences it.
 - ZGC uncommits memory slowly by default; consider a small `-XX:ZUncommitDelay` for experiments.

@@ -21,5 +21,7 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-16 | Kubernetes cluster plan agreed: single-node kubeadm, K8s 1.37, containerd 2.3, Flannel, swap off, fixed IP | Mayukh | [DECISIONS.md](DECISIONS.md) D-009 |
 | 2026-12-16 | Kubernetes 1.37.4 cluster installed on the laptop (kubeadm, containerd 2.3.8, Flannel); node `omen` Ready | Mayukh | [SETUP.md](SETUP.md), [LOG.md](LOG.md) |
 | 2026-12-16 | In-place pod resize verified: `cpu.max` and `memory.max` followed a resize up and down, no restart | Mayukh | [LOG.md](LOG.md) |
+| 2026-12-16 | Kubelet reservations set from an idle measurement: pods capped at 18.2 GiB, 22.5 CPUs allocatable | Mayukh | [DECISIONS.md](DECISIONS.md) D-010 |
+| 2026-12-16 | Decided an "AWS-size" pod setup in the laptop runs, repeated on AWS for comparison | Mayukh | [DECISIONS.md](DECISIONS.md) D-011 |
 
 What comes next is in [STATUS.md](STATUS.md).

@@ -14,6 +14,25 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-16: Idle measurement and kubelet reservations  (Mayukh)
+- **Goal:** size `systemReserved` / `kubeReserved` so pods can't take memory the desktop needs (swap is off).
+- **What we ran:** with Firefox closed, after a 2 min settle, sampled the cgroups of pods, system services and the
+  desktop session every 5 s for 300 s (61 samples, 01:37:58–01:42:58 IST, cluster 13 min old). Raw samples on the
+  laptop: `~/resize-agent-logs/reservations/idle-20261216-013758.csv`. Then Mayukh appended the D-010 values to
+  `/var/lib/kubelet/config.yaml` and restarted the kubelet (01:54 IST); the `kubelet-config` ConfigMap got the same
+  block; `06-check-resize.sh` re-run.
+- **Result (idle, means):** pods 432 MiB (393 anon), 0.10 cores; system services 1543 MiB (231 anon, the rest mostly
+  page cache), 0.04 cores; desktop session 3837 MiB (573 anon, 552 shmem, 3092 file cache), 0.02 cores.
+  MemAvailable 20359 MiB of 23216 MiB. MemTotal − MemAvailable = 2857 MiB, of which about 816 MiB is kernel memory
+  outside these cgroups, so sizing from the cgroup numbers alone would come out low. Outside pods: about 2.4 GiB.
+  Memory and CPU pressure 0.00. One Claude reply at 01:41 raised the desktop's CPU peak to 0.185 cores.
+  After the change: allocatable 22500m CPU / 18542136Ki (17.7 GiB, was 22.6 GiB); `kubepods.slice/memory.max`
+  19511435264 (18.2 GiB, was 24343273472); `cpu.weight` 879 (was 938). Node Ready, all 8 system pods kept running with
+  0 restarts, kubelet `configz` shows the agreed values. Resize check passed again, no restart.
+- **Problem / failure:** none. The kubelet journal had only the usual startup lines (crio socket missing, no
+  checkpoint yet, mirror pods already exist).
+- **Next:** Java `SoftMaxHeapSize` check inside a pod; plan monitoring for true 1 s data.
+
 ## 2026-12-16: Kubernetes 1.37 cluster installed, in-place resize verified  (Mayukh)
 - **Goal:** build the D-009 cluster and confirm that an in-place resize changes the container's cgroup limits.
 - **What we ran:** `01-host-prep.sh` with sudo; steps 02 to 04 typed in by hand as the equivalent plain commands

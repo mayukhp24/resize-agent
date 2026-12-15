@@ -35,4 +35,18 @@ failSwapOn: true
 # In-place pod resize does not support the static CPU or memory manager policies, so both stay at the default.
 cpuManagerPolicy: none
 memoryManagerPolicy: None
-# systemReserved / kubeReserved are added after idle usage is measured on the running cluster (after 06-check-resize.sh).
+# Reservations (D-010), sized from an idle measurement on 2026-12-16 with the browser closed: everything outside pods
+# used about 2.4 GiB and 0.07 cores. Only the pods' cgroup is capped (enforceNodeAllocatable defaults to ["pods"]).
+systemReserved:
+  cpu: "1"
+  memory: 4Gi
+kubeReserved:
+  cpu: 500m
+  memory: 512Mi
+# Setting evictionHard replaces all defaults, so all five signals are listed (only memory.available differs: 100Mi -> 500Mi).
+evictionHard:
+  memory.available: 500Mi
+  nodefs.available: "10%"
+  nodefs.inodesFree: "5%"
+  imagefs.available: "15%"
+  imagefs.inodesFree: "5%"
