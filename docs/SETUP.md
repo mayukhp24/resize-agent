@@ -90,6 +90,8 @@ Lets Claude threads in the project run commands on the laptop. Installed with An
 - The CLI sign-in expires (first one ends 9 to 12 Jan 2027): run `claude auth login` again before then.
 - Claude can't type the sudo password, so sudo steps are run by hand.
 - Close the browser and other apps during measured runs; Remote Control itself is one idle process.
+- To watch what Claude runs on the laptop as it happens: `bash scripts/live/watch.sh` in a spare terminal
+  ([`scripts/live/README.md`](../scripts/live/README.md)).
 
 ## Checks
 ```bash

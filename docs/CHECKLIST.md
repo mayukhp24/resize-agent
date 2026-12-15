@@ -16,6 +16,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Shared GitHub repo with docs and folder layout
 - [x] Testbed OS: Ubuntu 26.04.1 LTS dual-booted on the laptop (D-008)
 - [x] Claude Code with Remote Control on the laptop, so project threads can run commands there
+- [x] Live view of Claude's laptop work: every command and file edit shows in a terminal (`scripts/live/`)
 - [x] Cluster plan agreed (D-009)
 - [x] Kubernetes 1.37.4 single-node kubeadm cluster, containerd 2.3.8, Flannel; node `omen` Ready
 - [x] In-place resize verified: `cpu.max` and `memory.max` follow a resize up and down, no restart

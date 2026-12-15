@@ -25,5 +25,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-16 | Decided an "AWS-size" pod setup in the laptop runs, repeated on AWS for comparison | Mayukh | [DECISIONS.md](DECISIONS.md) D-011 |
 | 2026-12-16 | Scope confirmed: dataset covers Java, Python and Go; agent handles all three, ML for Java only | Mayukh | [DECISIONS.md](DECISIONS.md) D-012 |
 | 2026-12-16 | Project checklist written: every remaining step to the viva, by phase, done steps ticked | Mayukh | [CHECKLIST.md](CHECKLIST.md) |
+| 2026-12-16 | Live view added: every Claude command and file edit on the laptop shows in a terminal as it happens | Mayukh | [scripts/live/README.md](../scripts/live/README.md) |
 
 What comes next is in [STATUS.md](STATUS.md).

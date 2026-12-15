@@ -25,6 +25,9 @@ Deliverables: (1) empirical study, (2) rule-based resize-aware agent, (3) ML + A
 - Testbed: Mayukh's laptop only (i7-14650HX, 24 GB DDR5, RTX 5060 mobile), native Ubuntu 26.04 (D-008),
   single-node kubeadm cluster on K8s 1.37 with containerd 2.3 (D-009), cgroup v2.
 - Claude can't type the sudo password on the laptop: root steps go in `scripts/cluster/` for Mayukh to review and run (D-009).
+- Mayukh watches laptop work live: a hook logs every Bash command and file edit to `~/resize-agent-logs/live.log`
+  (`scripts/live/README.md`). On the laptop, give each Bash call a `description` that says in plain words what it does
+  and why ("Read the heap flag in the pod to check the resize took effect"), and run one step per call.
 - AWS: one short validation run only (single EC2 instance), keep cost low.
 - Timeline: about 2 months.
 
