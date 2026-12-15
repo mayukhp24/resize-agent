@@ -2,13 +2,14 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-15 by Mayukh (Ubuntu testbed installed)
+**Last updated:** 2026-12-16 by Mayukh (Claude Code + Remote Control on Ubuntu, cgroup v2 confirmed)
 
 ## Where we are
 - Zeroth review: done.
 - Design fixed (see DECISIONS.md). Feasibility check discussed with faculty in Nov 2026.
 - Repo created; no code or experiments yet.
-- Testbed OS done: Ubuntu 26.04.1 LTS dual-booted on the laptop (see SETUP.md, D-008). Kubernetes not installed yet.
+- Testbed OS done: Ubuntu 26.04.1 LTS dual-booted on the laptop (see SETUP.md, D-008); kernel 7.0.0-48-generic, cgroup v2 confirmed.
+- Claude Code with Remote Control runs on the laptop, so project threads can work there (see SETUP.md). Kubernetes not installed yet.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md).
 
 ## This week's goal
@@ -23,7 +24,7 @@ Week-1 proof of concept, to remove the big technical unknowns:
 ## Who is on what
 | Person | Working on |
 |---|---|
-| Mayukh | Testbed: Ubuntu done; Kubernetes setup next |
+| Mayukh | Testbed: Ubuntu and Claude Code done; Kubernetes setup next |
 | Netra | _TBD_ |
 
 ## Blockers

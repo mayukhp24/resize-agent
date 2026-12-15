@@ -21,3 +21,5 @@ build/
 kubeconfig*
 # ML artifacts too big for git
 ml/models/*.bin
+# Claude Code worktrees (one per project thread on the laptop)
+.claude/worktrees/

@@ -16,7 +16,12 @@ Fill in every _TBD_ before the pilot sweep.
 ## Software
 | Item | Version | Notes |
 |---|---|---|
-| OS | Ubuntu 26.04.1 LTS desktop (amd64) | Native dual-boot with Windows 11 Home, installed 2026-12-15 (see below and D-008). Kernel: _TBD_ (record `uname -r`). Must use cgroup v2: check not run yet |
+| OS | Ubuntu 26.04.1 LTS desktop (amd64) | Native dual-boot with Windows 11 Home, installed 2026-12-15 (see below and D-008) |
+| Kernel | 7.0.0-48-generic | `uname -r`, checked 2026-12-16. cgroup v2 confirmed: `stat -fc %T /sys/fs/cgroup/` prints `cgroup2fs` |
+| CPU threads / RAM seen by Ubuntu | 24 / 22 GiB | `nproc`, `free -h` |
+| git | 2.53.0 | Ubuntu package |
+| GitHub CLI (`gh`) | 2.107.0 | GitHub's apt repo (cli.github.com/packages); signed in as mayukhp24 over HTTPS |
+| Claude Code | 2.1.347 | Native installer, auto-updates on, so this changes. Not part of the measured stack |
 | Docker | _TBD_ | |
 | kind | _TBD_ | |
 | Kubernetes | _TBD_ (≥ 1.35) | in-place pod resize is stable from 1.35 |
@@ -65,6 +70,20 @@ Ubuntu was written to a USB stick with Rufus (ISO mode) and installed with the i
 - Clock: Ubuntu keeps the hardware clock in UTC and Windows in local time, so Windows can show the wrong time after
   booting Ubuntu. If it does, in Windows (admin):
   `reg add "HKLM\SYSTEM\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /t REG_DWORD /d 1 /f`
+
+## Claude Code and Remote Control (done 2026-12-16)
+Lets Claude threads in the project run commands on the laptop. Installed with Anthropic's native installer
+(`curl -fsSL https://claude.ai/install.sh | bash`, into `~/.local`, no sudo), signed in with `claude auth login`.
+
+- Repo cloned with `gh repo clone mayukhp24/resize-agent` to `~/resize-agent`; git identity is
+  `mayukhp24 <163581266+mayukhp24@users.noreply.github.com>`.
+- To make the laptop reachable, leave this running in a terminal:
+  `cd ~/resize-agent && claude remote-control --spawn worktree`. Each thread gets its own git worktree under
+  `.claude/worktrees/` (git-ignored). Restart it after a reboot or if it exits (it gives up after ~10 min offline).
+- Threads stop while the laptop sleeps: keep it on the charger with Automatic Suspend off when plugged in, lid open.
+- The CLI sign-in expires (first one ends 9 to 12 Jan 2027): run `claude auth login` again before then.
+- Claude can't type the sudo password, so sudo steps are run by hand.
+- Close the browser and other apps during measured runs; Remote Control itself is one idle process.
 
 ## Checks
 ```bash
