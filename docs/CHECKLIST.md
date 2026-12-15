@@ -1,0 +1,176 @@
+# Project checklist
+
+Every step from here to the viva, grouped by phase. `[x]` means done.
+
+- **When a step is finished, tick it here** in the same PR, and add a one-line row to [TRACKER.md](TRACKER.md).
+  This file has no dates: what happened when is in TRACKER.md, and this week's subset is in [STATUS.md](STATUS.md).
+- **Add, split or drop steps** in a PR as the plan changes. A step that changes the fixed design (see `CLAUDE.md`)
+  needs a [DECISIONS.md](DECISIONS.md) entry first.
+- Phases 0 to 11 mostly run in order. Tracks A (college) and B (viva and demo) run alongside them.
+- Each phase ends with a `docs/VIVA.md` step: what was built, why, and how to explain it in our own words.
+
+## 0. Setup (done)
+- [x] Zeroth review: abstract, literature survey table, research gaps, objectives, SDGs, Gantt chart
+- [x] Feasibility check discussed with faculty
+- [x] Design fixed: runtimes, knobs, ML + ACI, dataset, baselines (D-001 to D-007)
+- [x] Shared GitHub repo with docs and folder layout
+- [x] Testbed OS: Ubuntu 26.04.1 LTS dual-booted on the laptop (D-008)
+- [x] Claude Code with Remote Control on the laptop, so project threads can run commands there
+- [x] Cluster plan agreed (D-009)
+- [x] Kubernetes 1.37.4 single-node kubeadm cluster, containerd 2.3.8, Flannel; node `omen` Ready
+- [x] In-place resize verified: `cpu.max` and `memory.max` follow a resize up and down, no restart
+- [x] Kubelet CPU and memory reservations set from an idle measurement (D-010)
+- [x] "AWS-size" pod setup decided for the laptop runs and the AWS run (D-011)
+
+## 1. Testbed housekeeping
+- [ ] Install `crictl` (`cri-tools`) and record its version in SETUP.md
+- [ ] Add `10.250.0.1 omen` to `/etc/hosts` to silence the kubeadm warning (optional)
+- [ ] Delete the stray branch `claude/project-thread-0cscx6` (never merged)
+- [ ] Re-run `claude auth login` on the laptop before the CLI sign-in expires (date in SETUP.md)
+- [ ] Windows clock check after the next Windows boot (fix in SETUP.md if it's wrong)
+- [ ] Decide whether the API server should listen on `10.250.0.1` only (now it also answers on the Wi-Fi address)
+- [ ] Agree who owns which phase (Mayukh / Netra) and record it in STATUS.md; reviews assess each member's own part
+
+## 2. Proof of concept: do the knobs work? (first gate, D-006)
+- [ ] Decide how app images are built and loaded into containerd without Docker Engine (D-009 "later"); DECISIONS entry
+- [ ] Pick the JDK version and image: a JDK, not a JRE, so `jcmd` is inside; record it in SETUP.md
+- [ ] Java: `jcmd <pid> VM.set_flag SoftMaxHeapSize <bytes>` works inside a pod (ZGC, `-Xmx` at the resize ceiling)
+- [ ] Java: record what the JVM sees before and after a resize (CPU count, max heap, container memory limit)
+- [ ] Python: `kill -TTIN` / `kill -TTOU` changes the Gunicorn worker count inside a pod
+- [ ] Python: record what Gunicorn and `os.cpu_count()` see after a resize (D-011: the host's 24, not the pod's limit)
+- [ ] Go: check that `GOMAXPROCS` follows a CPU resize (Go 1.25+) and that `GOMEMLIMIT` stays as it was set at start
+- [ ] Monitoring stack: Prometheus, cAdvisor and node-exporter with a 1 s scrape; manifests in `manifests/monitoring/`
+- [ ] Decide how to get true 1 s samples (cAdvisor housekeeping interval vs scrape interval, sample age; D-009 "later"); DECISIONS entry
+- [ ] Raw cgroup sampler at 1 s (`memory.current`, `memory.stat`, `memory.events`, `cpu.stat`, current limits), cross-checked against Prometheus
+- [ ] Load generator: wrk2 at a constant request rate; DECISIONS entry (SETUP.md still says k6); version in SETUP.md
+- [ ] Knob check: does `SoftMaxHeapSize` change p99 latency or memory footprint beyond run-to-run noise? Go / no-go in DECISIONS
+- [ ] VIVA.md: in-place resize, the cgroup v2 files, what each runtime sees after a resize, the knob check result
+
+## 3. Measurement pipeline
+- [ ] In-runtime metrics at 1 s. Java: heap used and committed, GC cycles and pauses, non-heap memory (Native Memory
+      Tracking). Python: worker count, memory per worker. Go: `runtime/metrics` (heap, GC, `GOMAXPROCS`, `GOMEMLIMIT`)
+- [ ] Decide where test pods, the load generator and monitoring run across the 8 performance and 8 efficiency cores (D-009 "later")
+- [ ] Fix the power profile and log CPU frequency and temperature during runs (laptop throttling is a noise source)
+- [ ] Run driver: one config file deploys the app, starts load and sampling, resizes at a set time, applies the policy, collects, tears down
+- [ ] Each run writes `experiments/results/<date>_<name>/` with `meta.md` naming the commit, and one merged 1 s CSV
+- [ ] Resize events and knob changes logged with timestamps in the same CSV
+- [ ] Checks on every run: missing seconds, sample age, sampler vs Prometheus agreement
+- [ ] Measure the overhead of the monitoring stack itself next to a test pod
+- [ ] Grafana dashboard to watch runs live (kept off during measured runs if its overhead shows up)
+- [ ] VIVA.md: how one run works end to end, why 1 s data, the noise sources and how we control them
+
+## 4. Test apps (D-005)
+- [ ] Java (Spring Boot): a CPU-heavy app and a memory-heavy app
+- [ ] Python (Gunicorn): a CPU-heavy app and a memory-heavy app
+- [ ] Go: a CPU-heavy app and a memory-heavy app
+- [ ] Mixed CPU+memory app (Java, for the ML evaluation; decide whether Python needs one): written and smoke-tested
+      only. No data, tuning or feature choices from it until the final evaluation (D-005)
+- [ ] Pod manifests: explicit CPU and memory limits, explicit worker counts, `resizePolicy` per resource (D-011), plus "AWS-size" variants
+- [ ] Image and app versions recorded in SETUP.md
+- [ ] VIVA.md: what each app stresses, and why the mixed app is held out
+
+## 5. Pilot (second gate, D-006)
+- [ ] Short repeated runs per app at one setting: results repeat within ~10%
+- [ ] Fix any noise source found (background load, throttling, core placement) and repeat until they do
+- [ ] Pilot written up in LOG.md; go / no-go for the full study in DECISIONS
+- [ ] VIVA.md: what "repeatable" means here and how it was checked
+
+## 6. Empirical study: do runtimes use resized resources? (deliverable 1)
+- [ ] Study plan: runtime × app × resize (CPU up/down, memory up/down, both) × load level, repeats per cell, metrics; includes the "AWS-size" setup (D-011)
+- [ ] Reference runs: no resize, and restart-based resize (new pod at the new size)
+- [ ] Java: heap, GC, CPU use and latency after each in-place resize
+- [ ] Python: worker count, CPU use and latency after each in-place resize
+- [ ] Go: `GOMAXPROCS`, GC, memory and latency after each in-place resize
+- [ ] Memory decrease below current usage: what Kubernetes and each runtime do (resize stays pending, OOM kill, ...)
+- [ ] Analysis scripts: tables and plots with confidence intervals over repeats
+- [ ] Findings written up (becomes the study section of the paper and the report)
+- [ ] VIVA.md: the main finding per runtime, with numbers from `experiments/results/`
+
+## 7. Rule-based resize-aware agent (deliverable 2)
+- [ ] Agent design: how it notices a resize (pod status or cgroup files), where it runs (sidecar or one per node), how
+      it reaches the process (`jcmd`, signals), what permissions it needs; DECISIONS entry
+- [ ] Java rule: set `SoftMaxHeapSize` from the new memory limit by a fixed rule, never above `-Xmx`
+- [ ] Python rule: set the Gunicorn worker count from the new CPU and memory limits with `TTIN` / `TTOU`
+- [ ] Go: decide whether the agent touches Go at all (D-001: measured only). A running Go process can change
+      `GOMEMLIMIT` only from inside (`debug.SetMemoryLimit`), so it would need a hook in the app
+- [ ] Safety: bounds, rate limit, order of steps on a memory decrease (shrink first), every action logged
+- [ ] Tests: unit tests for the rules, an end-to-end test on the cluster
+- [ ] Agent's own CPU and memory overhead measured
+- [ ] Rule-based agent vs the baselines on the CPU-heavy and memory-heavy apps
+- [ ] VIVA.md: the agent's design, and the reason behind each rule
+
+## 8. Dataset collection (D-004, deliverable 4)
+- [ ] Schema: columns, units, run id, labels (peak heap need and peak non-heap overhead over the next 30 s), written down in `ml/`
+- [ ] Run plan: what varies between runs (app, load pattern, resize steps, starting size), including "AWS-size" runs (D-011)
+- [ ] Learning curve (D-006): train a first model on 5, 10, 20 and 40 runs as they come in, to see whether more runs still help
+- [ ] Full sweep: ~40–50 runs × 6–10 min at 1 row/s (~128k–168k rows) on the Java CPU-heavy and memory-heavy apps
+- [ ] Checks on every run; failed runs marked in the run list, not deleted
+- [ ] Train / test split by run, never by row; the split list committed
+- [ ] VIVA.md: why we split by run, and why rows inside one run aren't independent samples
+
+## 9. ML + ACI for Java (deliverable 3)
+- [ ] Feature pipeline: features from data before the decision only, labels from the next 30 s (leakage rule in `CLAUDE.md`)
+- [ ] Leakage test: an automated check that no feature at time t uses data after t
+- [ ] Simple predictors the model must beat: last value, rolling maximum, fixed ratio
+- [ ] LightGBM or XGBoost models for peak heap need and peak non-heap overhead; tuning with cross-validation grouped by run
+- [ ] ACI safety margin (Gibbs & Candès, 2021) at a 1% target miss rate; actual miss rate and margin size measured on test runs
+- [ ] Ablation: ACI vs a fixed safety margin
+- [ ] Prediction + margin turned into a `SoftMaxHeapSize` value that fits inside the container limit
+- [ ] ML agent: the model inside the Java agent, deciding once a second; its overhead measured
+- [ ] Python: decide whether ML is worth adding once the rule-based results are in (README: ML optional)
+- [ ] VIVA.md: gradient-boosted trees, ACI in plain words, the feature list, how leakage is prevented
+
+## 10. Final evaluation
+- [ ] ML agent vs rule-based agent vs baselines (no change, restart-based resize, JVM default 25%, fixed 75% rule, static bound) on the test runs
+- [ ] Held-out mixed app: first data collected from it, same comparison (D-005)
+- [ ] Metrics: p99 latency, throughput, memory used vs limit, OOM kills, GC CPU time, ACI miss rate
+- [ ] AWS validation run (D-007, D-011):
+  - [ ] Check the AWS account's creation date: `m7i-flex.large` is free tier only for accounts created on or after 15 July 2025
+  - [ ] Billing alert set before launching anything
+  - [ ] One instance on Ubuntu with the same Kubernetes and containerd versions, built with `scripts/cluster/`
+  - [ ] The "AWS-size" setups, ~5–8 test runs, with the laptop-trained model and no retraining
+  - [ ] Compared as each machine's change against its own baseline, not raw latencies
+  - [ ] Results committed; instance terminated and volumes deleted; bill checked
+- [ ] Threats to validity written down (one laptop, mixed core types, synthetic apps, ...)
+- [ ] VIVA.md: headline results and their limits
+
+## 11. Release
+- [ ] Dataset on Zenodo (D-004): cleaned (no hostnames or home network addresses), datasheet, schema, license, DOI
+- [ ] Code: README run instructions complete, a tagged release; decide whether the repo goes public
+- [ ] Reproduce one run from a fresh cluster by following SETUP.md alone
+
+## A. College track (alongside)
+### Reviews
+- [ ] Confirm the review dates and what each review needs with the guide (STATUS.md milestones)
+- [ ] Confirm the title is final (the college has a title-change window before Review I)
+- [ ] Review I: slides, review report, demo (testbed, pilot, first study results)
+- [ ] Review II: slides, review report, demo (full study, trained model, rule-based agent)
+- [ ] Review III: slides, review report, demo (ML agent, mixed-app evaluation, paper draft)
+- [ ] At every review: the project's TRL, its SDG contribution, and each member's own work
+
+### Literature survey
+- [ ] 15–20 papers from reputed journals in the college's table format (title, methodology, gaps), kept in `docs/LITERATURE.md`
+- [ ] Kept current: new work on in-place resize, container-aware runtimes, conformal prediction
+
+### Publication (mandatory)
+- [ ] Journal chosen from the college journal list (scope, indexing, fees, review time checked)
+- [ ] Paper drafted from the study and evaluation results
+- [ ] Guide's review and revisions
+- [ ] Submitted; submission proof kept
+- [ ] Reviewers answered; final version; acceptance or publication proof for the report
+- [ ] Public presentation: project expo or conference talk
+
+### Report
+- [ ] Report template and formatting rules from the college
+- [ ] Chapters: introduction, literature survey, design, implementation, study, ML, evaluation, conclusion
+- [ ] Plagiarism check, guide's sign-off, submission
+
+## B. Viva preparation and live demo (alongside)
+- [ ] Start `docs/VIVA.md`: one section per phase, filled in as each phase ends (see the last step of each phase)
+- [ ] Likely viva questions with short answers: every DECISIONS.md choice, the limits, what we'd do next
+- [ ] Numbers sheet: every figure we quote, linked to its run under `experiments/results/`
+- [ ] Demo dashboard in Grafana: pod limits, memory, heap, latency and agent actions on one screen
+- [ ] `docs/DEMO.md` demo script and one command to start it: resize a pod live, show the runtime without the agent, then with it
+- [ ] Demo rehearsed end to end and timed; a screen recording kept as a fallback
+- [ ] Each of us runs one full experiment from SETUP.md alone, to be able to explain every step
+- [ ] Mock viva: each member answers questions on any part of the project

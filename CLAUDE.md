@@ -1,6 +1,8 @@
 # Project brief for Claude sessions
 
-Read `docs/STATUS.md` first, then `docs/DECISIONS.md`. Add to `docs/LOG.md` when you run or fix something, and a one-line dated row to `docs/TRACKER.md` when something is finished.
+Read `docs/STATUS.md` first, then `docs/DECISIONS.md`. `docs/CHECKLIST.md` lists every remaining step of the project.
+Add to `docs/LOG.md` when you run or fix something. When something is finished, tick its step in `docs/CHECKLIST.md`
+and add a one-line dated row to `docs/TRACKER.md`, in the same PR.
 
 ## Project
 "Resize-Aware Runtimes": SRM final-year research major project, 2026–27, by Mayukh Patra and Netra Gupta.
