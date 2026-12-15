@@ -27,19 +27,19 @@ Fill in every _TBD_ before the pilot sweep.
 | NetworkManager | 1.54.3 | manages Wi-Fi and the `k8s0` dummy interface |
 | iptables | 1.8.11 (nf_tables backend) | |
 | Swap | 8 GB `/swap.img` at install | turned off by `scripts/cluster/01-host-prep.sh` (D-009) |
-| containerd | _TBD_ (planned 2.3.8, D-009) | upstream release files, systemd cgroup driver |
-| runc | _TBD_ | upstream release file |
-| Kubernetes (kubeadm, kubelet) | _TBD_ (planned 1.37.4, D-009) | `pkgs.k8s.io` v1.37 repo, `apt-mark hold`; in-place pod resize is stable from 1.35 |
-| kubectl | _TBD_ (planned 1.37.4) | same repo, held |
-| Flannel | _TBD_ | pod CIDR `10.244.0.0/16`, on the dummy interface |
+| containerd | 2.3.8 (commit 016b297) | upstream release files, checksum verified; `SystemdCgroup = true`. Installed 2026-12-16 |
+| runc | 1.5.3 (libseccomp 2.6.1) | upstream release file, checksum verified |
+| Kubernetes (kubeadm, kubelet) | 1.37.4 (`1.37.4-1.1`) | `pkgs.k8s.io` v1.37 repo, held; single node `omen`, API server on 10.250.0.1 (D-009) |
+| kubectl | 1.37.4 | same repo, held; works from `mayukh24` without sudo (`~/.kube/config`) |
+| Flannel | v0.28.11 (CNI plugin v1.10.0-flannel1) | pod CIDR `10.244.0.0/16`, `--iface=k8s0`; applied manifest in `manifests/cluster/kube-flannel.yml` |
+| crictl (cri-tools) | not installed yet | `sudo apt-get install -y --allow-change-held-packages cri-tools` |
 | JDK image | _TBD_ | must be a JDK (not JRE) so `jcmd` is available; ZGC |
 | Python / Gunicorn | _TBD_ | |
 | Go | _TBD_ | |
 | k6 | _TBD_ | constant-arrival-rate load |
 | Python ML env | _TBD_ | LightGBM / XGBoost, pandas |
 
-Cluster: single-node kubeadm, decided in D-009 (2026-12-16). "Planned" versions are filled in with the exact
-installed versions once the install is done.
+Cluster: single-node kubeadm, decided in D-009 and installed on 2026-12-16.
 
 ## Dual-boot install (done 2026-12-15)
 Ubuntu was written to a USB stick with Rufus (ISO mode) and installed with the installer's **Manual installation**.
@@ -94,7 +94,9 @@ Lets Claude threads in the project run commands on the laptop. Installed with An
 ## Checks
 ```bash
 stat -fc %T /sys/fs/cgroup/        # expect: cgroup2fs
-kubectl version                    # server ≥ v1.35
+kubectl version                    # server v1.37.4
+kubectl get nodes                  # omen Ready
+bash scripts/cluster/06-check-resize.sh   # in-place resize changes cpu.max / memory.max, no restart
 ```
 
 ## Steps
@@ -112,4 +114,8 @@ in `manifests/cluster/kubeadm.yaml`.
 3. Start sampler: _TBD_
 
 ## Known quirks
+- Kubelet has no CPU or memory reservations yet, so Kubernetes counts nearly all 22.6 GiB as allocatable to pods while
+  the desktop uses several GiB. Set `systemReserved` / `kubeReserved` before experiments (to be measured with the browser closed).
+- `kubeadm init` warns that hostname `omen` can't be resolved. Harmless: the node is reached by 10.250.0.1.
+  `echo "10.250.0.1 omen" | sudo tee -a /etc/hosts` silences it.
 - ZGC uncommits memory slowly by default; consider a small `-XX:ZUncommitDelay` for experiments.

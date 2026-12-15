@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-16 by Mayukh (Kubernetes cluster plan agreed, D-009)
+**Last updated:** 2026-12-16 by Mayukh (Kubernetes 1.37 cluster installed; in-place resize verified)
 
 ## Where we are
 - Zeroth review: done.
@@ -10,14 +10,15 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
 - Repo created; no code or experiments yet.
 - Testbed OS done: Ubuntu 26.04.1 LTS dual-booted on the laptop (see SETUP.md, D-008); kernel 7.0.0-48-generic, cgroup v2 confirmed.
 - Claude Code with Remote Control runs on the laptop, so project threads can work there (see SETUP.md).
-- Kubernetes cluster plan agreed (D-009): single-node kubeadm, K8s 1.37, containerd 2.3, Flannel. Not installed yet.
+- Kubernetes 1.37.4 cluster running on the laptop (D-009): single node `omen`, containerd 2.3.8, Flannel. CPU/memory reservations still to set.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md).
 
 ## This week's goal
 Week-1 proof of concept, to remove the big technical unknowns:
 - [x] Native Linux on the laptop (Ubuntu 26.04.1 LTS, dual-boot)
-- [ ] Kubernetes 1.37 cluster running on the laptop (kubeadm, D-009; install scripts in `scripts/cluster/`, pre-checks passed)
-- [ ] Resize a pod in place with `kubectl patch pod ... --subresource resize` and see `memory.max` / `cpu.max` change
+- [x] Kubernetes 1.37 cluster running on the laptop (kubeadm, D-009; `scripts/cluster/`)
+- [x] Resize a pod in place with `kubectl patch pod ... --subresource resize` and see `memory.max` / `cpu.max` change (`06-check-resize.sh`)
+- [ ] Set kubelet CPU/memory reservations from an idle measurement with the browser closed
 - [ ] Java: `jcmd <pid> VM.set_flag SoftMaxHeapSize <bytes>` works inside the pod (JDK image, ZGC)
 - [ ] Python: `kill -TTIN` / `-TTOU` changes Gunicorn worker count inside the pod
 - [ ] Stage 1 knob check: does `SoftMaxHeapSize` change p99 / memory footprint beyond run-to-run noise?
@@ -25,7 +26,7 @@ Week-1 proof of concept, to remove the big technical unknowns:
 ## Who is on what
 | Person | Working on |
 |---|---|
-| Mayukh | Testbed: Ubuntu and Claude Code done; Kubernetes plan agreed, install next |
+| Mayukh | Testbed: Ubuntu, Claude Code and Kubernetes done; reservations next, then the Java knob check |
 | Netra | _TBD_ |
 
 ## Blockers
