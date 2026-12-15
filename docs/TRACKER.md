@@ -16,5 +16,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-15 | Found the real blocker (NTFS `$Bitmap` errors), fixed with `chkdsk /f`, freed 100 GB | Mayukh | [LOG.md](LOG.md) |
 | 2026-12-15 | Ubuntu 26.04.1 LTS installed alongside Windows (100 GiB), fully updated | Mayukh | [SETUP.md](SETUP.md) |
 | 2026-12-15 | Dual-boot verified: GRUB menu boots both Ubuntu and Windows | Mayukh | [SETUP.md](SETUP.md) |
+| 2026-12-15 | Steps written for installing Claude Code with Remote Control on Ubuntu (not run yet); Claude worktrees git-ignored | Mayukh | |
 
 What comes next is in [STATUS.md](STATUS.md).
