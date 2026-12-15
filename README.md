@@ -8,19 +8,21 @@ Team: Mayukh Patra and Netra Gupta.
 Kubernetes can resize a running pod's CPU and memory in place (stable since Kubernetes 1.35).
 The container's cgroup limits change, but the language runtime inside often doesn't notice.
 This project measures whether Java, Python and Go actually use resources after an in-place resize,
-and builds a **resize-aware agent** that makes them use it safely:
+builds a **resize-aware agent** that makes them use it safely, and publishes the measurements as an **open dataset**
+covering all three runtimes:
 
 | Runtime | What the agent changes (the "knob") | ML? |
 |---|---|---|
 | Java (ZGC) | `SoftMaxHeapSize`, set live with `jcmd`; an ML model predicts heap need and non-heap overhead, and ACI adds a safety margin | Yes |
-| Python (Gunicorn) | Worker count, via `TTIN` / `TTOU` signals | Rules first, ML optional |
-| Go | `GOMEMLIMIT` / `SetMemoryLimit` | No, measured only |
+| Python (Gunicorn) | Worker count, via `TTIN` / `TTOU` signals | No, built-in mechanism only; ML is future work (D-012) |
+| Go | `GOMAXPROCS` (Go updates it itself), `GOMEMLIMIT` via `debug.SetMemoryLimit` | No, built-in mechanisms only (D-012) |
 
 ## Repository layout
 
 | Path | Holds |
 |---|---|
 | `docs/STATUS.md` | Where the project is right now, this week's goal, who is on what. **Read this first.** |
+| `docs/CHECKLIST.md` | Every remaining step to the final review and viva, by phase; ticked as each one is done |
 | `docs/LOG.md` | Dated entries: each experiment, failure, workaround and result |
 | `docs/TRACKER.md` | One-line dated record of what's been done, for us and for faculty |
 | `docs/DECISIONS.md` | Design choices and why (useful for review panels) |
@@ -30,7 +32,7 @@ and builds a **resize-aware agent** that makes them use it safely:
 | `apps/` | Test services (Java Spring Boot, Python Gunicorn, Go) |
 | `agents/` | The resize-aware agent, one folder per runtime |
 | `manifests/` | Kubernetes YAML (kubeadm cluster config under `cluster/`, pods, load jobs) |
-| `scripts/` | Cluster install scripts (`cluster/`), sampler, run drivers, helpers |
+| `scripts/` | Cluster install scripts (`cluster/`), live view of Claude's laptop work (`live/`), sampler, run drivers, helpers |
 | `ml/` | Feature extraction, training, ACI |
 | `experiments/` | Run configs, plus raw results under `experiments/results/` |
 
@@ -40,7 +42,8 @@ The laptop is the only testbed, so everything that runs, runs there. GitHub is t
 
 1. **Never commit to `main` directly.** One branch per task, merged through a pull request, so both of us see every change.
 2. **Update `docs/STATUS.md` at the end of every work session.** That replaces sharing Claude chats.
-3. **Add a `docs/LOG.md` entry** for every experiment or failure, even a failed one, and a one-line row in `docs/TRACKER.md` for anything finished.
+3. **Add a `docs/LOG.md` entry** for every experiment or failure, even a failed one. When something is finished,
+   tick its step in `docs/CHECKLIST.md` and add a one-line row in `docs/TRACKER.md`.
 4. **Use GitHub Issues as the to-do list**, each assigned to one person.
 5. **Commit raw results** under `experiments/results/<YYYY-MM-DD>_<short-name>/`, with a `meta.md` naming the commit that produced them.
 

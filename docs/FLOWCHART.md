@@ -1,6 +1,6 @@
 # Project flowchart
 
-The whole project as flowcharts, from the bare laptop to the viva. Phase numbers match `docs/CHECKLIST.md`, which
+The whole project as flowcharts, from the bare laptop to the viva. Phase numbers match [CHECKLIST.md](CHECKLIST.md), which
 lists every step; the reasons behind each choice are in [DECISIONS.md](DECISIONS.md). When the plan changes, update
 this file in the same PR.
 
