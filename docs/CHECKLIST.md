@@ -34,9 +34,9 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 
 ## 2. Proof of concept: do the knobs work? (first gate, D-006)
 - [ ] Decide how app images are built and loaded into containerd without Docker Engine (D-009 "later"); DECISIONS entry
-- [ ] Pick the JDK version and image: a JDK, not a JRE, so `jcmd` is inside; record it in SETUP.md
-- [ ] Java: `jcmd <pid> VM.set_flag SoftMaxHeapSize <bytes>` works inside a pod (ZGC, `-Xmx` at the resize ceiling)
-- [ ] Java: record what the JVM sees before and after a resize (CPU count, max heap, container memory limit)
+- [x] Pick the JDK version and image: JDK 25 LTS, Eclipse Temurin (D-013)
+- [x] Java: `jcmd <pid> VM.set_flag SoftMaxHeapSize <bytes>` works inside a pod (ZGC, `-Xmx` at the resize ceiling)
+- [x] Java: record what the JVM sees before and after a resize (CPU count, max heap, container memory limit)
 - [ ] Python: `kill -TTIN` / `kill -TTOU` changes the Gunicorn worker count inside a pod
 - [ ] Python: record what Gunicorn and `os.cpu_count()` see after a resize (D-011: the host's 24, not the pod's limit)
 - [ ] Go: check that `GOMAXPROCS` follows a CPU resize (Go 1.25+) and that `GOMEMLIMIT` stays as it was set at start
@@ -44,7 +44,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Decide how to get true 1 s samples (cAdvisor housekeeping interval vs scrape interval, sample age; D-009 "later"); DECISIONS entry
 - [ ] Raw cgroup sampler at 1 s (`memory.current`, `memory.stat`, `memory.events`, `cpu.stat`, current limits), cross-checked against Prometheus
 - [ ] Load generator: wrk2 at a constant request rate; DECISIONS entry (SETUP.md still says k6); version in SETUP.md
-- [ ] Knob check: does `SoftMaxHeapSize` change p99 latency or memory footprint beyond run-to-run noise? Go / no-go in DECISIONS
+- [ ] Knob check: does `SoftMaxHeapSize` change p99 latency or memory footprint beyond run-to-run noise? Go / no-go in DECISIONS.
+      Use a load heavy enough that the heap reaches the knob: under a light load ZGC collects early and hides it (LOG 2026-12-16)
 - [ ] VIVA.md: in-place resize, the cgroup v2 files, what each runtime sees after a resize, the knob check result
 
 ## 3. Measurement pipeline
@@ -97,7 +98,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Go, built-in mechanisms only, no ML: Go 1.25+ updates `GOMAXPROCS` itself after a CPU resize; after a memory
       resize the agent updates `GOMEMLIMIT`, which a running process can only change from inside
       (`debug.SetMemoryLimit`), so the Go apps need a small hook for it
-- [ ] Safety: bounds, rate limit, order of steps on a memory decrease (shrink first), every action logged
+- [ ] Safety: bounds, rate limit, order of steps on a memory decrease (shrink first), every action logged. Java: send the
+      knob in plain bytes and read it back, because `jcmd` takes `384m` as 384 bytes without an error (LOG 2026-12-16)
 - [ ] Tests: unit tests for the rules, an end-to-end test on the cluster
 - [ ] Agent's own CPU and memory overhead measured
 - [ ] Agent vs the baselines on the CPU-heavy and memory-heavy apps of each runtime
@@ -170,6 +172,7 @@ The dataset is published next to the paper so others can build on it; this is wh
 ### Literature survey
 - [ ] 15–20 papers from reputed journals in the college's table format (title, methodology, gaps), kept in `docs/LITERATURE.md`
 - [ ] Kept current: new work on in-place resize, container-aware runtimes, conformal prediction
+- [ ] Read JEP 546 (adaptive heap sizing for ZGC, opt-in, JDK 28) and write down how our Java agent differs from it
 
 ### Publication (mandatory)
 - [ ] Journal chosen from the college journal list (scope, indexing, fees, review time checked)
@@ -185,7 +188,7 @@ The dataset is published next to the paper so others can build on it; this is wh
 - [ ] Plagiarism check, guide's sign-off, submission
 
 ## B. Viva preparation and live demo (alongside)
-- [ ] Start `docs/VIVA.md`: one section per phase, filled in as each phase ends (see the last step of each phase)
+- [x] Start `docs/VIVA.md`: one section per phase, filled in as each phase ends (see the last step of each phase)
 - [ ] Likely viva questions with short answers: every DECISIONS.md choice, the limits, what we'd do next
 - [ ] Numbers sheet: every figure we quote, linked to its run under `experiments/results/`
 - [ ] Demo dashboard in Grafana: pod limits, memory, heap, latency and agent actions on one screen

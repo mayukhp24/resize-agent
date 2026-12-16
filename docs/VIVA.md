@@ -1,0 +1,73 @@
+# Viva notes
+
+What we built, why, and how to explain it in our own words. One section per phase of [CHECKLIST.md](CHECKLIST.md),
+filled in as the work is done. Every number here comes from a run under `experiments/results/`.
+
+## Phase 2: do the knobs work?
+
+### Java: changing the heap limit while the program runs (2026-12-16)
+
+**What we did.** We ran a small Java program in a pod with 1 CPU and 1 GiB of memory. It creates garbage all the time,
+so its heap grows until something makes the garbage collector clean up. While it ran, we changed `SoftMaxHeapSize` with
+`jcmd`, resized the pod to 2 CPUs and 2 GiB, changed the knob again, and then went back down. Java was never restarted.
+
+**Why.** The whole project depends on this. Kubernetes can give a running pod more memory, but the agent can only help
+if Java's heap limit can also be changed while it runs. If this had failed, we would have needed another knob.
+
+**What we saw** ([results](../experiments/results/2026-12-16_java-softmax-knob/summary.md)):
+
+| Step | Pod limit | Knob | Highest heap use |
+|---|---|---|---|
+| Start | 1 GiB | 512 MiB | 458 MiB |
+| Lower the knob | 1 GiB | 256 MiB | 210 MiB |
+| Put the knob back, then resize the pod up | 2 GiB | 512 MiB (not touched) | 454 MiB |
+| Raise the knob | 2 GiB | 1536 MiB | 1426 MiB |
+| Lower the knob, pod resized back down | 1 GiB | 512 MiB | 454 MiB |
+
+1. **The knob works live.** The heap followed a lower knob in about 1 second.
+2. **Java noticed the resize but didn't use it.** It saw 2 CPUs and 2 GiB within a second, yet the heap stayed where it
+   was until we raised the knob. That gap is what our agent fills.
+3. **Shrinking needs the knob first.** Kubernetes refused to cut the limit to 1 GiB while the pod was using about
+   1.4 GiB, and kept the resize waiting (the CPU part waited too). After we lowered the knob, Java gave memory back and
+   the waiting resize went through about 25 seconds later. There was no restart and no out-of-memory kill.
+
+**What this does not show.** It was one run of a small test program with one ZGC feature (proactive collection) switched
+off. It proves the mechanism works. It says nothing yet about speed or latency; that is the next knob check.
+
+### Likely questions
+
+**Q1. Why not just change `-Xmx`?**
+`-Xmx` is the hard maximum heap. Java fixes it at start and it can't be changed without a restart. `SoftMaxHeapSize` is a
+target below it that the JVM marks as "manageable", meaning it can be changed while running. So we start Java with `-Xmx`
+at the largest size the pod may ever get (2 GiB here) and move the soft limit underneath it.
+
+**Q2. Java is already container-aware. Why does it need your agent?**
+Container-aware means Java reads the pod's limits. In our run it did see the new CPU count and memory within a second.
+But it uses the memory limit to choose its maximum heap only once, at start. After a resize nothing inside Java moves the
+heap limit, so the extra memory sits unused until someone changes the knob.
+
+**Q3. It is called a "soft" limit. What if Java goes over it?**
+It can. ZGC tries to stay under the soft limit but may go past it, up to `-Xmx`, if the program needs the memory. If heap
+plus everything else Java uses goes over the pod's limit, the kernel kills the process. So the knob can't simply be set
+equal to the pod limit. Choosing a safe value is the job of the agent: first a fixed rule, then the ML prediction with
+the ACI safety margin.
+
+**Q4. Why ZGC and JDK 25?**
+We need a collector that obeys `SoftMaxHeapSize` at run time and gives memory back to the system, with very short pauses.
+ZGC does this in a standard JDK, so nobody has to install a modified Java (earlier work, Bruno et al. 2018, needed
+one). JDK 25 is the current long-term-support version (D-013).
+
+**Q5. A new Java version can size the ZGC heap by itself. Is your project still needed?**
+JEP 546 (adaptive heap sizing for ZGC) is planned for JDK 28 and is off by default. According to a
+[news article](https://infoq.com/news/2026/12/jep-546-jdk-28), it adjusts the heap to keep the collector's CPU use at a
+target. The article doesn't mention in-place pod resize, a prediction of memory need, or a safety margin against
+out-of-memory kills, which are our focus. _To do: read the JEP itself before relying on this answer; we have only read
+the article so far._
+
+### Words to know
+- **Heap:** the memory where Java keeps its objects. **Non-heap:** everything else Java uses (compiled code, threads,
+  the collector's own data).
+- **Garbage collector (GC):** the part of Java that frees objects nobody uses any more. **ZGC** is the one we use.
+- **cgroup:** the Linux feature that enforces a pod's limits. `memory.max` is the memory limit, `cpu.max` the CPU limit.
+- **In-place resize:** changing a running pod's CPU and memory without restarting it.
+- **`jcmd`:** the JDK's tool for sending commands to a running Java program.
