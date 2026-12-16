@@ -14,6 +14,38 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-16: Java heap knob works live in a pod, before and after a resize  (Mayukh)
+- **Goal:** check that `SoftMaxHeapSize` can be changed while Java runs in a pod, that ZGC obeys it, and that it works
+  together with an in-place resize. Also record what the JVM sees after a resize. If this failed, the Java agent had no knob.
+- **What we ran:** first by hand, step by step, then `scripts/checks/java-softmax/run.sh` at commit `df4f2d9`. JDK 25.0.5.1
+  (Temurin), ZGC, `-Xmx2g`, pod 1 CPU / 1 GiB, resized to 2 CPU / 2 GiB and back. The load is a small Java program with
+  64 MiB of live data and 200 MiB/s of garbage. Before that, the cluster was checked after its first reboot: `omen`
+  Ready, all 8 system pods back by themselves, swap off, reservations in place.
+- **Result:** 9 of 9 checks pass: [`summary.md`](../experiments/results/2026-12-16_java-softmax-knob/summary.md).
+
+  | Phase | Pod limit | JVM sees | Knob | Heap peak | GC cycles/min |
+  |---|---|---|---|---|---|
+  | Start | 1 GiB | 1 CPU, 1 GiB | 512 MiB | 458 MiB | 34 |
+  | Knob lowered | 1 GiB | 1 CPU, 1 GiB | 256 MiB | 210 MiB | 90 |
+  | Resize up, knob untouched | 2 GiB | 2 CPUs, 2 GiB | 512 MiB | 454 MiB | 35 |
+  | Knob raised | 2 GiB | 2 CPUs, 2 GiB | 1536 MiB | 1426 MiB | 10 |
+  | Knob lowered, resize down applied | 1 GiB | 1 CPU, 1 GiB | 512 MiB | 454 MiB | 32 |
+
+  The JVM saw the new CPU count and memory within 1 s of the resize; its max heap stayed 2 GiB (`-Xmx`) throughout. The
+  heap followed a lowered knob in about 1 s. Same container from start to end, 0 restarts, 0 OOM kills.
+  Asking for 1 GiB while the pod used about 1.4 GiB left the resize waiting ("cannot decrease memory limits ... below
+  current usage"), and the CPU part waited with it. About 25 s after the knob was lowered, the resize went through by itself.
+- **Limits:** one scripted run of a synthetic load, with `-XX:-ZProactive` and `ZUncommitDelay=10`. It shows the mechanism
+  works, not that it improves latency.
+- **Problem / failure:** (1) In the first try the heap stayed around 170 MiB whatever the knob allowed: all collections
+  but the 6 warm-up ones were "Proactive", which ZGC does when collecting is nearly free. (2) `jcmd` accepts `384m`, reports success and sets
+  384 bytes.
+- **Workaround / fix:** (1) proactive collection switched off for this check only. The latency knob check needs a load heavy
+  enough to reach the knob with ZGC's normal settings. (2) Always send plain bytes and read the flag back.
+- **Also noted:** ZGC's heap shows up as `shmem` in `memory.stat`, not `anon`. JEP 546 (adaptive heap sizing for ZGC,
+  opt-in, JDK 28) is related work to read; so far only a news article about it has been read.
+- **Next:** Python: change the Gunicorn worker count with `TTIN` / `TTOU` in a pod.
+
 ## 2026-12-16: Live view of Claude's laptop work, tested and in use  (Mayukh)
 - **Goal:** let Mayukh watch what Claude sessions run on the laptop as it happens (viva prep), without giving Claude
   more access. A shared tmux window was considered and dropped: sudo remembers the password per terminal for a few

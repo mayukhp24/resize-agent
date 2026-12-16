@@ -33,7 +33,7 @@ Fill in every _TBD_ before the pilot sweep.
 | kubectl | 1.37.4 | same repo, held; works from `mayukh24` without sudo (`~/.kube/config`) |
 | Flannel | v0.28.11 (CNI plugin v1.10.0-flannel1) | pod CIDR `10.244.0.0/16`, `--iface=k8s0`; applied manifest in `manifests/cluster/kube-flannel.yml` |
 | crictl (cri-tools) | not installed yet | `sudo apt-get install -y --allow-change-held-packages cri-tools` |
-| JDK image | _TBD_ | must be a JDK (not JRE) so `jcmd` is available; ZGC |
+| JDK image | `eclipse-temurin:25.0.5.1_2-jdk-noble` (OpenJDK 25.0.5.1+2-LTS) | Docker Hub, pinned by digest `sha256:0538ad25…c210` in `scripts/checks/java-softmax/pod.yaml` (D-013); pulled straight by containerd |
 | Python / Gunicorn | _TBD_ | |
 | Go | _TBD_ | |
 | k6 | _TBD_ | constant-arrival-rate load |
@@ -99,6 +99,7 @@ stat -fc %T /sys/fs/cgroup/        # expect: cgroup2fs
 kubectl version                    # server v1.37.4
 kubectl get nodes                  # omen Ready
 bash scripts/cluster/06-check-resize.sh   # in-place resize changes cpu.max / memory.max, no restart
+bash scripts/checks/java-softmax/run.sh   # Java heap knob works live, before and after a resize (~4 min)
 ```
 
 ## Steps
@@ -127,4 +128,8 @@ in `manifests/cluster/kubeadm.yaml`.
 - Close Firefox and other apps during measured runs: with it open the desktop used about 3.3 GiB more and ~0.15 cores.
 - `kubeadm init` warns that hostname `omen` can't be resolved. Harmless: the node is reached by 10.250.0.1.
   `echo "10.250.0.1 omen" | sudo tee -a /etc/hosts` silences it.
-- ZGC uncommits memory slowly by default; consider a small `-XX:ZUncommitDelay` for experiments.
+- ZGC waits 300 s by default before giving unused heap back (`ZUncommitDelay`). The knob check used 10 s; the value for
+  the experiments is still to be chosen.
+- `jcmd <pid> VM.set_flag SoftMaxHeapSize` takes plain bytes only. `384m` is stored as 384 **bytes** and still prints
+  "Command executed successfully". A value above `-Xmx` is rejected with an error.
+- ZGC's heap is counted as `shmem` (inside `file`) in the pod's `memory.stat`, not as `anon`. The samplers must record `shmem`.

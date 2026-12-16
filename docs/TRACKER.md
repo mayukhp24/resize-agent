@@ -27,5 +27,8 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-16 | Project checklist written: every remaining step to the viva, by phase, done steps ticked | Mayukh | [CHECKLIST.md](CHECKLIST.md) |
 | 2026-12-16 | Live view added: every Claude command and file edit on the laptop shows in a terminal as it happens | Mayukh | [scripts/live/README.md](../scripts/live/README.md) |
 | 2026-12-16 | Project flowcharts drawn: a simple one to explain the project to anyone, and a detailed reference one | Mayukh | [FLOWCHART.md](FLOWCHART.md), [REFERENCE_FLOWCHART.md](REFERENCE_FLOWCHART.md) |
+| 2026-12-16 | Java version chosen for the project: JDK 25 LTS (Eclipse Temurin) | Mayukh | [DECISIONS.md](DECISIONS.md) D-013 |
+| 2026-12-16 | Java heap limit changed live in a running pod, before and after an in-place resize, no restart (9 of 9 checks) | Mayukh | [results](../experiments/results/2026-12-16_java-softmax-knob/summary.md) |
+| 2026-12-16 | Viva notes started, with likely questions on the Java knob | Mayukh | [VIVA.md](VIVA.md) |
 
 What comes next is in [STATUS.md](STATUS.md).

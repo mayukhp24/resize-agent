@@ -1,0 +1,9 @@
+- Commit: df4f2d9e950f
+- Who / where: laptop
+- Runtime + app: java, HeapProbe (64 MiB live, 200 MiB/s garbage); a check, not one of the study's test apps
+- JVM: OpenJDK 64-Bit Server VM version 25.0.5.1+2-LTS JDK 25.0.5.1
+- JVM command: jvm_args: -XX:+UseZGC -Xmx2g -XX:SoftMaxHeapSize=512m -XX:ZUncommitDelay=10 -XX:-ZProactive -Xlog:gc*:file=/tmp/gc.log 
+- Resize: 1 CPU / 1Gi to 2 CPU / 2Gi and back, in place
+- Load: built into HeapProbe
+- Knob setting / policy: SoftMaxHeapSize set by hand-written steps, see events.csv
+- Notes: one run, to check the mechanism; not a performance measurement. probe.csv times are UTC, the others Unix seconds.

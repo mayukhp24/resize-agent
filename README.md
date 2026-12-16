@@ -29,11 +29,12 @@ covering all three runtimes:
 | `docs/FLOWCHART.md` | The project as one simple flowchart in plain words, for explaining it to anyone |
 | `docs/REFERENCE_FLOWCHART.md` | The detailed flowcharts: every phase, go/no-go gates, college and viva tracks |
 | `docs/SETUP.md` | Exact testbed setup on the laptop |
+| `docs/VIVA.md` | What we did and why in plain words, with likely viva questions |
 | `CLAUDE.md` | Short brief so any Claude session starts with full context |
 | `apps/` | Test services (Java Spring Boot, Python Gunicorn, Go) |
 | `agents/` | The resize-aware agent, one folder per runtime |
 | `manifests/` | Kubernetes YAML (kubeadm cluster config under `cluster/`, pods, load jobs) |
-| `scripts/` | Cluster install scripts (`cluster/`), live view of Claude's laptop work (`live/`), sampler, run drivers, helpers |
+| `scripts/` | Cluster install scripts (`cluster/`), proof-of-concept checks (`checks/`), live view of Claude's laptop work (`live/`), sampler, run drivers, helpers |
 | `ml/` | Feature extraction, training, ACI |
 | `experiments/` | Run configs, plus raw results under `experiments/results/` |
 

@@ -161,3 +161,14 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   no ML in this project (future work). D-004's ~40–50 runs becomes the per-runtime counts above, and D-006's learning
   curve over 5/10/20/40 runs becomes 20/30/40/50 Java runs.
 - **Status:** active
+
+## D-013: Java runs on JDK 25 LTS, Eclipse Temurin image  (2026-12-16)
+- **Decision:** all Java pods use `eclipse-temurin:25.0.5.1_2-jdk-noble`, pinned by digest. It is the full JDK, not the
+  JRE, because the agent needs `jcmd` inside the container. No version change during data collection.
+- **Why:** JDK 25 is the current long-term-support release. Since JDK 24, ZGC has only its generational mode, so there
+  is one ZGC to study and no mode flag to explain. Temurin is an unmodified OpenJDK build, which D-002 asks for.
+  The heap knob was checked on this exact image on 2026-12-16 (LOG.md).
+- **Alternatives considered:** JDK 21 LTS (older; generational ZGC is optional there and off by default); JDK 28 (adds
+  opt-in adaptive heap sizing for ZGC, JEP 546; not a long-term-support release, and it would mix a second controller
+  with our knob). JEP 546 is related work to cover in the paper.
+- **Status:** active
