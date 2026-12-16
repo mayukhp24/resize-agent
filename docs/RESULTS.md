@@ -25,3 +25,23 @@ The main results so far, in one place. Every number comes from the runs linked i
   [main.go](../scripts/checks/go-runtime/main.go)). The agent can't adjust a Go app that doesn't have the hook (D-015).
 - **What this doesn't show:** each check was one run of a small test app, not one of the study's apps. It proves the controls
   work; speed and latency aren't measured yet.
+
+## Monitoring check: are our measurements right, and really once a second? (2026-12-16)
+
+| | Result |
+|---|---|
+| Outcome | 9 of 9 checks passed in the second run; 8 of 9 in the first (see below) |
+| Tools | Prometheus 3.13.7, cAdvisor 0.61.1, node-exporter 1.13.1, Grafana 13.3.3 |
+| Compared with | The kernel's own cgroup files, read once a second for 10 minutes while the pod was resized 4 times |
+| Missing seconds | None: 606 of 606 scrapes brought a new reading |
+| Age of a reading when stored | Usually 0.24 s, at most 0.50 s |
+| CPU: largest difference | 0.24% |
+| Memory: largest difference | 0.40% (pod using more than 50 MiB) |
+| Cost of all four tools together | 0.07 CPUs and 409 MiB of memory, with nobody looking at the dashboard |
+| Key finding | Kubernetes' built-in readings are not 1 s data: 5 different readings in a minute, up to 17 s old. Our own cAdvisor fixes that |
+| Watch out | cAdvisor doesn't report shared memory, where Java's ZGC heap is counted. Our own sampler does |
+| Full results | [second run](../experiments/results/2026-12-16_monitoring-accuracy-2/summary.md), [first run](../experiments/results/2026-12-16_monitoring-accuracy/summary.md), [dashboard picture](../experiments/results/2026-12-16_monitoring-accuracy-2/dashboard.png) |
+
+- **The failed check in the first run:** memory was 2.27% off in one of 50 windows, and the limit was 2%. The pod was idle at 8 MiB there, so that
+  is a difference of 0.17 MiB. We added "or within 1 MiB" to the rule and ran the whole check again.
+- **What this doesn't show:** whether the monitoring slows down the app being measured. That is tested later, next to a real test app.

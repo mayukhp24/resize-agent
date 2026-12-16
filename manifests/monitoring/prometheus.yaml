@@ -1,0 +1,83 @@
+# Prometheus: asks cAdvisor and node-exporter for their numbers every second and stores them.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: monitoring
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 1s
+      scrape_timeout: 1s
+    scrape_configs:
+      - job_name: cadvisor
+        # cAdvisor stamps each number with the moment it was read; keep that time, so late readings show up as late.
+        honor_timestamps: true
+        track_timestamps_staleness: true       # a deleted pod's line ends at once, not 5 minutes later
+        static_configs:
+          - targets: [cadvisor:8080]
+        metric_relabel_configs:
+          # Short names for the labels, the same as the kubelet uses.
+          - {source_labels: [container_label_io_kubernetes_pod_namespace], target_label: namespace}
+          - {source_labels: [container_label_io_kubernetes_pod_name], target_label: pod}
+          - {source_labels: [container_label_io_kubernetes_container_name], target_label: container}
+          - {regex: container_label_.*, action: labeldrop}
+      - job_name: node
+        static_configs:
+          - targets: [node-exporter:9100]
+            labels: {node: omen}
+      - job_name: prometheus
+        scrape_interval: 15s                   # only to see what Prometheus itself costs
+        static_configs:
+          - targets: [localhost:9090]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: monitoring
+spec:
+  replicas: 1
+  strategy: {type: Recreate}                   # two copies can't share one database
+  selector:
+    matchLabels: {app: prometheus}
+  template:
+    metadata:
+      labels: {app: prometheus}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65534, runAsGroup: 65534, fsGroup: 65534}
+      containers:
+        - name: prometheus
+          image: quay.io/prometheus/prometheus:v3.13.7@sha256:4a0b8fb7c444afe57543df55000d0c3b56d396a91fbca5d13beacb84d2876e8d
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+            - --storage.tsdb.retention.time=15d
+            - --storage.tsdb.retention.size=9GB    # the folder itself is capped at 10 GiB below
+          ports:
+            - {name: http, containerPort: 9090}
+          readinessProbe:
+            httpGet: {path: /-/ready, port: http}
+          resources:
+            requests: {cpu: 200m, memory: 512Mi}
+            limits: {memory: 1536Mi}             # no CPU limit: throttling would make scrapes late
+          volumeMounts:
+            - {name: config, mountPath: /etc/prometheus}
+            - {name: data, mountPath: /prometheus}
+      volumes:
+        - name: config
+          configMap: {name: prometheus-config}
+        # Goes away when the pod is deleted or its settings change. Every run exports what it needs to experiments/results/.
+        - name: data
+          emptyDir: {sizeLimit: 10Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: monitoring
+spec:
+  selector: {app: prometheus}
+  ports:
+    - {name: http, port: 9090}

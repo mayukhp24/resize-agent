@@ -14,6 +14,36 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-16: Monitoring gives one correct sample per second  (Mayukh)
+- **Goal:** install the monitoring stack (D-016) and prove that it delivers real 1 s data: a fresh reading every second, and the same
+  numbers as the kernel's own cgroup files.
+- **What we ran:** `kubectl apply -k manifests/monitoring`, then `scripts/checks/monitoring/run.sh` twice, at commits `df456fa` and
+  `9f0440f`. It loads a test pod (the Go program of the previous check) for 10 minutes, resizes it 4 times between 1 CPU / 1 GiB and
+  2 CPUs / 2 GiB, and compares what Prometheus stored with `cgroup_sampler.py`.
+- **Result:** [first run](../experiments/results/2026-12-16_monitoring-accuracy/summary.md): 8 of 9 checks pass. [Second run](../experiments/results/2026-12-16_monitoring-accuracy-2/summary.md): 9 of 9.
+
+  | | First run | Second run |
+  |---|---|---|
+  | Scrapes with a new reading | 605 of 605 | 606 of 606 |
+  | Age of a reading when stored: median, highest | 0.24 s, 0.50 s | 0.24 s, 0.50 s |
+  | Largest CPU difference in any 10 s window with real load | 0.21% | 0.24% |
+  | Largest memory difference in any 10 s window, pod above 50 MiB | 0.13% | 0.40% |
+  | Largest memory difference in any 10 s window, all | 2.27% (FAIL) | 1.80% |
+  | CPUs used by all four monitoring pods | 0.070 | 0.071 |
+  | Memory used by all four, highest | 430 MiB | 409 MiB |
+
+  A new limit showed up in Prometheus at the next scrape, within about 1 s.
+- **Problem / failure:** (1) The kubelet's built-in cAdvisor gave only 5 different readings a minute, up to 17 s old. (2) In the first run one
+  of 50 memory windows was off by 2.27%, over the 2% agreed beforehand. The pod was idle at about 8 MiB there, and the kernel's
+  `memory.current` moves in steps of about 0.25 MiB, so two readings 0.1 s apart can differ by 3%. (3) Grafana didn't pick up a changed
+  dashboard file by itself. (4) Checking cAdvisor showed that containerd's socket belongs to user `mayukh24`, not root (SETUP.md, known quirks).
+- **Workaround / fix:** (1) our own cAdvisor with D-016's settings. (2) The rule now also accepts a difference of up to 1 MiB, as the CPU rule
+  already did for idle windows (0.01 CPUs). The rule was changed after the first run, so the whole check was run again with it; the
+  first run is kept as it was. (3) `kustomization.yaml` now restarts Grafana when a dashboard changes. (4) Open, needs sudo.
+- **Limits:** two runs with one synthetic app, with Firefox open. The cost was measured with nobody looking at the dashboard. Whether the monitoring
+  slows down a measured pod wasn't tested; that is a separate step in CHECKLIST phase 3.
+- **Next:** load generator (wrk2), then the knob check under load: does `SoftMaxHeapSize` change p99 latency or memory?
+
 ## 2026-12-16: Go follows a CPU resize by itself, but not a memory resize  (Mayukh)
 - **Goal:** check whether a running Go app picks up new CPU and memory after an in-place resize: does `GOMAXPROCS` (how many
   threads may run Go code at once) follow by itself, can the memory limit be changed from inside the app with

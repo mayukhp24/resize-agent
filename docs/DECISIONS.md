@@ -207,3 +207,30 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   unused however high the limit is. With `GOGC=off` the memory limit alone decides, like `SoftMaxHeapSize` in Java, but a limit
   set too high then gets the pod killed. To be decided before the Go rule is written (CHECKLIST phase 7).
 - **Status:** active
+
+## D-016: Monitoring is Prometheus, our own cAdvisor and node-exporter at 1 s, plus a raw cgroup sampler  (2026-12-16)
+- **Decision:**
+  - **Tools:** Prometheus 3.13.7 (long-term support), cAdvisor 0.61.1 and node-exporter 1.13.1, all pinned by digest, in their own
+    namespace `monitoring`. Grafana 13.3.3 draws the live dashboard. No version change during data collection.
+  - **Install:** plain manifests in `manifests/monitoring/`, installed with `kubectl apply -k`. No Helm, no operator.
+  - **True 1 s samples:** Prometheus scrapes every 1 s. cAdvisor reads the cgroup files every 0.5 s
+    (`--housekeeping_interval=500ms`), with its random waiting (`--jitter_factor=0`) and its slowing down for quiet containers
+    (`--allow_dynamic_housekeeping=false`) switched off.
+  - **Raw cgroup sampler** (`scripts/monitoring/cgroup_sampler.py`) runs next to Prometheus in every run. It is the reference, and the
+    only source of `shmem`, where ZGC's heap is counted: cAdvisor doesn't report it.
+  - **No CPU limits** on the monitoring pods, only memory limits (about 2.6 GiB in total).
+- **Why:**
+  - The cAdvisor inside the kubelet isn't enough. Asked once a second for a minute, it gave 5 different readings, 10 to 18 s apart.
+  - cAdvisor's defaults aren't enough either: it stretches every wait by a random 0 to 100% (`jitter_factor`, in its source code but not
+    on its options page), so "1 s" really means 1 to 2 s. At 0.5 s without jitter, every 1 s scrape finds a new reading.
+  - The check on 2026-12-16 (LOG.md): over 10 minutes with 4 resizes no second was missing, readings were at most 0.5 s old, and CPU and
+    memory agreed with the kernel's files within 0.5% (windows with real load, or above 50 MiB). All four pods together used 0.07 CPUs.
+  - These are the standard tools for Kubernetes, so others can repeat our setup. Plain manifests keep every setting visible and leave out
+    what we don't need (alerting, operator, kube-state-metrics).
+  - A CPU limit could pause a monitoring pod in the middle of a reading, and the sample would come late.
+- **Alternatives considered:** the kubelet's own cAdvisor with a shorter interval (changes the kubelet, which also uses these readings to
+  decide on resizes and evictions); the `kube-prometheus-stack` Helm chart (many more parts); only the raw sampler (accurate, but our own
+  tool, with no dashboard); Prometheus 3.17 (newest, but supported for about 6 weeks; 3.13 for a year, to about July 2027).
+- **Not decided here:** on which cores the monitoring runs (CHECKLIST phase 3); whether Grafana stays off during measured runs; which of
+  the two sources fills each column of the dataset.
+- **Status:** active

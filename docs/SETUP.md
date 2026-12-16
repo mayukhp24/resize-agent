@@ -37,6 +37,10 @@ Fill in every _TBD_ before the pilot sweep.
 | Python image | `python:3.14.11-slim-trixie` | Docker Hub, pinned by digest `sha256:03d49e06…ae2e` in `scripts/checks/python-gunicorn/pod.yaml` (D-014) |
 | Gunicorn | 27.0.1 | PyPI, pinned by hash in the same file; installed when the pod starts, until app images are built |
 | Go image | `golang:1.27.5-trixie` (Go 1.27.5) | Docker Hub, pinned by digest `sha256:0927a69e…5f3c` in `scripts/checks/go-runtime/pod.yaml` (D-015) |
+| Prometheus | 3.13.7 (long-term support) | `quay.io/prometheus/prometheus`, pinned by digest in `manifests/monitoring/` (D-016), as are the next three |
+| cAdvisor | 0.61.1 | `ghcr.io/google/cadvisor`; reads every 0.5 s |
+| node-exporter | 1.13.1 | `quay.io/prometheus/node-exporter` |
+| Grafana | 13.3.3 | `docker.io/grafana/grafana`; live dashboard only |
 | k6 | _TBD_ | constant-arrival-rate load |
 | Python ML env | _TBD_ | LightGBM / XGBoost, pandas |
 
@@ -103,6 +107,7 @@ bash scripts/cluster/06-check-resize.sh   # in-place resize changes cpu.max / me
 bash scripts/checks/java-softmax/run.sh   # Java heap knob works live, before and after a resize (~4 min)
 bash scripts/checks/python-gunicorn/run.sh   # Gunicorn workers change live, before and after a resize (~5 min, needs internet)
 bash scripts/checks/go-runtime/run.sh   # Go follows a CPU resize by itself; its memory limit changes live (~6 min)
+bash scripts/checks/monitoring/run.sh   # Prometheus has one fresh, correct sample per second (~13 min, needs the monitoring)
 ```
 
 ## Steps
@@ -114,10 +119,23 @@ Mayukh with `sudo bash ...` after reading them; Claude runs 05 and 06 without su
 `~/resize-agent-logs/cluster/`. Pinned versions are in `scripts/cluster/lib.sh`; the kubeadm and kubelet settings are
 in `manifests/cluster/kubeadm.yaml`.
 
+### Monitoring (D-016)
+No sudo needed. About 660 MB to download the first time.
+- Install or update: `kubectl apply -k manifests/monitoring`. Remove: `kubectl delete -k manifests/monitoring` (also deletes the stored data).
+- Open the dashboard, in a browser on the laptop: <http://10.110.40.182:3000/d/pod-resize>. No login, no command needed. It lists the pods in
+  the `default` namespace and is empty while none is running. The address stays the same until the monitoring is removed and installed
+  again; `kubectl get svc -n monitoring` shows the current one.
+- If that doesn't open: run `kubectl port-forward -n monitoring svc/grafana 3000:3000`, leave that terminal open, and go to
+  <http://localhost:3000/d/pod-resize>. "Unable to connect" there means the command isn't running.
+- Ask Prometheus directly: port 9090 on the address `kubectl get svc -n monitoring prometheus` shows.
+- Switch Grafana off for a measured run: `kubectl scale -n monitoring deploy/grafana --replicas=0` (back on: `--replicas=1`).
+- Prometheus keeps 15 days or 9 GB, whichever comes first. It should survive a reboot (not tested yet), but not deleting the Prometheus pod or changing
+  its settings, so every run must export what it needs to `experiments/results/`.
+
 ### Experiments
 1. Deploy test app: _TBD_
 2. Resize in place: `kubectl patch pod <pod> --subresource resize --patch '...'`
-3. Start sampler: _TBD_
+3. Start sampler: `python3 scripts/monitoring/cgroup_sampler.py --pod <pod> --out <run folder>/cgroup.csv` (stops when the container ends)
 
 ## Known quirks
 - When pasting commands into a terminal, copy only the command lines, never the ``` lines around a code block. Bash
@@ -148,3 +166,11 @@ in `manifests/cluster/kubeadm.yaml`.
 - Go's `GOMAXPROCS` is never below 2 in a pod, even with a limit of 0.4 CPU, and setting it anywhere (environment variable or code) stops
   Go from following the pod's CPU limit. `runtime.SetDefaultGOMAXPROCS()` turns that back on.
 - Go ignores a `go.mod` directly in `/tmp` and then fails with "go.mod file not found". Build in another folder.
+- The kubelet's own cAdvisor (`/metrics/cadvisor`) refreshes only every 10 to 18 s. Scraping it every second just repeats old numbers; use
+  our cAdvisor in the `monitoring` namespace.
+- cAdvisor doesn't report `shmem`. `container_memory_rss` is only `anon`, so for Java with ZGC it leaves the heap out. Take `shmem` from
+  `cgroup_sampler.py`.
+- containerd's socket belongs to `mayukh24` instead of root, because `/etc/containerd/config.toml` was made with `containerd config default` typed
+  without sudo (it fills in the caller's user id; `02-containerd.sh`, run with sudo, would have written 0). Any program running as that
+  user could control containerd, which amounts to root. Nothing we use needs it. To fix it, between runs:
+  `sudo sed -i 's/uid = 1000/uid = 0/; s/gid = 1000/gid = 0/' /etc/containerd/config.toml`, then `sudo systemctl restart containerd`.

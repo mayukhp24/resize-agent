@@ -1,0 +1,13 @@
+# Install everything:  kubectl apply -k manifests/monitoring     Remove everything:  kubectl delete -k manifests/monitoring
+resources:
+  - 00-namespace.yaml
+  - cadvisor.yaml
+  - node-exporter.yaml
+  - prometheus.yaml
+  - grafana.yaml
+# The dashboard files. The ConfigMap's name contains a hash of the files, so a changed dashboard restarts Grafana with the new
+# version (Grafana 13.3.3 didn't pick up a changed file by itself). Nothing is lost: Grafana stores no data.
+configMapGenerator:
+  - name: grafana-dashboards
+    namespace: monitoring
+    files: [dashboards/pod-resize.json]
