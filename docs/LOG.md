@@ -14,6 +14,20 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-16: Processor speed limit chosen: 65%  (Mayukh)
+- **Goal:** find the highest processor speed limit at which a busy pod's speed doesn't depend on what else runs (found as a noise source in the wrk2 check below).
+- **What we ran:** `scripts/checks/cpu-speed/run.sh` with `sudo bash scripts/cluster/07-speed-limit-test.sh` next to it: a short pass over 85, 80, 75, 70, 65 and 60 (commit `64bba67`), then
+  10 minutes each on 70 and 65 (`9a5408c`). A pod with 4 busy CPUs, alone, next to wrk2 (1,000 requests/s), and next to wrk2 and 8 more busy CPUs. Every pod on its own cores.
+- **Result:** **65%** (D-018). [Short pass](../experiments/results/2026-12-16_cpu-speed-limit-short/summary.md), [long test](../experiments/results/2026-12-16_cpu-speed-limit/summary.md); all values side by side in [RESULTS.md](RESULTS.md).
+  In the long test's worst case the pod did 1.8% less work at 70 and 0.3% less at 65. Hottest: 59 °C.
+- **Problem / failure:** (1) The plan was 85, 80, 75 and 70 only. A quick try showed the clock falling to 3.4 GHz with 12 busy CPUs, so none of them might have passed. (2) The first summary of the
+  short pass called 65 a FAIL: the pod seemed 3% slower alone than next to wrk2. The pod prints its work a fraction of a second after the full second, so the last second of each phase
+  already contained the switch to the next one.
+- **Workaround / fix:** (1) 65 and 60 added before the run. (2) The summary now leaves out the last second of each phase, and the short pass was worked out again from the same
+  data. Its `run.log` still shows the first version. The long test ran after the fix.
+- **Limits:** up to 12 busy CPUs. That a power limit is behind it is a guess from the low temperature.
+- **Next:** the knob check under load, at 65%: does `SoftMaxHeapSize` change p99 latency or memory?
+
 ## 2026-12-16: wrk2 holds its rate and times it right; turbo is a noise source  (Mayukh)
 - **Goal:** get a load generator we can trust (D-017): does it send at the rate we ask for, does it report the right latency, and does it take CPU from the pod we measure?
 - **What we ran:** `scripts/loadgen/build.sh`, then `scripts/checks/loadgen/run.sh` at commits `30e69ab` and `4993262`, both with the processor speed capped at 70%

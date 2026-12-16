@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-16 by Mayukh (load generator works and is checked; the processor speed must be capped for measured runs)
+**Last updated:** 2026-12-16 by Mayukh (load generator works and is checked; processor speed limit for measured runs: 65%)
 
 ## Where we are
 - Zeroth review: done.
@@ -20,8 +20,8 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
 - Monitoring runs (D-016): Prometheus, our own cAdvisor and node-exporter at 1 s, a raw cgroup sampler next to them, and a first Grafana dashboard.
   Checked against the kernel's files: no second missing, CPU and memory within 0.5% under load ([results](../experiments/results/2026-12-16_monitoring-accuracy-2/summary.md)).
 - Load generator works (D-017): wrk2 with small fixes, on the laptop itself. Rate exact up to 5,000 requests/s, p99 within 1% of the arithmetic after a 1 s freeze
-  ([results](../experiments/results/2026-12-16_loadgen-wrk2-2/summary.md)). Found on the way: with turbo free, a busy pod does about 5% less work whenever other cores wake up, so
-  **measured runs need a processor speed limit** (sudo, lost at reboot; SETUP.md).
+  ([results](../experiments/results/2026-12-16_loadgen-wrk2-2/summary.md)). Found on the way: with turbo free, a busy pod does about 5% less work whenever other cores wake up.
+- **Measured runs need the processor speed limit at 65%** (D-018; sudo, lost at reboot; command in SETUP.md). It keeps a busy pod's speed steady to 0.3% whatever else runs.
 - Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring and the load generator so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 
@@ -41,7 +41,7 @@ Week-1 proof of concept, to remove the big technical unknowns:
 ## Who is on what
 | Person | Working on |
 |---|---|
-| Mayukh | Testbed, the three knob checks, the monitoring and the load generator done; processor speed limit and the latency knob check next |
+| Mayukh | Testbed, the three knob checks, the monitoring, the load generator and the processor speed limit done; the latency knob check next |
 | Netra | _TBD_ |
 
 ## Blockers

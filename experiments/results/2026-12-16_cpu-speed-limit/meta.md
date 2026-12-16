@@ -1,0 +1,8 @@
+- Commit: 9a5408c70d4b
+- Who / where: laptop
+- Runtime + app: none of the study's apps; busy Go pods (scripts/checks/go-runtime/main.go)
+- Load: wrk 4.0.0-44a94c1+resize-agent.2, 1000 requests/s, 50 connections, to a tiny Go web server
+- Resize: none
+- Clock: governor powersave, power profile performance, max_perf_pct tested: 70 65
+- Knob setting / policy: none
+- Notes: chooses a testbed setting. Times are Unix seconds. Room temperature not measured.

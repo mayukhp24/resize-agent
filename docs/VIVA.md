@@ -265,7 +265,7 @@ every later result is wrong and we wouldn't notice.
    1% are 300 requests, so p99 is the wait of the 300th slowest: about 700 ms.
 2. **The laptop's speed changes by itself.** At normal settings the busy pod did 5.4% less work while the load ran, although it got the same CPU time
    ([results](../experiments/results/2026-12-16_loadgen-wrk2-full-speed/summary.md)). Its clock had dropped from about 4.7 to 4.3 GHz, because the processor runs fastest when few cores are awake
-   (turbo). With the speed capped at 70% the difference was 0.09%. So we will cap the speed in measured runs.
+   (turbo). With the speed capped at 70% the difference was 0.09%. So we cap the speed in measured runs (next section).
 
 **What this does not show.** The test server answers at once. Real apps are slower, and we haven't tried wrk2 with them yet.
 
@@ -292,6 +292,33 @@ What did change was the processor's clock speed, because of turbo: 5.4% less wor
 **Q5. What is the smallest latency you can measure?**
 About 1 ms. wrk2's timer works in whole milliseconds, so even an instant answer shows up as about 1 ms, and up to 2 ms at p99. We don't draw
 conclusions from differences smaller than that.
+
+### Processor speed: making the laptop behave the same in every run (2026-12-16)
+
+**What we did.** A laptop processor changes its speed all the time. We looked for the highest speed limit at which a busy pod works equally fast whether the laptop is
+quiet or busy. We tried six limits, each with the pod alone, next to wrk2, and next to wrk2 and 8 more busy CPUs.
+
+**Why.** If the pod gets slower because something else woke up, it looks as if our resize did it.
+
+**What we saw** ([results](../experiments/results/2026-12-16_cpu-speed-limit/summary.md), [all values](RESULTS.md)): with 12 busy CPUs the processor settles at about 3.4 GHz, whatever we allow above that. At a limit of 70% the pod lost
+1.8% of its work in the worst case; at 65% (3.3 GHz) only 0.3%. So we use **65%** in all measured runs (D-018). It costs about 28% of the full speed.
+
+**What this does not show.** Why the clock falls. It isn't heat (59 °C at most), so it's probably a limit on electrical power, but we didn't measure that.
+
+### Likely questions (processor speed)
+
+**Q1. Why make your machine slower on purpose?**
+We don't need it fast, we need it the same every time. We compare runs with each other, and a steady 3.3 GHz makes that fair.
+
+**Q2. You tuned all this for one laptop. How can the results hold on AWS or anywhere else?**
+We tuned how we measure, not what we build. The limit only removes a quirk of this laptop. The agent reads the pod's limits and the runtime's own numbers, which exist on any
+Linux machine with Kubernetes. We don't expect the same milliseconds elsewhere, so we compare the change in percent against each machine's own baseline, with the same pod sizes (D-011).
+The part most at risk is the ML model, because a slower processor may fill memory at another pace. So we test the laptop-trained model on AWS without retraining, and it doesn't get clock
+speed or temperature as inputs.
+
+**Q3. How do you change the speed with `echo` and `tee`?**
+`max_perf_pct` looks like a file but is a control of the Linux kernel. `echo 65` produces the text, `sudo tee` writes it there as root, and the kernel's Intel driver then never asks the processor for more
+than 65% of its top speed. A pod's `memory.max` works the same way.
 
 ### Words to know
 - **Heap:** the memory where Java keeps its objects. **Non-heap:** everything else Java uses (compiled code, threads,
