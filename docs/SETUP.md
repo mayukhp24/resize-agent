@@ -122,9 +122,12 @@ in `manifests/cluster/kubeadm.yaml`.
 ### Monitoring (D-016)
 No sudo needed. About 660 MB to download the first time.
 - Install or update: `kubectl apply -k manifests/monitoring`. Remove: `kubectl delete -k manifests/monitoring` (also deletes the stored data).
-- Open the dashboard: leave `kubectl port-forward -n monitoring svc/grafana 3000:3000` running and go to
-  <http://localhost:3000/d/pod-resize>. No login. It lists the pods in the `default` namespace.
-- Ask Prometheus directly: the same with `svc/prometheus 9090:9090`, then <http://localhost:9090>.
+- Open the dashboard, in a browser on the laptop: <http://10.110.40.182:3000/d/pod-resize>. No login, no command needed. It lists the pods in
+  the `default` namespace and is empty while none is running. The address stays the same until the monitoring is removed and installed
+  again; `kubectl get svc -n monitoring` shows the current one.
+- If that doesn't open: run `kubectl port-forward -n monitoring svc/grafana 3000:3000`, leave that terminal open, and go to
+  <http://localhost:3000/d/pod-resize>. "Unable to connect" there means the command isn't running.
+- Ask Prometheus directly: port 9090 on the address `kubectl get svc -n monitoring prometheus` shows.
 - Switch Grafana off for a measured run: `kubectl scale -n monitoring deploy/grafana --replicas=0` (back on: `--replicas=1`).
 - Prometheus keeps 15 days or 9 GB, whichever comes first. It should survive a reboot (not tested yet), but not deleting the Prometheus pod or changing
   its settings, so every run must export what it needs to `experiments/results/`.
