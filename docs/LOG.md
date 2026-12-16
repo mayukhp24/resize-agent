@@ -14,6 +14,37 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-16: wrk2 holds its rate and times it right; turbo is a noise source  (Mayukh)
+- **Goal:** get a load generator we can trust (D-017): does it send at the rate we ask for, does it report the right latency, and does it take CPU from the pod we measure?
+- **What we ran:** `scripts/loadgen/build.sh`, then `scripts/checks/loadgen/run.sh` at commits `30e69ab` and `4993262`, both with the processor speed capped at 70%
+  (`max_perf_pct`), and its busy-pod part once more at normal speed (`c7084ad`). Firefox closed, on the charger.
+- **Result:** [first run](../experiments/results/2026-12-16_loadgen-wrk2/summary.md): 7 of 8 checks pass. [Second run](../experiments/results/2026-12-16_loadgen-wrk2-2/summary.md): 8 of 8.
+  [Busy pod at normal speed](../experiments/results/2026-12-16_loadgen-wrk2-full-speed/summary.md): 1 of 2.
+
+  | | First run | Second run |
+  |---|---|---|
+  | Rate at the server, 100 to 5,000 requests/s: largest difference | 0.03% | under 0.01% |
+  | p99 after a 1 s freeze (by hand: 700 ms) | 705 to 706 ms | 705 to 707 ms |
+  | The same without wrk2's correction | 0.5 to 0.9 ms | 0.7 to 0.9 ms |
+  | Longest gap between two requests at 100 requests/s: official wrk2, ours | 56.7 ms, 11.8 ms | 56.7 ms, 11.6 ms |
+
+  | Busy pod (4 CPUs) next to 1,000 requests/s | Work | CPU time | Clock |
+  |---|---|---|---|
+  | Normal speed | 5.4% less | the same | 4.66 to 4.33 GHz |
+  | Speed capped at 70% (second run) | 0.09% less | the same | 3.59 to 3.57 GHz |
+
+- **Problem / failure:** (1) wrk2 crashed at start with a Lua error, the official version too. (2) In the first run the request log had 4 requests fewer than the server
+  counted, at 5,000 requests/s. (3) The busy pod did about 5% less work with the load running, over the 2% agreed beforehand, although it lost no CPU time. Moving wrk2 and the
+  test server to the efficiency cores didn't help; even a small program that only woke up 1,000 times a second cost the pod 1 to 2% (tries by hand, not recorded).
+  (4) The speed limit was changed in the middle of a run, so that run was thrown away.
+- **Workaround / fix:** (1) an old helper in wrk2 stores a name one character too short, which current linkers no longer forgive; patch `0000`. (2) They were sent in the last
+  millisecond, after the official end; the log now includes them, and the whole check was run again. (3) The loss disappears when the speed is capped, so it comes from turbo:
+  the more cores are awake, the lower the clock. Measured runs need a cap. At 70% the pod does 22% less work than at full speed, the price for a steady clock.
+  (4) The check now stops with an error if the limit changes while it runs.
+- **Limits:** one tiny server that answers at once; no real app yet. The load in the busy-pod test is wrk2 plus the test server, not wrk2 alone. 70% was a first guess, only tried with
+  4 busy CPUs.
+- **Next:** choose the speed limit for measured runs, then the knob check under load: does `SoftMaxHeapSize` change p99 latency or memory?
+
 ## 2026-12-16: Monitoring gives one correct sample per second  (Mayukh)
 - **Goal:** install the monitoring stack (D-016) and prove that it delivers real 1 s data: a fresh reading every second, and the same
   numbers as the kernel's own cgroup files.

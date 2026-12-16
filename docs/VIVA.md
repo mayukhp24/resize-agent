@@ -242,6 +242,57 @@ The two clocks aren't synchronised. If both ticked once a second, Prometheus wou
 miss one. With two looks per second there is always a new one, at most half a second old. We also had to switch off a default that makes cAdvisor wait
 up to twice as long as you tell it, at random.
 
+### Load generator: sending requests at a steady rate, and timing them honestly (2026-12-16)
+
+**What we did.** To see how fast an app answers, something has to send it requests. We use **wrk2**, which sends a fixed number per second. We
+built it from its source code, corrected two known problems, and added a log of every request. Then we tested it against a tiny web server
+of ours, before using it on any real app.
+
+**Why.** Our main result will be latency: how long requests take before and after a resize. If the load tool sends unevenly, or reports wrong times,
+every later result is wrong and we wouldn't notice.
+
+**What we saw** ([results](../experiments/results/2026-12-16_loadgen-wrk2-2/summary.md)):
+
+| Question | Answer |
+|---|---|
+| Does it send what we ask for? | Yes: asked for 100 to 5,000 requests per second, the server counted the same, in every second |
+| Is the latency right? | Yes: after we froze the server for 1 second, wrk2's p99 was 705 to 707 ms; worked out by hand it is 700 ms |
+| What would it say without its correction? | Under 1 ms, as if nothing had happened |
+| Does it take CPU from the app? | No: a busy pod did the same work with and without it (0.09% apart), with the processor speed capped |
+| What does it cost? | 0.06 CPUs at 1,000 requests per second |
+
+1. **The p99 can be checked by hand.** 30,000 requests were measured and 1,000 of them fell into the freeze, waiting between 1,000 ms and 0 ms. The slowest
+   1% are 300 requests, so p99 is the wait of the 300th slowest: about 700 ms.
+2. **The laptop's speed changes by itself.** At normal settings the busy pod did 5.4% less work while the load ran, although it got the same CPU time
+   ([results](../experiments/results/2026-12-16_loadgen-wrk2-full-speed/summary.md)). Its clock had dropped from about 4.7 to 4.3 GHz, because the processor runs fastest when few cores are awake
+   (turbo). With the speed capped at 70% the difference was 0.09%. So we will cap the speed in measured runs.
+
+**What this does not show.** The test server answers at once. Real apps are slower, and we haven't tried wrk2 with them yet.
+
+### Likely questions (load generator)
+
+**Q1. What is coordinated omission?**
+A mistake many load tools make. They send a request, wait for the answer, then send the next. If the app freezes for a second, the tool waits too and simply
+doesn't send the requests that were due, so one slow request is recorded instead of hundreds. wrk2 knows when each request was due and counts the
+latency from then. In our test 951 requests were slow by hand, wrk2 counted 963, and the uncorrected numbers showed only 50.
+
+**Q2. Why did you change wrk2? Can we still trust it?**
+The official version is from 2019 and has known problems: it can pause for up to a second, and it sends in clumps. It also gives only one summary at the end, while we
+need latency for every second because the resize happens in the middle. Each change is a small patch file in our repo. And we don't
+trust it blindly: the server counted the requests itself, and the latency was compared with simple arithmetic.
+
+**Q3. Why not k6 or another newer tool?**
+They can open more connections when the app gets slow. More connections use more memory in the app, and memory is what we study. wrk2 keeps the
+number fixed, so a change in memory comes from the runtime and not from the load tool.
+
+**Q4. The load runs on the same laptop as the app. Doesn't that disturb the result?**
+That is why we measured it. We keep wrk2 on four of the slower "efficiency" cores, and it uses very little CPU. The busy pod got the same CPU time with and without it.
+What did change was the processor's clock speed, because of turbo: 5.4% less work at normal settings, 0.09% with the speed capped.
+
+**Q5. What is the smallest latency you can measure?**
+About 1 ms. wrk2's timer works in whole milliseconds, so even an instant answer shows up as about 1 ms, and up to 2 ms at p99. We don't draw
+conclusions from differences smaller than that.
+
 ### Words to know
 - **Heap:** the memory where Java keeps its objects. **Non-heap:** everything else Java uses (compiled code, threads,
   the collector's own data).
@@ -262,3 +313,7 @@ up to twice as long as you tell it, at random.
 - **Prometheus:** the database that collects those numbers. Each time it asks is called a **scrape**; we scrape once a second.
 - **Grafana:** draws what Prometheus has stored. It measures nothing itself.
 - **Pressure (PSI):** the share of time in which something in the pod had to wait for CPU or memory.
+- **Latency:** the time from when a request was due until its answer has arrived.
+- **p99:** 99% of the requests were at least this fast; 1% were slower. It shows the bad moments that an average hides.
+- **Load generator:** a program that plays the role of many users. Ours is **wrk2**.
+- **Turbo:** the processor runs faster than its normal speed while it has power and cooling to spare. The more cores are awake, the less extra speed each one gets.

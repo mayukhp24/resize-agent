@@ -234,3 +234,37 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Not decided here:** on which cores the monitoring runs (CHECKLIST phase 3); whether Grafana stays off during measured runs; which of
   the two sources fills each column of the dataset.
 - **Status:** active
+
+## D-017: The load generator is wrk2 with small fixes, run on the laptop itself  (2026-12-16)
+- **Decision:**
+  - **Tool:** wrk2, built from the newest commit of the [official version](https://github.com/giltene/wrk2) (`44a94c1`, 2019) plus the patch
+    files in `scripts/loadgen/patches/`. `scripts/loadgen/build.sh` builds it in a throwaway pod and puts it in `~/.local/bin`.
+  - **Where:** directly on the laptop, not in a pod, held on efficiency cores 16 to 19 with `taskset`, one thread.
+  - **How:** always through `scripts/loadgen/load.sh`, which also saves one line per request and one row per second.
+- **Why wrk2:**
+  - It sends at a fixed rate and counts each request's latency from the moment it was *due*. If the app stalls, the requests that had to wait
+    count as slow. A tool that counts from the moment of sending misses them (called coordinated omission). In our check, after a 1 s
+    freeze, the p99 is 705 to 707 ms with this correction and under 1 ms without it.
+  - It keeps a fixed number of connections. Tools that open more when the app gets slow would change the app's memory, which we measure.
+- **Why the patches:**
+  - `0000`: a one-character build fix. Without it wrk2 stops at start when built with a current linker.
+  - `0001`: when a send is slightly overdue, wrk2 can sleep for up to 1 s instead of sending. Known bug
+    ([#158](https://github.com/giltene/wrk2/pull/158), not merged). We confirmed it by reading the code, not by reproducing it.
+  - `0002`: wrk2 starts its connections 5 ms apart whatever the rate, so requests come in clumps
+    ([#100](https://github.com/giltene/wrk2/pull/100), same idea). At 100 requests/s the longest gap went from 57 ms to 12 ms (10 ms is perfectly even).
+  - `0003`: ours. wrk2 prints one summary at the end, but we resize in the middle of a run and need latency for every second. The patch adds
+    a log with each request's due, sent and answered time, kept in memory and written at the end.
+- **Why on the laptop and not in a pod:** it stays outside the pods' CPU and memory budget (D-010 left room for it), holding it on chosen cores is one
+  command, and the results go straight to a file. The efficiency cores leave the faster cores to the app. In our check, holding it there made no
+  measurable difference (4 of 24 CPUs busy); it is a precaution for bigger runs.
+- **Checked** on 2026-12-16 (LOG.md): rate within 0.03% from 100 to 5,000 requests/s in both runs, p99 within 1% of the arithmetic, 0.06 CPUs at 1,000 requests/s.
+  A busy pod next to it keeps its full CPU time. It does as much work as without wrk2 (0.09% less) only if the processor speed is capped; with turbo
+  free it does 5.4% less.
+- **Limits:** wrk2's timer works in whole milliseconds, so even an instant answer reads as about 1 ms (p99 up to 2 ms). Differences smaller than that can't be
+  trusted. If the app can't keep up, wrk2 falls behind the rate, because each connection waits for its answer; the per-second file shows it (`sent` below `due`).
+- **Alternatives considered:** k6 (named in SETUP.md until now) and Vegeta (both can add connections or workers when the app slows down); the wrk2
+  copy in [DeathStarBench](https://github.com/delimitrou/DeathStarBench) (can write latencies to a file, but without the time of each request);
+  wrk2 in a pod.
+- **Not decided here:** the number of connections and the rates for each test app; the processor speed limit for measured runs (CHECKLIST phase 3).
+  Not tried yet with Gunicorn, whose default workers close the connection after every answer.
+- **Status:** active

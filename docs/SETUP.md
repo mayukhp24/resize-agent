@@ -41,7 +41,7 @@ Fill in every _TBD_ before the pilot sweep.
 | cAdvisor | 0.61.1 | `ghcr.io/google/cadvisor`; reads every 0.5 s |
 | node-exporter | 1.13.1 | `quay.io/prometheus/node-exporter` |
 | Grafana | 13.3.3 | `docker.io/grafana/grafana`; live dashboard only |
-| k6 | _TBD_ | constant-arrival-rate load |
+| wrk2 | 4.0.0, commit `44a94c1`, with our patches (`resize-agent.2`) | constant-rate load (D-017). Built by `scripts/loadgen/build.sh` with gcc 14.2.0 into `~/.local/bin/wrk2`; `wrk2 -v` shows the version. `wrk2-official` next to it has only the build fix and is used by the check |
 | Python ML env | _TBD_ | LightGBM / XGBoost, pandas |
 
 Cluster: single-node kubeadm, decided in D-009 and installed on 2026-12-16.
@@ -108,6 +108,7 @@ bash scripts/checks/java-softmax/run.sh   # Java heap knob works live, before an
 bash scripts/checks/python-gunicorn/run.sh   # Gunicorn workers change live, before and after a resize (~5 min, needs internet)
 bash scripts/checks/go-runtime/run.sh   # Go follows a CPU resize by itself; its memory limit changes live (~6 min)
 bash scripts/checks/monitoring/run.sh   # Prometheus has one fresh, correct sample per second (~13 min, needs the monitoring)
+bash scripts/checks/loadgen/run.sh   # wrk2 holds its rate, reports the right latency, takes no CPU from a busy pod (~12 min, cap the speed first)
 ```
 
 ## Steps
@@ -132,10 +133,24 @@ No sudo needed. About 660 MB to download the first time.
 - Prometheus keeps 15 days or 9 GB, whichever comes first. It should survive a reboot (not tested yet), but not deleting the Prometheus pod or changing
   its settings, so every run must export what it needs to `experiments/results/`.
 
+### Load generator (D-017)
+No sudo needed.
+- Build or rebuild: `bash scripts/loadgen/build.sh` (about 2 minutes, needs internet).
+- Send load: `bash scripts/loadgen/load.sh URL RATE SECONDS CONNECTIONS OUT`, for example
+  `bash scripts/loadgen/load.sh http://<pod IP>:8080/ 1000 600 50 <run folder>/load`. It writes wrk2's report, one line per request (zipped) and one row per second.
+- wrk2's own report leaves out the first 10 s. The other two files contain everything.
+
+### Processor speed limit for measured runs
+Needs sudo and is lost at every reboot. With turbo free, a busy pod does about 5% less work as soon as other cores wake up (LOG 2026-12-16).
+- Cap: `echo 70 | sudo tee /sys/devices/system/cpu/intel_pstate/max_perf_pct` (performance cores then stay at about 3.6 GHz)
+- Back to normal: `echo 100 | sudo tee /sys/devices/system/cpu/intel_pstate/max_perf_pct`
+- 70 is what the check used. The value for the experiments is still to be chosen (CHECKLIST phase 3).
+
 ### Experiments
 1. Deploy test app: _TBD_
 2. Resize in place: `kubectl patch pod <pod> --subresource resize --patch '...'`
-3. Start sampler: `python3 scripts/monitoring/cgroup_sampler.py --pod <pod> --out <run folder>/cgroup.csv` (stops when the container ends)
+3. Start load: `scripts/loadgen/load.sh` (above)
+4. Start sampler: `python3 scripts/monitoring/cgroup_sampler.py --pod <pod> --out <run folder>/cgroup.csv` (stops when the container ends)
 
 ## Known quirks
 - When pasting commands into a terminal, copy only the command lines, never the ``` lines around a code block. Bash

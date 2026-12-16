@@ -7,7 +7,7 @@ Each run's raw output goes in `results/<YYYY-MM-DD>_<short-name>/` with a `meta.
 - Who / where: laptop | aws
 - Runtime + app: e.g. java-memheavy
 - Resize: e.g. 1Gi→2Gi, 1→2 CPU
-- Load: e.g. k6 constant 300 rps
+- Load: e.g. wrk2 constant 300 requests/s, 50 connections
 - Knob setting / policy:
 - Notes:
 ```

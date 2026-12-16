@@ -39,5 +39,8 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-16 | Monitoring checked against the kernel's own files: no second missing, CPU and memory within 0.5% under load (9 of 9 checks in the second run) | Mayukh | [results](../experiments/results/2026-12-16_monitoring-accuracy-2/summary.md) |
 | 2026-12-16 | First live Grafana dashboard: a pod's CPU and memory against its limits, throttling, laptop temperature | Mayukh | [picture](../experiments/results/2026-12-16_monitoring-accuracy-2/dashboard.png) |
 | 2026-12-16 | containerd's control socket given back to root (it belonged to the normal user since the install) | Mayukh | [SETUP.md](SETUP.md), known quirks |
+| 2026-12-16 | Load generator decided and built: wrk2 with small fixes, run on the laptop itself, with latency for every second | Mayukh | [DECISIONS.md](DECISIONS.md) D-017 |
+| 2026-12-16 | Load generator checked: exact rate up to 5,000 requests/s, p99 within 1% of the hand calculation after a 1 s freeze (8 of 8 checks in the second run) | Mayukh | [results](../experiments/results/2026-12-16_loadgen-wrk2-2/summary.md) |
+| 2026-12-16 | Found that turbo makes a busy pod about 5% slower when other cores wake up; capping the processor speed removes it | Mayukh | [results](../experiments/results/2026-12-16_loadgen-wrk2-full-speed/summary.md) |
 
 What comes next is in [STATUS.md](STATUS.md).
