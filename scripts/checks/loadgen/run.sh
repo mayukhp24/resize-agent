@@ -44,7 +44,7 @@ clock_at_start=$(clock)
   echo "- Commit: $(git -C "$REPO_DIR" describe --always --dirty --abbrev=12)"
   echo "- Who / where: laptop"
   echo "- Runtime + app: none of the study's apps; a tiny Go web server (scripts/checks/loadgen/main.go) and a busy Go pod (scripts/checks/go-runtime/main.go)"
-  echo "- Load: $(~/.local/bin/wrk2 -v 2>&1 | grep -o 'wrk [^ ]*'), sha256 $(sha256sum ~/.local/bin/wrk2 | cut -c1-16), 1 thread on CPUs 16-19; parts run: $parts"
+  echo "- Load: $(~/.local/bin/wrk2 -v 2>&1 | grep -o 'wrk [0-9][^ ]*'), sha256 $(sha256sum ~/.local/bin/wrk2 | cut -c1-16), 1 thread on CPUs 16-19; parts run: $parts"
   echo "- Resize: none"
   echo "- Clock: governor $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor), max_perf_pct $(cat $pstate/max_perf_pct), no_turbo $(cat $pstate/no_turbo), power profile $(powerprofilesctl get)"
   echo "- Knob setting / policy: none"
