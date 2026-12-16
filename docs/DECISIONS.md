@@ -268,3 +268,19 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Not decided here:** the number of connections and the rates for each test app; the processor speed limit for measured runs (CHECKLIST phase 3).
   Not tried yet with Gunicorn, whose default workers close the connection after every answer.
 - **Status:** active
+
+## D-018: Measured runs use a processor speed limit of 65%  (2026-12-16)
+- **Decision:** before every measured run on the laptop, `max_perf_pct` is set to 65 (the performance cores then run at 3.3 GHz). Between campaigns it goes back to 100. It
+  needs sudo and is lost at a reboot, so the run driver must check the value and refuse to start if it is wrong. Power profile: `performance`, as now.
+- **Why:** without a limit, the speed of a pod depends on what else is running. A pod with 4 busy CPUs did 5.4% less work as soon as wrk2 ran next to it (D-017), although it got the
+  same CPU time. That would look like an effect of a resize. We want the highest limit at which this doesn't happen.
+- **How chosen:** six values, with the pod alone, next to wrk2, and next to wrk2 plus 8 more busy CPUs. To pass, its work had to stay within 1%. With 12 busy CPUs
+  the clock ended at about 3.4 GHz for every limit from 70 to 85, so any limit above that can't be held. In the 10-minute test 70 lost 1.8%, 65 lost 0.3%.
+  Heat plays no part: 59 °C at most. The likely reason is a limit on the processor's power, which we didn't measure.
+- **Price:** about 28% less work than at full speed. Acceptable, because we compare runs with each other and not with other machines (D-011).
+- **Alternatives considered:** 70 (only just too high; fine with 4 busy CPUs, not with 12); 60 (also steady, but slower for nothing); switching turbo off (the processor's normal speed is
+  2.2 GHz, much slower); no limit and more repeats (the effect isn't random noise, so repeats don't remove it).
+- **On AWS** we probably can't set this. There we rely on repeats, with the baseline measured right next to each run (D-011).
+- **Limits:** tested with up to 12 busy CPUs. The limit is a percentage, and CPUs 8 to 11 are allowed 5.2 GHz where the other performance cores are allowed 5.0, so they stay about 4% faster:
+  pods that are compared should run on the same cores (CHECKLIST phase 3).
+- **Status:** active

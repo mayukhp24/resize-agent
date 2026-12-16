@@ -142,9 +142,11 @@ No sudo needed.
 
 ### Processor speed limit for measured runs
 Needs sudo and is lost at every reboot. With turbo free, a busy pod does about 5% less work as soon as other cores wake up (LOG 2026-12-16).
-- Cap: `echo 70 | sudo tee /sys/devices/system/cpu/intel_pstate/max_perf_pct` (performance cores then stay at about 3.6 GHz)
+- Cap: `echo 65 | sudo tee /sys/devices/system/cpu/intel_pstate/max_perf_pct` (performance cores then stay at 3.3 GHz)
 - Back to normal: `echo 100 | sudo tee /sys/devices/system/cpu/intel_pstate/max_perf_pct`
-- 70 is what the check used. The value for the experiments is still to be chosen (CHECKLIST phase 3).
+- See the current value: `cat /sys/devices/system/cpu/intel_pstate/max_perf_pct`
+- 65 is the highest value that stays steady whatever else runs (D-018). To test again: `bash scripts/checks/cpu-speed/run.sh`, then
+  `sudo bash scripts/cluster/07-speed-limit-test.sh` in a second terminal.
 
 ### Experiments
 1. Deploy test app: _TBD_

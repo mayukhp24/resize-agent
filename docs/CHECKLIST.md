@@ -56,9 +56,9 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] In-runtime metrics at 1 s. Java: heap used and committed, GC cycles and pauses, non-heap memory (Native Memory
       Tracking). Python: worker count, memory per worker. Go: `runtime/metrics` (heap, GC, `GOMAXPROCS`, `GOMEMLIMIT`)
 - [ ] Decide where test pods and monitoring run across the 8 performance and 8 efficiency cores (D-009 "later"). The load generator is
-      decided: on the laptop itself, CPUs 16 to 19 (D-017)
-- [ ] Fix the power profile and the processor speed limit, and log CPU frequency and temperature during runs. With turbo free, a busy pod does about 5% less
-      work as soon as other cores wake up; capped at 70% the loss is gone (LOG 2026-12-16). Choose the value, and make it survive a reboot or check it before every run
+      decided: on the laptop itself, CPUs 16 to 19 (D-017). CPUs 8 to 11 are about 4% faster than the other performance cores, so compared pods need the same cores (D-018)
+- [x] Choose the processor speed limit for measured runs: 65%, the highest that keeps a busy pod steady whatever else runs (D-018)
+- [ ] Log CPU frequency and temperature during runs, and let the run driver refuse to start unless the speed limit is 65 and the power profile is `performance`
 - [ ] Decide where the raw request logs of long runs are kept (zipped, about 6 MB for 10 minutes at 1,000 requests/s): git gets the per-second files either way
 - [ ] Run hygiene list, checked before every measured run: browser and other apps closed, on the charger, same power
       profile, no other test pods, Remote Control idle
@@ -137,7 +137,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] VIVA.md: why we split by run, and why rows inside one run aren't independent samples
 
 ## 9. ML + ACI for Java (deliverable 3)
-- [ ] Feature pipeline: features from data before the decision only, labels from the next 30 s (leakage rule in `CLAUDE.md`)
+- [ ] Feature pipeline: features from data before the decision only, labels from the next 30 s (leakage rule in `CLAUDE.md`).
+      No clock speed or temperature as features: they describe this laptop, and the model has to work on AWS too
 - [ ] Leakage test: an automated check that no feature at time t uses data after t
 - [ ] Simple predictors the model must beat: last value, rolling maximum, fixed ratio
 - [ ] LightGBM or XGBoost models for peak heap need and peak non-heap overhead; tuning with cross-validation grouped by run

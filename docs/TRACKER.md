@@ -42,5 +42,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-16 | Load generator decided and built: wrk2 with small fixes, run on the laptop itself, with latency for every second | Mayukh | [DECISIONS.md](DECISIONS.md) D-017 |
 | 2026-12-16 | Load generator checked: exact rate up to 5,000 requests/s, p99 within 1% of the hand calculation after a 1 s freeze (8 of 8 checks in the second run) | Mayukh | [results](../experiments/results/2026-12-16_loadgen-wrk2-2/summary.md) |
 | 2026-12-16 | Found that turbo makes a busy pod about 5% slower when other cores wake up; capping the processor speed removes it | Mayukh | [results](../experiments/results/2026-12-16_loadgen-wrk2-full-speed/summary.md) |
+| 2026-12-16 | Processor speed limit for measured runs chosen by test: 65%, the highest that keeps a busy pod steady (D-018) | Mayukh | [results](../experiments/results/2026-12-16_cpu-speed-limit/summary.md) |
 
 What comes next is in [STATUS.md](STATUS.md).

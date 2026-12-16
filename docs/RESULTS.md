@@ -65,3 +65,22 @@ The main results so far, in one place. Every number comes from the runs linked i
 - **The failed check in the first run:** at 5,000 requests per second our request log had 4 requests fewer than the server's count, out of 200,001. They were sent in
   the last millisecond, after the official end. The log now includes them, and the whole check was run again.
 - **What this doesn't show:** how wrk2 behaves with a real app. The test server answers at once.
+
+## Processor speed limit: at which speed does the laptop stay steady? (2026-12-16)
+
+A pod keeps 4 CPUs busy. The table shows how much less work it does when other things run, compared with the same pod alone at the same limit.
+
+| Speed limit | Next to wrk2 | Next to wrk2 and 8 more busy CPUs | Clock alone | Clock in the worst case | Result |
+|---|---|---|---|---|---|
+| none (100%) | 5.4% less | not recorded | 4.66 GHz | not recorded | too much change |
+| 85% | 1.1% less | 19.5% less | 4.26 GHz | 3.43 GHz | fails |
+| 80% | the same | 13.9% less | 3.99 GHz | 3.42 GHz | fails |
+| 75% | the same | 6.4% less | 3.69 GHz | 3.44 GHz | fails |
+| 70% (10 min) | the same | 1.8% less | 3.49 GHz | 3.42 GHz | fails, limit is 1% |
+| **65% (10 min)** | **the same** | **0.3% less** | **3.29 GHz** | **3.28 GHz** | **passes, chosen (D-018)** |
+| 60% | the same | 0.3% less | 2.99 GHz | 2.99 GHz | passes, but slower |
+
+- "The same" means within 0.3%. The processor never got hotter than 59 °C.
+- **Key finding:** with 12 busy CPUs this laptop can't hold more than about 3.4 GHz, so a faster setting only looks faster while the laptop is quiet.
+- **Full results:** [10-minute test of 70 and 65](../experiments/results/2026-12-16_cpu-speed-limit/summary.md), [short pass over all six](../experiments/results/2026-12-16_cpu-speed-limit-short/summary.md),
+  [no limit](../experiments/results/2026-12-16_loadgen-wrk2-full-speed/summary.md) (a different setup: the pod wasn't held on fixed cores).

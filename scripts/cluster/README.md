@@ -21,6 +21,7 @@ If a script stops with `ERROR:`, nothing after that line ran. Send Claude the la
 | 4 | `sudo bash scripts/cluster/04-kubeadm-init.sh` | Mayukh | `kubeadm init`, then `~/.kube/config` for your account |
 | 5 | `bash scripts/cluster/05-flannel.sh` | Claude (no sudo) | Flannel on `k8s0`, waits for node `omen` to be Ready |
 | 6 | `bash scripts/cluster/06-check-resize.sh` | Claude (no sudo) | Resizes a test pod in place and checks `cpu.max` and `memory.max` |
+| 7 | `sudo bash scripts/cluster/07-speed-limit-test.sh` | Mayukh | Only for the processor speed test (`scripts/checks/cpu-speed/`): sets the speed limits the test asks for, then goes back to normal |
 
 After that, idle CPU and memory use is measured and reservations are added to the kubelet config. That is one more
 short root step, written once the numbers are known.

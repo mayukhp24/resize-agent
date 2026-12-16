@@ -1,0 +1,40 @@
+
+== Start the pods. Each is held on its own cores, so that only speed and heat can make a difference
+configmap/go-runtime-src created
+configmap/loadgen-target-src created
+pod/busy created
+pod/neighbour created
+pod/loadgen-target created
+pod/busy condition met
+pod/neighbour condition met
+pod/loadgen-target condition met
+GOMAXPROCS=4 GOMEMLIMIT=off GOGC=100
+GOMAXPROCS=8 GOMEMLIMIT=off GOGC=100
+
+== 21:49:31 Waiting (up to 60 min) for: sudo bash scripts/cluster/07-speed-limit-test.sh
+
+== 21:49:31 Measure
+21:49:32 70%: cool down for 60 s
+21:51:24 70% alone: 3.500 GHz, 52 C
+21:52:18 70% wrk2: 3.500 GHz, 53 C
+21:58:26 70% wrk2 + 8 busy CPUs: 3.413 GHz, 57 C
+21:59:19 70% wrk2: 3.500 GHz, 53 C
+22:00:11 70% alone: 3.500 GHz, 52 C
+22:00:12 65%: cool down for 60 s
+22:02:05 65% alone: 3.300 GHz, 52 C
+22:02:59 65% wrk2: 3.300 GHz, 53 C
+22:09:07 65% wrk2 + 8 busy CPUs: 3.300 GHz, 55 C
+22:10:00 65% wrk2: 3.300 GHz, 53 C
+22:10:52 65% alone: 3.300 GHz, 53 C
+
+== Result
+A pod that keeps 4 CPUs busy, measured for 535 s at each limit. Work and its differences compare with the same pod alone at the same limit. "wrk2 + 8 busy CPUs" is one stretch of 359 s; the others were measured before and after it.
+
+| Limit | Work per second, alone | With wrk2 | With wrk2 + 8 busy CPUs | End of that against its start | CPUs used, lowest | Clock alone | Clock, heaviest load | Hottest | Overheating events | Result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 70% | 23116 | -0.14% | -1.79% | +0.91% | 3.973 | 3.49 GHz | 3.42 GHz | 58 C | 0 | FAIL: work changes |
+| 65% | 21803 | -0.04% | -0.30% | -0.54% | 3.992 | 3.29 GHz | 3.28 GHz | 59 C | 0 | PASS |
+
+To pass: work within 1% of the pod alone in every phase, no more than 1% slower at the end of the heaviest phase than at its start, never above 90 C, no overheating event.
+
+**Highest limit that passes: 65%**
