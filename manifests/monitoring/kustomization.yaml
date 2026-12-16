@@ -5,3 +5,10 @@ resources:
   - node-exporter.yaml
   - prometheus.yaml
   - grafana.yaml
+# The dashboard files. Grafana picks up a changed file by itself within a minute or two.
+configMapGenerator:
+  - name: grafana-dashboards
+    namespace: monitoring
+    files: [dashboards/pod-resize.json]
+generatorOptions:
+  disableNameSuffixHash: true

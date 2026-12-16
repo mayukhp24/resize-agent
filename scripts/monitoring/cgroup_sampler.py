@@ -1,7 +1,7 @@
 """Read one container's numbers straight from the kernel's cgroup files, once a second, into a CSV.
 
-The kernel keeps these files itself, so this is the reference the monitoring stack is checked against, and the source for
-the pod's limits: they show a resize at once, while cAdvisor re-reads limits only every 5 s or so.
+The kernel keeps these files itself, so this is the reference the monitoring stack is checked against. It also records
+what cAdvisor doesn't report, above all shmem: ZGC's heap is counted there (docs/SETUP.md, known quirks).
 Runs on the laptop, outside the pod, without sudo, so it adds no load inside the pod.
 
     python3 scripts/monitoring/cgroup_sampler.py --pod NAME [--container C] [--namespace N] --out FILE.csv [--seconds N]
@@ -105,7 +105,7 @@ def main():
             due += 1
             if time.time() > due:  # more than a second behind: leave a visible gap instead of rushing to catch up
                 due = int(time.time()) + 1
-    print(f"{rows} rows in {a.out}")
+    print(f"{rows} rows in {Path(a.out).name}")
 
 
 if __name__ == "__main__":
