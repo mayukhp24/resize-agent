@@ -47,7 +47,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Monitoring stack: Prometheus, cAdvisor and node-exporter with a 1 s scrape; manifests in `manifests/monitoring/` (D-016)
 - [x] Decide how to get true 1 s samples (cAdvisor housekeeping interval vs scrape interval, sample age; D-009 "later"): our own cAdvisor, reading every 0.5 s (D-016)
 - [x] Raw cgroup sampler at 1 s (`memory.current`, `memory.stat`, `memory.events`, `cpu.stat`, current limits), cross-checked against Prometheus
-- [ ] Load generator: wrk2 at a constant request rate; DECISIONS entry (SETUP.md still says k6); version in SETUP.md
+- [x] Load generator: wrk2 at a constant request rate, with latency for every second; rate, latency and effect on a busy pod checked (D-017)
 - [ ] Knob check: does `SoftMaxHeapSize` change p99 latency or memory footprint beyond run-to-run noise? Go / no-go in DECISIONS.
       Use a load heavy enough that the heap reaches the knob: under a light load ZGC collects early and hides it (LOG 2026-12-16)
 - [ ] VIVA.md: in-place resize, the cgroup v2 files, what each runtime sees after a resize, the knob check result
@@ -55,8 +55,11 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 ## 3. Measurement pipeline
 - [ ] In-runtime metrics at 1 s. Java: heap used and committed, GC cycles and pauses, non-heap memory (Native Memory
       Tracking). Python: worker count, memory per worker. Go: `runtime/metrics` (heap, GC, `GOMAXPROCS`, `GOMEMLIMIT`)
-- [ ] Decide where test pods, the load generator and monitoring run across the 8 performance and 8 efficiency cores (D-009 "later")
-- [ ] Fix the power profile and log CPU frequency and temperature during runs (laptop throttling is a noise source)
+- [ ] Decide where test pods and monitoring run across the 8 performance and 8 efficiency cores (D-009 "later"). The load generator is
+      decided: on the laptop itself, CPUs 16 to 19 (D-017)
+- [ ] Fix the power profile and the processor speed limit, and log CPU frequency and temperature during runs. With turbo free, a busy pod does 5 to 6% less
+      work as soon as other cores wake up; capped at 70% the loss is gone (LOG 2026-12-16). Choose the value, and make it survive a reboot or check it before every run
+- [ ] Decide where the raw request logs of long runs are kept (zipped, about 6 MB for 10 minutes at 1,000 requests/s): git gets the per-second files either way
 - [ ] Run hygiene list, checked before every measured run: browser and other apps closed, on the charger, same power
       profile, no other test pods, Remote Control idle
 - [ ] Run driver: one config file deploys the app, starts load and sampling, resizes at a set time, applies the policy, collects, tears down
