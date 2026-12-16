@@ -1,0 +1,56 @@
+# node-exporter: the laptop itself (CPU per core, clock speed, memory, temperature, pressure). Used to spot noise from
+# outside the measured pod, such as throttling or a busy desktop.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-exporter
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels: {app: node-exporter}
+  template:
+    metadata:
+      labels: {app: node-exporter}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 65534}
+      containers:
+        - name: node-exporter
+          image: quay.io/prometheus/node-exporter:v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
+          args:
+            - --path.procfs=/host/proc
+            - --path.sysfs=/host/sys
+            # Only the parts we use, to keep each 1 s reading light.
+            - --collector.disable-defaults
+            - --collector.cpu
+            - --collector.cpufreq
+            - --collector.hwmon
+            - --collector.thermal_zone
+            - --collector.meminfo
+            - --collector.pressure
+            - --collector.stat
+            - --collector.diskstats
+            - --collector.loadavg
+          ports:
+            - {name: http, containerPort: 9100}
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - {name: proc, mountPath: /host/proc, readOnly: true}
+            - {name: sys, mountPath: /host/sys, readOnly: true}
+      volumes:
+        - name: proc
+          hostPath: {path: /proc}
+        - name: sys
+          hostPath: {path: /sys}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-exporter
+  namespace: monitoring
+spec:
+  selector: {app: node-exporter}
+  ports:
+    - {name: http, port: 9100}

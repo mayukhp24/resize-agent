@@ -1,0 +1,5 @@
+# All monitoring pods live in their own namespace, away from the pods being measured.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring

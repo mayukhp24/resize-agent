@@ -1,0 +1,7 @@
+# Install everything:  kubectl apply -k manifests/monitoring     Remove everything:  kubectl delete -k manifests/monitoring
+resources:
+  - 00-namespace.yaml
+  - cadvisor.yaml
+  - node-exporter.yaml
+  - prometheus.yaml
+  - grafana.yaml
