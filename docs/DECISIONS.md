@@ -172,3 +172,19 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   opt-in adaptive heap sizing for ZGC, JEP 546; not a long-term-support release, and it would mix a second controller
   with our knob). JEP 546 is related work to cover in the paper.
 - **Status:** active
+
+## D-014: Python runs on Python 3.14 and Gunicorn 27.0.1; worker count stays the knob  (2026-12-16)
+- **Decision:** all Python pods use `python:3.14.11-slim-trixie`, pinned by digest, and `gunicorn==27.0.1`, pinned by
+  hash. It is the standard Python build (with the GIL). No version change during data collection. The knob check passed, so
+  the agent changes the worker count with `TTIN` / `TTOU` as planned (D-012).
+- **Why:** Python 3.14 gets normal bug fixes until October 2027, past the end of the project. 3.15 came out in October
+  2026; its extra age gives 3.14 better-tested libraries for the test apps. Gunicorn 27.0.1 is the newest release
+  (12 Nov 2026), and the breaking change in 27.0.0 only rejects some unusual request headers. The check on 2026-12-16 ran on
+  exactly these versions (LOG.md).
+- **Alternatives considered:** Python 3.15 (newest, about two months old); Python 3.13 (security fixes only since
+  October 2026); the free-threaded Python build (threads could then use several CPUs in one process, which would remove
+  the need for the knob we study); Gunicorn's own control tool `gunicornc` (since 25.1; can also add and remove workers, but
+  signals work on every Gunicorn version and need no extra socket).
+- **Not decided here:** Gunicorn's worker type for the test apps (the check used the default, `sync`), and how the app images
+  are built (the check installed Gunicorn when the pod started).
+- **Status:** active

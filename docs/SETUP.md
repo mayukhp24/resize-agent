@@ -34,7 +34,8 @@ Fill in every _TBD_ before the pilot sweep.
 | Flannel | v0.28.11 (CNI plugin v1.10.0-flannel1) | pod CIDR `10.244.0.0/16`, `--iface=k8s0`; applied manifest in `manifests/cluster/kube-flannel.yml` |
 | crictl (cri-tools) | not installed yet | `sudo apt-get install -y --allow-change-held-packages cri-tools` |
 | JDK image | `eclipse-temurin:25.0.5.1_2-jdk-noble` (OpenJDK 25.0.5.1+2-LTS) | Docker Hub, pinned by digest `sha256:0538ad25…c210` in `scripts/checks/java-softmax/pod.yaml` (D-013); pulled straight by containerd |
-| Python / Gunicorn | _TBD_ | |
+| Python image | `python:3.14.11-slim-trixie` | Docker Hub, pinned by digest `sha256:03d49e06…ae2e` in `scripts/checks/python-gunicorn/pod.yaml` (D-014) |
+| Gunicorn | 27.0.1 | PyPI, pinned by hash in the same file; installed when the pod starts, until app images are built |
 | Go | _TBD_ | |
 | k6 | _TBD_ | constant-arrival-rate load |
 | Python ML env | _TBD_ | LightGBM / XGBoost, pandas |
@@ -100,6 +101,7 @@ kubectl version                    # server v1.37.4
 kubectl get nodes                  # omen Ready
 bash scripts/cluster/06-check-resize.sh   # in-place resize changes cpu.max / memory.max, no restart
 bash scripts/checks/java-softmax/run.sh   # Java heap knob works live, before and after a resize (~4 min)
+bash scripts/checks/python-gunicorn/run.sh   # Gunicorn workers change live, before and after a resize (~5 min, needs internet)
 ```
 
 ## Steps
@@ -133,3 +135,12 @@ in `manifests/cluster/kubeadm.yaml`.
 - `jcmd <pid> VM.set_flag SoftMaxHeapSize` takes plain bytes only. `384m` is stored as 384 **bytes** and still prints
   "Command executed successfully". A value above `-Xmx` is rejected with an error.
 - ZGC's heap is counted as `shmem` (inside `file`) in the pod's `memory.stat`, not as `anon`. The samplers must record `shmem`.
+- The slim Python image has no `kill` program. Send signals through the shell, which has one built in:
+  `kubectl exec <pod> -- sh -c 'kill -TTIN 1'`.
+- Kubernetes checks a memory decrease against two readings: the container's, which is live, and the pod's, which can be up to
+  15 s old. A decrease asked for right after memory was freed can be refused once and only goes through on a later retry. We
+  saw 10 to 23 s. Read `memory.max` to know when it has happened.
+- In the "cannot decrease memory limits" message, the number on the `container` line is really the pod's (a slip in the
+  Kubernetes 1.37.4 source), so it can look smaller than the limit it complains about.
+- Pods have `memory.oom.group` = 1 (the Kubernetes default on cgroup v2): if one process runs out of memory, the kernel
+  kills the whole container.

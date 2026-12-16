@@ -37,8 +37,9 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Pick the JDK version and image: JDK 25 LTS, Eclipse Temurin (D-013)
 - [x] Java: `jcmd <pid> VM.set_flag SoftMaxHeapSize <bytes>` works inside a pod (ZGC, `-Xmx` at the resize ceiling)
 - [x] Java: record what the JVM sees before and after a resize (CPU count, max heap, container memory limit)
-- [ ] Python: `kill -TTIN` / `kill -TTOU` changes the Gunicorn worker count inside a pod
-- [ ] Python: record what Gunicorn and `os.cpu_count()` see after a resize (D-011: the host's 24, not the pod's limit)
+- [x] Pick the Python and Gunicorn versions: Python 3.14, Gunicorn 27.0.1 (D-014)
+- [x] Python: `kill -TTIN` / `kill -TTOU` changes the Gunicorn worker count inside a pod, before and after a resize
+- [x] Python: record what Gunicorn and `os.cpu_count()` see after a resize (the host's 24, never the pod's limit)
 - [ ] Go: check that `GOMAXPROCS` follows a CPU resize (Go 1.25+) and that `GOMEMLIMIT` stays as it was set at start
 - [ ] Monitoring stack: Prometheus, cAdvisor and node-exporter with a 1 s scrape; manifests in `manifests/monitoring/`
 - [ ] Decide how to get true 1 s samples (cAdvisor housekeeping interval vs scrape interval, sample age; D-009 "later"); DECISIONS entry
@@ -94,11 +95,15 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Agent design: how it notices a resize (pod status or cgroup files), where it runs (sidecar or one per node), how
       it reaches the process (`jcmd`, signals), what permissions it needs; DECISIONS entry
 - [ ] Java rule: set `SoftMaxHeapSize` from the new memory limit by a fixed rule, never above `-Xmx`
-- [ ] Python, built-in mechanism only, no ML (ML for Python is future work): set the Gunicorn worker count from the new CPU and memory limits with `TTIN` / `TTOU`
+- [ ] Python, built-in mechanism only, no ML (ML for Python is future work): set the Gunicorn worker count from the new CPU and memory limits with `TTIN` / `TTOU`.
+      Read the limits from the cgroup files, not `os.cpu_count()`. One signal at a time, then count the workers, because signals sent
+      together get lost. Never more workers than the memory limit fits: one too many kills the whole pod (LOG 2026-12-16)
 - [ ] Go, built-in mechanisms only, no ML: Go 1.25+ updates `GOMAXPROCS` itself after a CPU resize; after a memory
       resize the agent updates `GOMEMLIMIT`, which a running process can only change from inside
       (`debug.SetMemoryLimit`), so the Go apps need a small hook for it
-- [ ] Safety: bounds, rate limit, order of steps on a memory decrease (shrink first), every action logged. Java: send the
+- [ ] Safety: bounds, rate limit, every action logged. Order of steps: on a decrease the runtime shrinks first, then the pod;
+      on an increase the pod grows first, then the runtime. Wait until `memory.max` has really changed: Kubernetes took up to
+      23 s to apply a decrease, even in the right order (LOG 2026-12-16). Java: send the
       knob in plain bytes and read it back, because `jcmd` takes `384m` as 384 bytes without an error (LOG 2026-12-16)
 - [ ] Tests: unit tests for the rules, an end-to-end test on the cluster
 - [ ] Agent's own CPU and memory overhead measured
