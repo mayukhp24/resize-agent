@@ -1,0 +1,41 @@
+# Throwaway pod for the SoftMaxHeapSize check (docs/CHECKLIST.md phase 2). Starts at 1 CPU / 1Gi; the resize ceiling
+# is 2 CPU / 2Gi, so -Xmx is 2g from the start (D-002) and SoftMaxHeapSize keeps the heap inside the current limit.
+# HeapProbe.java comes from the ConfigMap java-softmax-src, so no image has to be built.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: java-softmax
+  labels:
+    app: java-softmax
+spec:
+  terminationGracePeriodSeconds: 0
+  restartPolicy: Never          # if the JVM dies (OOM kill), the check must fail, not hide it with a restart
+  containers:
+    - name: java
+      image: docker.io/library/eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210
+      # "exec" makes java process 1, so jcmd's target is always pid 1.
+      # ZUncommitDelay=10: give unused heap back after 10 s instead of 300 s, to keep the check short.
+      # -ZProactive: no collections just because they are cheap. With this small live set ZGC would otherwise stay
+      # around 170 MiB whatever the knob says (seen on 2026-12-16), and the check could not tell if the knob works.
+      command:
+        - sh
+        - -c
+        - >-
+          javac -d /tmp /src/HeapProbe.java &&
+          exec java -XX:+UseZGC -Xmx2g -XX:SoftMaxHeapSize=512m -XX:ZUncommitDelay=10 -XX:-ZProactive
+          -Xlog:gc*:file=/tmp/gc.log -cp /tmp HeapProbe 64 200
+      volumeMounts:
+        - name: src
+          mountPath: /src
+      resizePolicy:
+        - resourceName: cpu
+          restartPolicy: NotRequired
+        - resourceName: memory
+          restartPolicy: NotRequired
+      resources:
+        requests: {cpu: "1", memory: 1Gi}
+        limits: {cpu: "1", memory: 1Gi}
+  volumes:
+    - name: src
+      configMap:
+        name: java-softmax-src
