@@ -36,7 +36,7 @@ Fill in every _TBD_ before the pilot sweep.
 | JDK image | `eclipse-temurin:25.0.5.1_2-jdk-noble` (OpenJDK 25.0.5.1+2-LTS) | Docker Hub, pinned by digest `sha256:0538ad25…c210` in `scripts/checks/java-softmax/pod.yaml` (D-013); pulled straight by containerd |
 | Python image | `python:3.14.11-slim-trixie` | Docker Hub, pinned by digest `sha256:03d49e06…ae2e` in `scripts/checks/python-gunicorn/pod.yaml` (D-014) |
 | Gunicorn | 27.0.1 | PyPI, pinned by hash in the same file; installed when the pod starts, until app images are built |
-| Go | _TBD_ | |
+| Go image | `golang:1.27.5-trixie` (Go 1.27.5) | Docker Hub, pinned by digest `sha256:0927a69e…5f3c` in `scripts/checks/go-runtime/pod.yaml` (D-015) |
 | k6 | _TBD_ | constant-arrival-rate load |
 | Python ML env | _TBD_ | LightGBM / XGBoost, pandas |
 
@@ -102,6 +102,7 @@ kubectl get nodes                  # omen Ready
 bash scripts/cluster/06-check-resize.sh   # in-place resize changes cpu.max / memory.max, no restart
 bash scripts/checks/java-softmax/run.sh   # Java heap knob works live, before and after a resize (~4 min)
 bash scripts/checks/python-gunicorn/run.sh   # Gunicorn workers change live, before and after a resize (~5 min, needs internet)
+bash scripts/checks/go-runtime/run.sh   # Go follows a CPU resize by itself; its memory limit changes live (~6 min)
 ```
 
 ## Steps
@@ -144,3 +145,6 @@ in `manifests/cluster/kubeadm.yaml`.
   Kubernetes 1.37.4 source), so it can look smaller than the limit it complains about.
 - Pods have `memory.oom.group` = 1 (the Kubernetes default on cgroup v2): if one process runs out of memory, the kernel
   kills the whole container.
+- Go's `GOMAXPROCS` is never below 2 in a pod, even with a limit of 0.4 CPU, and setting it anywhere (environment variable or code) stops
+  Go from following the pod's CPU limit. `runtime.SetDefaultGOMAXPROCS()` turns that back on.
+- Go ignores a `go.mod` directly in `/tmp` and then fails with "go.mod file not found". Build in another folder.

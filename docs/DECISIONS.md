@@ -188,3 +188,22 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Not decided here:** Gunicorn's worker type for the test apps (the check used the default, `sync`), and how the app images
   are built (the check installed Gunicorn when the pod started).
 - **Status:** active
+
+## D-015: Go runs on Go 1.27; `GOMAXPROCS` is left to Go, the memory limit is the knob  (2026-12-16)
+- **Decision:** all Go apps are built with Go 1.27.5 (`golang:1.27.5-trixie`, pinned by digest) and have `go 1.27` in
+  their `go.mod`. No version change during data collection. The knob check passed, so the plan in D-012 stands:
+  - **CPU:** the agent does nothing. Go changes `GOMAXPROCS` itself. Our pods and apps must never set `GOMAXPROCS`,
+    because that switches the automatic update off.
+  - **Memory:** the agent sets the limit through a small hook inside the app that calls `debug.SetMemoryLimit`.
+- **Why:** 1.27 (Aug 2026) is the current release. Go supports a release until two newer ones are out
+  ([policy](https://go.dev/doc/devel/release)), and new ones come about every six months, so 1.27 should be supported until
+  about August 2027, past the end of the project. 1.26 would lose support when 1.28 comes out, around February 2027. The
+  `go` line matters because Go only follows the pod's CPU limit if it says 1.25 or newer
+  ([docs](https://pkg.go.dev/runtime#GOMAXPROCS)). Go doesn't read the pod's memory limit at all; a
+  [proposal](https://github.com/golang/go/issues/75164) to do so is still open. The check on 2026-12-16 ran on exactly this version (LOG.md).
+- **Alternatives considered:** Go 1.26 (see above); waiting for 1.28 (not out yet); the `automemlimit` library (sets the limit from
+  the pod's memory, but it would be a second controller next to our agent).
+- **Not decided here:** `GOGC`. With the default (`GOGC=100`) Go collects when the heap has doubled, so it may leave new memory
+  unused however high the limit is. With `GOGC=off` the memory limit alone decides, like `SoftMaxHeapSize` in Java, but a limit
+  set too high then gets the pod killed. To be decided before the Go rule is written (CHECKLIST phase 7).
+- **Status:** active

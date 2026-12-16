@@ -40,7 +40,9 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Pick the Python and Gunicorn versions: Python 3.14, Gunicorn 27.0.1 (D-014)
 - [x] Python: `kill -TTIN` / `kill -TTOU` changes the Gunicorn worker count inside a pod, before and after a resize
 - [x] Python: record what Gunicorn and `os.cpu_count()` see after a resize (the host's 24, never the pod's limit)
-- [ ] Go: check that `GOMAXPROCS` follows a CPU resize (Go 1.25+) and that `GOMEMLIMIT` stays as it was set at start
+- [x] Pick the Go version: Go 1.27 (D-015)
+- [x] Go: `GOMAXPROCS` follows a CPU resize by itself, and `GOMEMLIMIT` stays as it was set (Go never reads the pod's memory limit)
+- [x] Go: the memory limit changes live from inside the app (`debug.SetMemoryLimit`), before and after a resize
 - [ ] Monitoring stack: Prometheus, cAdvisor and node-exporter with a 1 s scrape; manifests in `manifests/monitoring/`
 - [ ] Decide how to get true 1 s samples (cAdvisor housekeeping interval vs scrape interval, sample age; D-009 "later"); DECISIONS entry
 - [ ] Raw cgroup sampler at 1 s (`memory.current`, `memory.stat`, `memory.events`, `cpu.stat`, current limits), cross-checked against Prometheus
@@ -67,7 +69,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 ## 4. Test apps (D-005)
 - [ ] Java (Spring Boot): a CPU-heavy app and a memory-heavy app
 - [ ] Python (Gunicorn): a CPU-heavy app and a memory-heavy app
-- [ ] Go: a CPU-heavy app and a memory-heavy app
+- [ ] Go: a CPU-heavy app and a memory-heavy app. `go.mod` must say Go 1.25 or newer, and nothing may set `GOMAXPROCS`, or Go stops
+      following the CPU limit (D-015); include the memory-limit hook
 - [ ] Mixed CPU+memory app for each of Java, Python and Go: written and smoke-tested only. No data, tuning or
       feature choices from it until the final evaluation (D-005)
 - [ ] Pod manifests: explicit CPU and memory limits, explicit worker counts, `resizePolicy` per resource (D-011), plus "AWS-size" variants
@@ -81,7 +84,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] VIVA.md: what "repeatable" means here and how it was checked
 
 ## 6. Empirical study: do runtimes use resized resources? (deliverable 1)
-- [ ] Study plan: runtime × app × resize (CPU up/down, memory up/down, both) × load level, repeats per cell, metrics; includes the "AWS-size" setup (D-011)
+- [ ] Study plan: runtime × app × resize (CPU up/down, memory up/down, both) × load level, repeats per cell, metrics; includes the "AWS-size" setup (D-011).
+      Go needs a resize past 2 CPUs: up to there `GOMAXPROCS` is always 2 (LOG 2026-12-16)
 - [ ] Reference runs: no resize, and restart-based resize (new pod at the new size)
 - [ ] Java: heap, GC, CPU use and latency after each in-place resize
 - [ ] Python: worker count, CPU use and latency after each in-place resize
@@ -100,7 +104,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
       together get lost. Never more workers than the memory limit fits: one too many kills the whole pod (LOG 2026-12-16)
 - [ ] Go, built-in mechanisms only, no ML: Go 1.25+ updates `GOMAXPROCS` itself after a CPU resize; after a memory
       resize the agent updates `GOMEMLIMIT`, which a running process can only change from inside
-      (`debug.SetMemoryLimit`), so the Go apps need a small hook for it
+      (`debug.SetMemoryLimit`), so the Go apps need a small hook for it. First decide `GOGC`: with the default 100, Go may leave new
+      memory unused however high the limit is; with it off, a limit set too high gets the pod killed (D-015); DECISIONS entry
 - [ ] Safety: bounds, rate limit, every action logged. Order of steps: on a decrease the runtime shrinks first, then the pod;
       on an increase the pod grows first, then the runtime. Wait until `memory.max` has really changed: Kubernetes took up to
       23 s to apply a decrease, even in the right order (LOG 2026-12-16). Java: send the

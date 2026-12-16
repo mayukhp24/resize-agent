@@ -1,0 +1,8 @@
+- Commit: 83e4509bb0db
+- Who / where: laptop
+- Runtime + app: go, scripts/checks/go-runtime/main.go (pure CPU work, then 300 MiB live + 200 MiB/s garbage); a check, not one of the study's test apps
+- Version: go1.27.5, go.mod says go 1.27
+- Resize, in place: CPU 1, 2, 2.5, 4, 2, 4, 1, 0.4, 0.8, 1; then 1 CPU / 1Gi to 4 CPU / 2Gi and back, twice
+- Load: built into the app
+- Knob setting / policy: GOMAXPROCS left to Go except in the pinned steps; memory limit and GOGC set by hand-written steps, see events.csv
+- Notes: one run, to check the mechanism; not a performance measurement. Times are Unix seconds, milliseconds in changes.csv.

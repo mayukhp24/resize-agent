@@ -14,6 +14,58 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-16: Go follows a CPU resize by itself, but not a memory resize  (Mayukh)
+- **Goal:** check whether a running Go app picks up new CPU and memory after an in-place resize: does `GOMAXPROCS` (how many
+  threads may run Go code at once) follow by itself, can the memory limit be changed from inside the app with
+  `debug.SetMemoryLimit`, and does the order of the steps matter? Go / no-go check for the Go part of the agent: **go**.
+- **What we ran:** first by hand, step by step, then `scripts/checks/go-runtime/run.sh` at commit `83e4509`. Go 1.27.5, pod
+  1 CPU / 1 GiB. CPU part: 8 goroutines that only compute, pod resized through 2, 2.5, 4, 2, 4, 1, 0.4 and 0.8 CPUs. Memory
+  part: 300 MiB of live data and 200 MiB/s of garbage, pod resized to 4 CPU / 2 GiB and back, twice.
+- **Result:** 20 of 20 checks pass: [`summary.md`](../experiments/results/2026-12-16_go-gomaxprocs-gomemlimit/summary.md).
+
+  | CPU step | Pod limit | `GOMAXPROCS` | CPUs used |
+  |---|---|---|---|
+  | Start | 1 CPU | 2 | 1.01 |
+  | Resized up | 2 CPUs | 2 | 2.00 |
+  | Resized up | 2.5 CPUs | 3 | 2.50 |
+  | Resized up | 4 CPUs | 4 | 4.00 |
+  | Resized down | 2 CPUs | 2 | 2.00 |
+  | `GOMAXPROCS` set to 2 by hand, then resized up | 4 CPUs | 2 | 2.00 |
+  | Choice given back to Go | 4 CPUs | 4 | 3.99 |
+
+  | Memory step | Pod limit | Limit set in Go | `GOGC` | Go's memory, highest |
+  |---|---|---|---|---|
+  | Start | 1 GiB | none | 100 | 624 MiB |
+  | Limit set | 1 GiB | 450 MiB | 100 | 438 MiB |
+  | Pod resized up, limit untouched | 2 GiB | 450 MiB | 100 | 439 MiB |
+  | Limit raised | 2 GiB | 1800 MiB | 100 | 625 MiB |
+  | `GOGC` switched off | 2 GiB | 1800 MiB | off | 1748 MiB |
+  | Limit lowered, pod back down | 1 GiB | 900 MiB | off | 872 MiB |
+
+  Same container, 0 restarts and 0 OOM kills up to the last step, which breaks the pod on purpose.
+  - **CPU:** Go changed `GOMAXPROCS` by itself 8 times, up and down, 0.6 to 0.9 s after the pod's limit changed. It rounds up and never
+    goes below 2. `runtime.NumCPU()` stays at the laptop's 24.
+  - **Memory:** Go doesn't read the pod's memory limit, at start or later. A limit we set was obeyed and survived every resize.
+  - **Shrinking, pod first:** the resize waited (20 s, until we acted) while Go used about 1.7 GiB, and the CPU part waited with it. It went
+    through 5 s after the memory limit was lowered.
+  - **Shrinking, memory limit first:** Go was below 1 GiB in under 1 s, but the resize took 14 s: Kubernetes refused it once because of an
+    old pod reading, as in the Python check.
+  - **Limit too low** (200 MiB with 300 MiB live): Go went over it (365 MiB) and collected about 100 times a second; CPU use went from
+    about 0.05 to 0.47 CPUs.
+  - **Limit too high** (1800 MiB in a 1 GiB pod, `GOGC` off): the pod was killed (`OOMKilled`, exit code 137).
+- **So, does order matter?** For CPU no, there is nothing to do. For memory yes, as for Java and Python. Shrinking: memory limit first, then
+  the pod. Growing: pod first, then the memory limit.
+- **What this means for the study:** (1) the 1 to 2 CPU resize of the Java and Python checks never changes `GOMAXPROCS`, and neither
+  does the "AWS-size" 0.4 to 0.8 CPU one (D-011): it is 2 throughout. The Go runs need a resize past 2 CPUs to show the update.
+  (2) In pods of 1 CPU or less, 2 threads share less than 2 CPUs, so under full load the kernel paused the app in every 100 ms period.
+  What that does to latency isn't measured yet. (3) `GOGC` decides whether Go uses new memory at all (D-015, not decided).
+- **Problem / failure:** the first start failed: Go ignores a `go.mod` in `/tmp`.
+- **Workaround / fix:** build in another folder (`/build`). The app is built in an init container, so the compiler's memory doesn't count
+  in the app's container.
+- **Limits:** one scripted run of a synthetic app, checking the mechanism, not performance. Reaction times are for a busy app; Go's
+  documentation says an idle one may update later.
+- **Next:** monitoring at true 1 s samples, then the knob check under load: does `SoftMaxHeapSize` change p99 latency or memory?
+
 ## 2026-12-16: Gunicorn workers change live in a pod, before and after a resize  (Mayukh)
 - **Goal:** check that Gunicorn workers can be added and removed while the pod runs, that this works together with an
   in-place resize, and whether the order of the two steps matters as it did for Java. Also record what Python sees after
