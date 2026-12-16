@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mayukhp24 <163581266+mayukhp24@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 20:13:13 +0530
+Subject: [PATCH] Fire overdue timers at once instead of sleeping up to 1 s
+
+Same fix as https://github.com/giltene/wrk2/pull/158 (open, not merged).
+---
+ src/ae.c | 17 ++++++++---------
+ 1 file changed, 8 insertions(+), 9 deletions(-)
+
+diff --git a/src/ae.c b/src/ae.c
+index 90be4e2..3f6790c 100644
+--- a/src/ae.c
++++ b/src/ae.c
+@@ -345,15 +345,14 @@ int aeProcessEvents(aeEventLoop *eventLoop, int flags)
+              * timer to fire. */
+             aeGetTime(&now_sec, &now_ms);
+             tvp = &tv;
+-            tvp->tv_sec = shortest->when_sec - now_sec;
+-            if (shortest->when_ms < now_ms) {
+-                tvp->tv_usec = ((shortest->when_ms+1000) - now_ms)*1000;
+-                tvp->tv_sec --;
+-            } else {
+-                tvp->tv_usec = (shortest->when_ms - now_ms)*1000;
+-            }
+-            if (tvp->tv_sec < 0) tvp->tv_sec = 0;
+-            if (tvp->tv_usec < 0) tvp->tv_usec = 0;
++            /* An overdue timer must not wait at all. Computing seconds and
++             * microseconds separately turned "N ms overdue" into a wait of
++             * 1000 - N ms (wrk2 pull request #158). */
++            long long wait_ms = (shortest->when_sec - now_sec) * 1000LL
++                              + (shortest->when_ms - now_ms);
++            if (wait_ms < 0) wait_ms = 0;
++            tvp->tv_sec = wait_ms / 1000;
++            tvp->tv_usec = (wait_ms % 1000) * 1000;
+         } else {
+             /* If we have to check for events but need to return
+              * ASAP because of AE_DONT_WAIT we need to se the timeout
+-- 
+2.53.0
+

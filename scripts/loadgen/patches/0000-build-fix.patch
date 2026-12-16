@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mayukhp24 <163581266+mayukhp24@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 20:17:25 +0530
+Subject: [PATCH] Make it run when built with a current linker
+
+LuaJIT's helper that packs wrk.lua into the program stores the name
+luaJIT_BC_wrk with a length that is one too short. Current linkers then cut
+off the last letter, wrk.lua isn't found, and wrk2 stops with a Lua PANIC.
+Later LuaJIT versions have the same correction.
+---
+ deps/luajit/src/jit/bcsave.lua | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/deps/luajit/src/jit/bcsave.lua b/deps/luajit/src/jit/bcsave.lua
+index f55bda9..7b547be 100644
+--- a/deps/luajit/src/jit/bcsave.lua
++++ b/deps/luajit/src/jit/bcsave.lua
+@@ -275,7 +275,7 @@ typedef struct {
+   o.sect[2].size = fofs(ofs)
+   o.sect[3].type = f32(3) -- .strtab
+   o.sect[3].ofs = fofs(sofs + ofs)
+-  o.sect[3].size = fofs(#symname+1)
++  o.sect[3].size = fofs(#symname+2)
+   ffi.copy(o.space+ofs+1, symname)
+   ofs = ofs + #symname + 2
+   o.sect[4].type = f32(1) -- .rodata
+-- 
+2.53.0
+

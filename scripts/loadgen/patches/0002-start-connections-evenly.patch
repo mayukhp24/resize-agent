@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mayukhp24 <163581266+mayukhp24@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 20:13:13 +0530
+Subject: [PATCH] Start connections evenly over one sending interval, not 5 ms
+ apart
+
+Same idea as https://github.com/giltene/wrk2/pull/100 (open, not merged).
+---
+ src/wrk.c | 19 +++++++++++++------
+ src/wrk.h |  2 ++
+ 2 files changed, 15 insertions(+), 6 deletions(-)
+
+diff --git a/src/wrk.c b/src/wrk.c
+index 1049f0b..602c713 100644
+--- a/src/wrk.c
++++ b/src/wrk.c
+@@ -122,7 +122,8 @@ int main(int argc, char **argv) {
+     
+     uint64_t connections = cfg.connections / cfg.threads;
+     double throughput    = (double)cfg.rate / cfg.threads;
+-    uint64_t stop_at     = time_us() + (cfg.duration * 1000000);
++    uint64_t first_send  = time_us() + FIRST_SEND_DELAY_US;
++    uint64_t stop_at     = first_send + (cfg.duration * 1000000);
+ 
+     for (uint64_t i = 0; i < cfg.threads; i++) {
+         thread *t = &threads[i];
+@@ -130,6 +131,7 @@ int main(int argc, char **argv) {
+         t->connections = connections;
+         t->throughput = throughput;
+         t->stop_at     = stop_at;
++        t->first_send  = first_send + (uint64_t) (i * 1000000.0 / cfg.rate);
+ 
+         t->L = script_create(cfg.script, url, headers);
+         script_init(L, t, argc - optind, &argv[optind]);
+@@ -276,12 +278,18 @@ void *thread_main(void *arg) {
+         c->catch_up_throughput = throughput * 2;
+         c->complete   = 0;
+         c->caught_up  = true;
+-        // Stagger connects 5 msec apart within thread:
+-        aeCreateTimeEvent(loop, i * 5, delayed_initial_connect, c, NULL);
++        // Each connection sends at a fixed interval. Start them evenly over one
++        // interval, so that all connections together send at even times too. The
++        // original started them 5 ms apart whatever the rate, which makes bursts.
++        c->thread_start = thread->first_send + (uint64_t) (i * 1000000.0 / thread->throughput);
++        uint64_t now = time_us();
++        uint64_t wait_ms = c->thread_start > now ? (c->thread_start - now) / 1000 : 0;
++        aeCreateTimeEvent(loop, wait_ms, delayed_initial_connect, c, NULL);
+     }
+ 
+-    uint64_t calibrate_delay = CALIBRATE_DELAY_MS + (thread->connections * 5);
+-    uint64_t timeout_delay = TIMEOUT_INTERVAL_MS + (thread->connections * 5);
++    uint64_t ramp_ms = thread->connections * 1000.0 / thread->throughput;
++    uint64_t calibrate_delay = CALIBRATE_DELAY_MS + ramp_ms;
++    uint64_t timeout_delay = TIMEOUT_INTERVAL_MS + ramp_ms;
+ 
+     aeCreateTimeEvent(loop, calibrate_delay, calibrate, thread, NULL);
+     aeCreateTimeEvent(loop, timeout_delay, check_timeouts, thread, NULL);
+@@ -336,7 +344,6 @@ static int reconnect_socket(thread *thread, connection *c) {
+ 
+ static int delayed_initial_connect(aeEventLoop *loop, long long id, void *data) {
+     connection* c = data;
+-    c->thread_start = time_us();
+     connect_socket(c->thread, c);
+     return AE_NOMORE;
+ }
+diff --git a/src/wrk.h b/src/wrk.h
+index 202a4c3..521efd6 100644
+--- a/src/wrk.h
++++ b/src/wrk.h
+@@ -24,6 +24,7 @@
+ #define SOCKET_TIMEOUT_MS   2000
+ #define CALIBRATE_DELAY_MS  10000
+ #define TIMEOUT_INTERVAL_MS 2000
++#define FIRST_SEND_DELAY_US 50000  // time to create the threads before the first request is due
+ 
+ typedef struct {
+     pthread_t thread;
+@@ -36,6 +37,7 @@ typedef struct {
+     uint64_t requests;
+     uint64_t bytes;
+     uint64_t start;
++    uint64_t first_send;   // when this thread's first connection starts its schedule (us)
+     double throughput;
+     uint64_t mean;
+     struct hdr_histogram *latency_histogram;
+-- 
+2.53.0
+
