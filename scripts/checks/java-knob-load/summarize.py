@@ -5,6 +5,7 @@ The rule, fixed before the run: compare the lowest with the highest heap limit. 
   2. its average is at least 3 times the variation between rounds (standard deviation of one setting over the rounds, all settings pooled), and
   3. for p99, it is also larger than 2 ms, the smallest difference wrk2 can show (D-017).
 p99 counts if this holds at one of the two request rates.
+The last table (why p99 changes) was added after the run. It explains the result and is not part of the rule.
 """
 import csv
 import gzip
@@ -18,6 +19,7 @@ from per_second import percentile, read_log  # noqa: E402
 
 out = Path(sys.argv[1])
 TIMES_NOISE, SMALLEST_MS = 3, 2.0
+SLOW_MS = 6  # about twice the usual answer time
 
 
 def table(path):
@@ -26,6 +28,7 @@ def table(path):
 
 
 cells = {}  # (rate, knob, round) -> measured values
+seconds = {}  # (rate, knob) -> one (was the pod throttled?, [latencies in ms]) for every second between two cgroup samples, all rounds
 for w in table(out / "windows.csv"):
     r, knob, rate, start, end = (int(w[k]) for k in ("round", "knob_mib", "rate", "start", "end"))
     log = [x for x in read_log(out / f"round{r}_{knob}_{rate}_requests.csv.gz") if start <= x[0] / 1e6 < end]
@@ -33,6 +36,9 @@ for w in table(out / "windows.csv"):
     cg = [x for x in table(out / f"round{r}_cgroup.csv") if start <= float(x["time"]) <= end]
     app = [x for x in table(out / f"round{r}_app.csv") if start <= int(x["time"]) <= end]
     total = lambda rows, key: (float(rows[-1][key]) - float(rows[0][key])) / (float(rows[-1]["time"]) - float(rows[0]["time"]))
+    for a, b in zip(cg, cg[1:]):
+        seconds.setdefault((rate, knob), []).append((int(b["cpu_throttled_us_total"]) > int(a["cpu_throttled_us_total"]),
+                                                     [(x[2] - x[0]) / 1000 for x in log if x[2] and float(a["time"]) <= x[0] / 1e6 < float(b["time"])]))
     cells[rate, knob, r] = {
         "p50": percentile(ms, 50), "p99": percentile(ms, 99), "p99.9": percentile(ms, 99.9), "max": ms[-1],
         "bad": sum(not 200 <= x[3] < 400 for x in log), "requests": len(log) / (end - start),
@@ -74,5 +80,12 @@ lines += ["## Answer", "",
           f"- Requests that failed or got no answer in the measured time: {bad}. Requests Java had to hold up because the heap was full (allocation stalls), whole test: {stalls}", "",
           "**" + ("GO: the knob trades memory for latency." if p99 and memory else "ONLY MEMORY: the knob saves memory but doesn't change p99 here. To be discussed before going on."
                   if memory else "NO GO: rethink the Java part." if not p99 else "ONLY P99: unexpected, look into it.") + "**"]
+lines += ["", f"## Why p99 changes, at {rates[-1]} requests per second (looked at after the run, not part of the rule)", "",
+          "A pod is throttled when it has used up its 2 CPUs for the current 0.1 s: the kernel then makes it wait. All rounds together:", "",
+          f"| Heap limit | Seconds with throttling | p99 in seconds without | p99 in seconds with | Requests slower than {SLOW_MS} ms | of which in seconds with throttling |", "|---|---|---|---|---|---|"]
+for knob in knobs:
+    part = {t: sorted(ms for was, all_ms in seconds[rates[-1], knob] if was == t for ms in all_ms) for t in (False, True)}
+    slow = {t: sum(ms > SLOW_MS for ms in part[t]) for t in part}
+    lines.append(f"| {knob} MiB | {100 * mean(was for was, _ in seconds[rates[-1], knob]):.0f}% | {percentile(part[False], 99):.2f} ms | {percentile(part[True], 99):.2f} ms | {sum(slow.values())} | {100 * slow[True] / sum(slow.values()):.0f}% |")
 (out / "summary.md").write_text("\n".join(lines) + "\n")
 print("\n".join(lines))

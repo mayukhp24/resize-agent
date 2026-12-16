@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-16 by Mayukh (load generator works and is checked; processor speed limit for measured runs: 65%)
+**Last updated:** 2026-12-16 by Mayukh (Java heap limit changes memory and p99 latency under load: the Java part goes on)
 
 ## Where we are
 - Zeroth review: done.
@@ -11,7 +11,9 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
 - Claude Code with Remote Control runs on the laptop, so project threads can work there (see SETUP.md).
 - Kubernetes 1.37.4 cluster running on the laptop (D-009): single node `omen`, containerd 2.3.8, Flannel; reservations set (D-010).
 - Java heap knob works (D-013: JDK 25, ZGC): `SoftMaxHeapSize` changes live in a pod, before and after an in-place resize,
-  with no restart ([results](../experiments/results/2026-12-16_java-softmax-knob/summary.md)). Its effect on latency is not measured yet.
+  with no restart ([results](../experiments/results/2026-12-16_java-softmax-knob/summary.md)).
+- **First gate passed for Java** (D-019): under load, too small a heap limit doubled p99 (8.05 against 3.95 ms), and too large a one only wasted memory: 768 MiB was as
+  fast as 1536 MiB with about 745 MiB less ([results](../experiments/results/2026-12-16_java-knob-under-load/summary.md)). Still to settle before collecting data: what exactly the ML should predict as "heap need".
 - Python worker knob works (D-014: Python 3.14, Gunicorn 27.0.1): `TTIN` / `TTOU` add and remove workers live, before and after
   an in-place resize, with no restart and no failed request ([results](../experiments/results/2026-12-16_python-gunicorn-workers/summary.md)).
 - Go checked (D-015: Go 1.27): `GOMAXPROCS` follows a CPU resize by itself within 1 s. Go never reads the pod's memory limit, but the limit can
@@ -22,7 +24,7 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
 - Load generator works (D-017): wrk2 with small fixes, on the laptop itself. Rate exact up to 5,000 requests/s, p99 within 1% of the arithmetic after a 1 s freeze
   ([results](../experiments/results/2026-12-16_loadgen-wrk2-2/summary.md)). Found on the way: with turbo free, a busy pod does about 5% less work whenever other cores wake up.
 - **Measured runs need the processor speed limit at 65%** (D-018; sudo, lost at reboot; command in SETUP.md). It keeps a busy pod's speed steady to 0.3% whatever else runs.
-- Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring and the load generator so far.
+- Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring, the load generator, the speed limit and the Java heap limit under load so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 
 ## This week's goal
@@ -36,12 +38,12 @@ Week-1 proof of concept, to remove the big technical unknowns:
 - [x] Go: `GOMAXPROCS` follows a CPU resize, and `debug.SetMemoryLimit` works live inside the pod (`scripts/checks/go-runtime/`)
 - [x] Monitoring at true 1 s samples, checked against the kernel's cgroup files (`manifests/monitoring/`, `scripts/checks/monitoring/`)
 - [x] Load generator at a constant rate with correct latency for every second (`scripts/loadgen/`, `scripts/checks/loadgen/`)
-- [ ] Stage 1 knob check: does `SoftMaxHeapSize` change p99 / memory footprint beyond run-to-run noise?
+- [x] Stage 1 knob check: `SoftMaxHeapSize` changes p99 and memory by more than the variation between rounds (`scripts/checks/java-knob-load/`, D-019)
 
 ## Who is on what
 | Person | Working on |
 |---|---|
-| Mayukh | Testbed, the three knob checks, the monitoring, the load generator and the processor speed limit done; the latency knob check next |
+| Mayukh | Testbed, the three knob checks, the monitoring, the load generator, the processor speed limit and the Java knob check under load done |
 | Netra | _TBD_ |
 
 ## Blockers

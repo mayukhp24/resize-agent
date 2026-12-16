@@ -48,8 +48,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Decide how to get true 1 s samples (cAdvisor housekeeping interval vs scrape interval, sample age; D-009 "later"): our own cAdvisor, reading every 0.5 s (D-016)
 - [x] Raw cgroup sampler at 1 s (`memory.current`, `memory.stat`, `memory.events`, `cpu.stat`, current limits), cross-checked against Prometheus
 - [x] Load generator: wrk2 at a constant request rate, with latency for every second; rate, latency and effect on a busy pod checked (D-017)
-- [ ] Knob check: does `SoftMaxHeapSize` change p99 latency or memory footprint beyond run-to-run noise? Go / no-go in DECISIONS.
-      Use a load heavy enough that the heap reaches the knob: under a light load ZGC collects early and hides it (LOG 2026-12-16)
+- [x] Knob check under load: `SoftMaxHeapSize` changes both memory and p99 latency by more than the variation between rounds. Go (D-019)
 - [ ] VIVA.md: in-place resize, the cgroup v2 files, what each runtime sees after a resize, the knob check result
 
 ## 3. Measurement pipeline
@@ -90,6 +89,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 
 ## 6. Empirical study: do runtimes use resized resources? (deliverable 1)
 - [ ] Study plan: runtime × app × resize (CPU up/down, memory up/down, both) × load level, repeats per cell, metrics; includes the "AWS-size" setup (D-011).
+      At least one load that keeps about two thirds of the pod's CPUs busy: at one third, the Java heap limit made no difference to p99 (D-019).
+      Record throttling in every run, and choose `ZUncommitDelay` (10 s in the checks, Java's default is 300 s)
       Go needs a resize past 2 CPUs: up to there `GOMAXPROCS` is always 2 (LOG 2026-12-16)
 - [ ] Reference runs: no resize, and restart-based resize (new pod at the new size)
 - [ ] Java: heap, GC, CPU use and latency after each in-place resize
@@ -121,6 +122,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] VIVA.md: the agent's design, and the reason behind each rule
 
 ## 8. Dataset collection (D-004, deliverable 4)
+- [ ] Define "peak heap need" so that it doesn't depend on the heap limit in force. The highest heap use can't be the label: with the same app and load it was about
+      460 MiB under a 512 MiB limit and about 1,440 MiB under 1536 MiB, because ZGC fills what it is allowed (D-019). DECISIONS entry
 - [ ] Schema: columns, units, run id, per-runtime columns, and the Java labels (peak heap need and peak non-heap
       overhead over the next 30 s), written down in `ml/`
 - [x] Run count decided: Java about 50 runs, Python and Go about 20–25 each, about 90–100 in total (D-012)

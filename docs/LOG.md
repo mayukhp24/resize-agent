@@ -14,6 +14,19 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-16: The Java heap limit changes memory and p99 latency under load  (Mayukh)
+- **Goal:** the first go / no-go (D-006): under load, does `SoftMaxHeapSize` change p99 latency or memory by more than the variation between rounds?
+- **What we ran:** `scripts/checks/java-knob-load/run.sh` at commit `acf0141`, 62 minutes, processor speed limit 65. Four rounds, each with a new pod (2 CPU / 2 GiB, JDK 25, ZGC). In each round the limit was
+  set live to 512, 768, 1024 and 1536 MiB, in a different order. At each value 80 s to settle, then 60 s measured at 300 and 60 s at 600 requests/s (wrk2, 50 connections).
+- **Result:** **go** (D-019). [Summary](../experiments/results/2026-12-16_java-knob-under-load/summary.md); the main numbers are in [RESULTS.md](RESULTS.md). 512 against 1536 MiB: about 970 MiB less memory at both loads; p99 8.05 against 3.95 ms at
+  600 requests/s, no difference at 300. No failed request, no throttling at 300 requests/s.
+- **Problem / failure:** nothing failed in the run. Short tries before it (not recorded) changed the plan in two ways: at a light load p99 was the same at 512 and 1536 MiB, and after lowering the limit
+  the pod's memory needed about 70 s to come down, longer than the settling time we had planned.
+- **Workaround / fix:** two loads instead of one, chosen by how much CPU they use (about one third and two thirds of the pod) and not by their p99, and 80 s of settling. `percentile` in
+  `scripts/loadgen/per_second.py` failed for 99.9; fixed. The table that explains the p99 was added to the summary after the run; the rule and its numbers didn't change.
+- **Limits:** one small test app with 300 MiB of live data, one pod size, `ZUncommitDelay=10`.
+- **Next:** decide what "peak heap need" means for the ML, because the highest heap use simply follows the limit (D-019). Then the rest of phase 2 and the measurement pipeline.
+
 ## 2026-12-16: Processor speed limit chosen: 65%  (Mayukh)
 - **Goal:** find the highest processor speed limit at which a busy pod's speed doesn't depend on what else runs (found as a noise source in the wrk2 check below).
 - **What we ran:** `scripts/checks/cpu-speed/run.sh` with `sudo bash scripts/cluster/07-speed-limit-test.sh` next to it: a short pass over 85, 80, 75, 70, 65 and 60 (commit `64bba67`), then

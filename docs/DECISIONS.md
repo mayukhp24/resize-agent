@@ -284,3 +284,25 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Limits:** tested with up to 12 busy CPUs. The limit is a percentage, and CPUs 8 to 11 are allowed 5.2 GHz where the other performance cores are allowed 5.0, so they stay about 4% faster:
   pods that are compared should run on the same cores (CHECKLIST phase 3).
 - **Status:** active
+
+## D-019: Go for the Java part: the heap limit changes both memory and latency  (2026-12-16)
+- **Decision:** the first gate (D-006) is passed for Java. `SoftMaxHeapSize` stays the knob (D-002), and the pilot can be prepared.
+- **The question:** under load, does changing the heap limit change p99 latency or memory by more than the variation from run to run? If not, an agent that sets it would be useless.
+- **The rule, fixed and committed (`acf0141`) before the run:** compare 512 with 1536 MiB. A difference counts if it has the same sign in all four rounds and its average is at least 3 times
+  the variation between rounds. For p99 it must also be more than 2 ms, the smallest difference wrk2 can show (D-017). p99 may change at either load, memory has to change at both.
+- **What we found** ([results](../experiments/results/2026-12-16_java-knob-under-load/summary.md)), in a pod with 2 CPUs and 2 GiB and an app with 300 MiB of live data:
+  - **Memory:** about 970 MiB less at 512 than at 1536 MiB, at both loads, about 90 times the variation.
+  - **p99 at 600 requests/s** (1.3 to 1.4 of 2 CPUs used): 8.05 ms at 512 against 3.95 ms at 1536 MiB, 6 times the variation.
+  - **p99 at 300 requests/s** (about 0.7 CPUs used): no difference (4.05 and 4.00 ms).
+  - **768 and 1024 MiB were as fast as 1536** (3.99, 3.97 and 3.95 ms at 600 requests/s). 768 needs about 745 MiB less memory.
+- **Why p99 changes:** with a small heap Java has to clean up more often (12.5 times a second against 0.65), which costs about 0.13 CPUs more. The pod then runs out of its 2 CPUs for moments and
+  the kernel makes it wait. At 512 MiB, 94% of the requests slower than 6 ms came in seconds with such a wait; in the other seconds p99 was 4.02 ms, almost as at 1536 MiB.
+- **What it means for the project:**
+  - There is a limit above which more heap brings nothing and below which latency suffers, here somewhere between 512 and 768 MiB. The agent's job is to find it.
+  - Java's default of 25% would be too small for this app at the higher load, and the fixed 75% rule wastes memory. Both are baselines (CLAUDE.md), so the comparison makes sense.
+  - CPU and heap belong together: the cost of a small heap shows only when the CPU is short. Throttling has to be recorded in every run.
+  - **Open:** ZGC fills the heap up to its limit, so the highest heap use follows the limit (about 460 and 1,440 MiB with the same app and load). "Peak heap need" (D-003) therefore needs a
+    definition that doesn't depend on the limit in force. To be decided before the data collection (CHECKLIST phase 8).
+- **Limits:** one small test app, one amount of live data, one pod size. `ZUncommitDelay` was 10 s instead of 300 s. The size of the p99 difference is uncertain (2.3 to 5.2 ms over the rounds). Most of
+  the variation is at 512 MiB itself (6.17 to 9.16 ms); judged by that alone, the difference is still about 3 times the variation.
+- **Status:** active

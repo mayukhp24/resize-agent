@@ -109,6 +109,7 @@ bash scripts/checks/python-gunicorn/run.sh   # Gunicorn workers change live, bef
 bash scripts/checks/go-runtime/run.sh   # Go follows a CPU resize by itself; its memory limit changes live (~6 min)
 bash scripts/checks/monitoring/run.sh   # Prometheus has one fresh, correct sample per second (~13 min, needs the monitoring)
 bash scripts/checks/loadgen/run.sh   # wrk2 holds its rate, reports the right latency, takes no CPU from a busy pod (~12 min, cap the speed first)
+bash scripts/checks/java-knob-load/run.sh   # the Java heap limit changes memory and p99 under load (~65 min, set the speed limit to 65 first)
 ```
 
 ## Steps
@@ -166,8 +167,8 @@ Needs sudo and is lost at every reboot. With turbo free, a busy pod does about 5
 - Close Firefox and other apps during measured runs: with it open the desktop used about 3.3 GiB more and ~0.15 cores.
 - `kubeadm init` warns that hostname `omen` can't be resolved. Harmless: the node is reached by 10.250.0.1.
   `echo "10.250.0.1 omen" | sudo tee -a /etc/hosts` silences it.
-- ZGC waits 300 s by default before giving unused heap back (`ZUncommitDelay`). The knob check used 10 s; the value for
-  the experiments is still to be chosen.
+- ZGC waits 300 s by default before giving unused heap back (`ZUncommitDelay`). Both Java knob checks used 10 s; the value for
+  the experiments is still to be chosen. Even with 10 s, the pod's memory took about 70 s to come down after the heap limit was lowered from 1536 to 512 MiB.
 - `jcmd <pid> VM.set_flag SoftMaxHeapSize` takes plain bytes only. `384m` is stored as 384 **bytes** and still prints
   "Command executed successfully". A value above `-Xmx` is rejected with an error.
 - ZGC's heap is counted as `shmem` (inside `file`) in the pod's `memory.stat`, not as `anon`. The samplers must record `shmem`.
