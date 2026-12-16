@@ -170,7 +170,7 @@ No sudo needed. About 660 MB to download the first time.
   our cAdvisor in the `monitoring` namespace.
 - cAdvisor doesn't report `shmem`. `container_memory_rss` is only `anon`, so for Java with ZGC it leaves the heap out. Take `shmem` from
   `cgroup_sampler.py`.
-- containerd's socket belongs to `mayukh24` instead of root, because `/etc/containerd/config.toml` was made with `containerd config default` typed
-  without sudo (it fills in the caller's user id; `02-containerd.sh`, run with sudo, would have written 0). Any program running as that
-  user could control containerd, which amounts to root. Nothing we use needs it. To fix it, between runs:
-  `sudo sed -i 's/uid = 1000/uid = 0/; s/gid = 1000/gid = 0/' /etc/containerd/config.toml`, then `sudo systemctl restart containerd`.
+- Make containerd's config with sudo (`02-containerd.sh` does). `containerd config default` fills in the user id of whoever runs it, so typed
+  without sudo it gives containerd's socket to that user, and any program of theirs could then control containerd, which amounts to root.
+  That happened here and was fixed on 2026-12-16: `uid` and `gid` set back to 0 in `/etc/containerd/config.toml`, containerd restarted.
+  `stat -c '%U' /run/containerd/containerd.sock` should print `root`. Pods keep running through a containerd restart.

@@ -38,5 +38,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-16 | Monitoring decided and installed: Prometheus, our own cAdvisor and node-exporter at 1 s, plus a raw cgroup sampler | Mayukh | [DECISIONS.md](DECISIONS.md) D-016 |
 | 2026-12-16 | Monitoring checked against the kernel's own files: no second missing, CPU and memory within 0.5% under load (9 of 9 checks in the second run) | Mayukh | [results](../experiments/results/2026-12-16_monitoring-accuracy-2/summary.md) |
 | 2026-12-16 | First live Grafana dashboard: a pod's CPU and memory against its limits, throttling, laptop temperature | Mayukh | [picture](../experiments/results/2026-12-16_monitoring-accuracy-2/dashboard.png) |
+| 2026-12-16 | containerd's control socket given back to root (it belonged to the normal user since the install) | Mayukh | [SETUP.md](SETUP.md), known quirks |
 
 What comes next is in [STATUS.md](STATUS.md).

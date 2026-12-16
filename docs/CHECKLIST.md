@@ -26,7 +26,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 ## 1. Testbed housekeeping
 - [ ] Install `crictl` (`cri-tools`) and record its version in SETUP.md
 - [ ] Add `10.250.0.1 omen` to `/etc/hosts` to silence the kubeadm warning (optional)
-- [ ] Give containerd's socket back to root (two sudo commands in SETUP.md, known quirks)
+- [x] Give containerd's socket back to root (SETUP.md, known quirks)
 - [ ] Delete the stray branch `claude/project-thread-0cscx6` (never merged)
 - [ ] Re-run `claude auth login` on the laptop before the CLI sign-in expires (date in SETUP.md)
 - [ ] Windows clock check after the next Windows boot (fix in SETUP.md if it's wrong)
