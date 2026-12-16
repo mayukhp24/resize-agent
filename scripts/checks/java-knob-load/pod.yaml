@@ -1,0 +1,35 @@
+# Throwaway pod for the question "does SoftMaxHeapSize change latency or memory under load?" (docs/CHECKLIST.md phase 2).
+# 2 CPU / 2Gi for the whole test, no resize. App.java comes from the ConfigMap java-knob-src, so no image has to be built.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: java-knob
+  labels:
+    app: java-knob
+spec:
+  terminationGracePeriodSeconds: 0
+  restartPolicy: Never          # if the JVM dies (OOM kill), the test must fail, not hide it with a restart
+  containers:
+    - name: java
+      image: docker.io/library/eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210
+      # taskset: always the same four performance cores, not the slightly faster CPUs 8 to 11 (D-018). Java still sees 2 CPUs.
+      # ZUncommitDelay=10: give unused heap back after 10 s instead of 300 s, or each step would take over 5 minutes more.
+      # nodelay: without it Java's built-in web server can hold back a small answer for 40 ms.
+      # Everything else in ZGC is at its default, proactive collections included.
+      command:
+        - sh
+        - -c
+        - >-
+          javac -d /tmp /src/App.java &&
+          exec taskset -c 0,2,4,6 java -XX:+UseZGC -Xmx2g -XX:SoftMaxHeapSize=1024m -XX:ZUncommitDelay=10
+          -Dsun.net.httpserver.nodelay=true -Xlog:gc:file=/tmp/gc.log:uptime:filecount=0 -cp /tmp App 300 1024 8
+      volumeMounts:
+        - name: src
+          mountPath: /src
+      resources:
+        requests: {cpu: "2", memory: 2Gi}
+        limits: {cpu: "2", memory: 2Gi}
+  volumes:
+    - name: src
+      configMap:
+        name: java-knob-src
