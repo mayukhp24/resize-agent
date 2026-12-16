@@ -119,6 +119,77 @@ doesn't fit. (Kubernetes has an option to turn this off, `singleProcessOOMKill`;
 Not in our run: 0 failed. `TTOU` makes Gunicorn ask its oldest worker to stop, and that worker finishes its current request
 before it exits. Our requests were short (about 7 ms of CPU each); we haven't tested very long ones.
 
+### Go: what it picks up by itself after a resize, and what it doesn't (2026-12-16)
+
+**What we did.** We ran a small Go program in a pod with 1 CPU and 1 GiB. First it did pure CPU work while we resized the pod between
+0.4 and 4 CPUs, and we watched `GOMAXPROCS`, the number of threads that may run Go code at the same time. Then it created garbage, as in the
+Java check, while we changed Go's memory limit from inside the program and resized the pod between 1 GiB and 2 GiB.
+
+**Why.** Newer Go versions (1.25 and later) claim to follow the pod's CPU limit. If that is true, our agent has nothing to do for CPU in
+Go. For memory Go makes no such claim, so we had to check that its limit can be changed while the program runs.
+
+**What we saw** ([results](../experiments/results/2026-12-16_go-gomaxprocs-gomemlimit/summary.md)):
+
+| Step | Pod limit | Go's setting | What the program used |
+|---|---|---|---|
+| Start | 1 CPU | `GOMAXPROCS` 2 | 1.01 CPUs |
+| Resize the pod up | 2 CPUs | still 2 | 2.00 CPUs |
+| Resize the pod up | 4 CPUs | 4, by itself | 4.00 CPUs |
+| Same, but `GOMAXPROCS` was set to 2 by hand | 4 CPUs | stays 2 | 2.00 CPUs |
+| Memory: start | 1 GiB | no limit | 624 MiB |
+| Set the memory limit | 1 GiB | 450 MiB | 438 MiB |
+| Resize the pod up | 2 GiB | still 450 MiB | 439 MiB |
+| Raise the memory limit | 2 GiB | 1800 MiB | 625 MiB |
+| Same, with `GOGC` off | 2 GiB | 1800 MiB | 1748 MiB |
+
+1. **CPU works by itself.** Go noticed every change in less than a second, up and down. Our agent leaves it alone.
+2. **Memory doesn't.** Go never looks at the pod's memory limit. Someone has to change Go's own limit, and that works live.
+3. **Raising the limit isn't always enough.** With its default settings Go cleans up when the heap has doubled, so it used 625 MiB and left
+   the rest of the 2 GiB unused. With that rule (`GOGC`) off, it used the memory up to the limit.
+4. **Order matters for memory**, as for Java and Python. Shrinking: lower Go's limit first, then the pod. Growing: pod first, then Go's limit.
+
+**What this does not show.** It was one run of a small test program. We haven't measured latency.
+
+### Likely questions (Go)
+
+**Q1. If Go adapts by itself, why is it in your project?**
+It adapts to CPU only. Go never reads the pod's memory limit: after we doubled the pod's memory, Go stayed within its old 450 MiB. A
+proposal to make Go read it is [still open](https://github.com/golang/go/issues/75164). Go is also a useful comparison: it shows what a
+runtime looks like when resize support is built in, which Java's heap and Python's workers don't have.
+
+**Q2. Your pod had 1 CPU. Why did Go choose 2?**
+Go rounds the limit up and never goes below 2. The Go team's reason: with 1, nothing runs in parallel, so the garbage collector would keep
+pausing the program. The pod still can't use more than its limit, because the kernel counts CPU *time*: two threads use up the time for 1 CPU
+in half of each 100 ms period, and then both wait. That waiting is called throttling. It also means a resize from 1 to 2 CPUs doesn't
+change `GOMAXPROCS`, so we tested with 2.5 and 4 CPUs too.
+
+**Q3. How does the agent change Go's memory limit? Is there a `jcmd` for Go?**
+No. Java can be told from outside, with `jcmd`. Go reads the `GOMEMLIMIT` variable once, at start, and after that only the program itself can
+change the limit, by calling `debug.SetMemoryLimit`. So our Go apps need a few extra lines (a hook) that the agent can call. It is a
+real limitation: the agent can't help a Go program that doesn't have the hook.
+
+**Q4. What happens if the agent sets the wrong memory limit?**
+Too low (200 MiB when the program needed 300): Go goes over the limit anyway and cleans up about 100 times a second. CPU use went from about
+0.05 to 0.47 CPUs for the same work. Too high (1800 MiB in a 1 GiB pod, with `GOGC` off): Go kept growing and the kernel killed the pod.
+The Go documentation advises leaving 5 to 10% of the pod's memory free for things Go doesn't count.
+
+**Q5. Can an app accidentally switch off Go's CPU update?**
+Yes, in two ways. Setting `GOMAXPROCS` yourself, in the pod file or in code, stops it: in our run half of the 4 CPUs then stayed unused, until
+we called `SetDefaultGOMAXPROCS`. And if the app's `go.mod` file says a version older than 1.25, Go's documentation says it is off, even when
+the app is built with a new Go. We tested the first, not the second.
+
+### The three runtimes side by side
+
+What each one does by itself after a resize, from the three checks above:
+
+| | More CPU | More memory | What our agent changes |
+|---|---|---|---|
+| **Java** (ZGC) | sees the new CPU count within 1 s | sees the new limit, but the heap limit stays | `SoftMaxHeapSize`, from outside with `jcmd` |
+| **Python** (Gunicorn) | nothing: it sees the laptop's 24 CPUs | nothing | number of workers, from outside with signals |
+| **Go** | `GOMAXPROCS` follows within 1 s | nothing: it never reads the limit | memory limit, from inside through a hook |
+
+For all three, shrink the runtime before the pod, and grow the pod before the runtime.
+
 ### Words to know
 - **Heap:** the memory where Java keeps its objects. **Non-heap:** everything else Java uses (compiled code, threads,
   the collector's own data).
@@ -129,4 +200,9 @@ before it exits. Our requests were short (about 7 ms of CPU each); we haven't te
 - **Worker:** one of Gunicorn's processes that answer requests. The main process starts, stops and replaces them.
 - **Signal:** a tiny message Linux can send to a running process. `TTIN` and `TTOU` are two of them; Gunicorn uses them to
   mean "one worker more" and "one worker less".
+- **Goroutine:** Go's very light version of a thread. A program can have thousands; Go spreads them over a few real threads.
+- **`GOMAXPROCS`:** how many threads may run Go code at the same time.
+- **`GOMEMLIMIT`:** Go's soft memory limit. Go collects garbage more often to stay under it, but can go over if the program needs more.
+- **`GOGC`:** how much the heap may grow before Go cleans up. The default, 100, means "when it has doubled".
+- **Throttling:** when a pod has used its CPU time for the current 100 ms period, the kernel makes it wait for the next one.
 - **OOM kill:** "out of memory" kill. The kernel ends processes that go over the memory limit.

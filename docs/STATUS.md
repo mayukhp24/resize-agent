@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-16 by Mayukh (Java and Python knobs both work live in a resized pod)
+**Last updated:** 2026-12-16 by Mayukh (Java, Python and Go knobs all work live in a resized pod)
 
 ## Where we are
 - Zeroth review: done.
@@ -14,7 +14,9 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
   with no restart ([results](../experiments/results/2026-12-16_java-softmax-knob/summary.md)). Its effect on latency is not measured yet.
 - Python worker knob works (D-014: Python 3.14, Gunicorn 27.0.1): `TTIN` / `TTOU` add and remove workers live, before and after
   an in-place resize, with no restart and no failed request ([results](../experiments/results/2026-12-16_python-gunicorn-workers/summary.md)).
-- Viva notes: [VIVA.md](VIVA.md), Java and Python knob checks so far.
+- Go checked (D-015: Go 1.27): `GOMAXPROCS` follows a CPU resize by itself within 1 s. Go never reads the pod's memory limit, but the limit can
+  be changed live from inside the app ([results](../experiments/results/2026-12-16_go-gomaxprocs-gomemlimit/summary.md)). Still to decide: `GOGC` for the Go agent.
+- Viva notes: [VIVA.md](VIVA.md), Java, Python and Go knob checks so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 
 ## This week's goal
@@ -25,12 +27,13 @@ Week-1 proof of concept, to remove the big technical unknowns:
 - [x] Set kubelet CPU/memory reservations from an idle measurement with the browser closed (D-010)
 - [x] Java: `jcmd <pid> VM.set_flag SoftMaxHeapSize <bytes>` works inside the pod (`scripts/checks/java-softmax/`)
 - [x] Python: `kill -TTIN` / `-TTOU` changes Gunicorn worker count inside the pod (`scripts/checks/python-gunicorn/`)
+- [x] Go: `GOMAXPROCS` follows a CPU resize, and `debug.SetMemoryLimit` works live inside the pod (`scripts/checks/go-runtime/`)
 - [ ] Stage 1 knob check: does `SoftMaxHeapSize` change p99 / memory footprint beyond run-to-run noise?
 
 ## Who is on what
 | Person | Working on |
 |---|---|
-| Mayukh | Testbed, Java heap knob and Python worker count done; Go check next |
+| Mayukh | Testbed and the Java, Python and Go knob checks done; monitoring at 1 s samples next |
 | Netra | _TBD_ |
 
 ## Blockers
