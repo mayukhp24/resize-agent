@@ -1,0 +1,42 @@
+# Throwaway pod for the Gunicorn worker check (docs/CHECKLIST.md phase 2). Starts at 1 CPU / 1Gi with 1 worker.
+# worker_probe.py comes from the ConfigMap python-gunicorn-src, and Gunicorn is installed when the pod starts (exact
+# version and hash, D-014), so no image has to be built for this check.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: python-gunicorn
+  labels:
+    app: python-gunicorn
+spec:
+  terminationGracePeriodSeconds: 0
+  restartPolicy: Never          # if the container dies (OOM kill), the check must show it, not hide it with a restart
+  containers:
+    - name: python
+      image: docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+      # "exec" makes Gunicorn's main process number 1, so the signals always go to pid 1.
+      # No --preload: each worker loads the app, and its memory, for itself.
+      command:
+        - sh
+        - -c
+        - >-
+          echo "gunicorn==27.0.1 --hash=sha256:378b26b9a38adcf4592f28828233c1716acc55e833ea06bf48719782efaa0d10" > /tmp/req.txt &&
+          pip install --quiet --no-cache-dir --root-user-action=ignore --disable-pip-version-check --require-hashes -r /tmp/req.txt &&
+          exec gunicorn --chdir /src --bind 0.0.0.0:8000 --workers 1 --no-control-socket worker_probe:app
+      env:
+        - {name: HOLD_MIB, value: "250"}
+        - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+      volumeMounts:
+        - name: src
+          mountPath: /src
+      resizePolicy:
+        - resourceName: cpu
+          restartPolicy: NotRequired
+        - resourceName: memory
+          restartPolicy: NotRequired
+      resources:
+        requests: {cpu: "1", memory: 1Gi}
+        limits: {cpu: "1", memory: 1Gi}
+  volumes:
+    - name: src
+      configMap:
+        name: python-gunicorn-src
