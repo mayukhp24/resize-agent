@@ -10,7 +10,10 @@ from statistics import mean
 out = Path(sys.argv[1])
 WORK_OFF, SINK, HOTTEST = 0.01, 0.01, 90
 with open(out / "samples.csv") as f:
-    rows = [r for r in csv.DictReader(f) if r["work_total"]]
+    rows = list(csv.DictReader(f))
+# The pod prints its work a fraction of a second after the full second, so the last row of each phase already contains the switch to the
+# next one. Leave it out. (Found in the short pass of 2026-12-16: the last phase seemed to lose 38% of one second.)
+rows = [a for a, b in zip(rows, rows[1:]) if (a["limit_pct"], a["part"]) == (b["limit_pct"], b["part"])]
 values = sorted({int(r["limit_pct"]) for r in rows}, reverse=True)
 phases = list(dict.fromkeys(r["phase"] for r in rows))
 HEAVY = phases[-1]

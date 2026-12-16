@@ -1,0 +1,9 @@
+- Commit: 64bba67801f8
+- Who / where: laptop
+- Runtime + app: none of the study's apps; busy Go pods (scripts/checks/go-runtime/main.go)
+- Load: wrk 4.0.0-44a94c1+resize-agent.2, 1000 requests/s, 50 connections, to a tiny Go web server
+- Resize: none
+- Clock: governor powersave, power profile performance, max_perf_pct tested: 85 80 75 70 65 60
+- Knob setting / policy: none
+- Notes: chooses a testbed setting. Times are Unix seconds. Room temperature not measured.
+- Summary: worked out again after a fix in summarize.py (the last second of each phase is left out); run.log still shows the first version

@@ -1,0 +1,68 @@
+
+== Start the pods. Each is held on its own cores, so that only speed and heat can make a difference
+configmap/go-runtime-src created
+configmap/loadgen-target-src created
+pod/busy created
+pod/neighbour created
+pod/loadgen-target created
+pod/busy condition met
+pod/neighbour condition met
+pod/loadgen-target condition met
+GOMAXPROCS=4 GOMEMLIMIT=off GOGC=100
+GOMAXPROCS=8 GOMEMLIMIT=off GOGC=100
+
+== 21:31:10 Waiting (up to 60 min) for: sudo bash scripts/cluster/07-speed-limit-test.sh
+
+== 21:34:41 Measure
+21:34:41 85%: cool down for 10 s
+21:35:06 85% alone: 4.217 GHz, 55 C
+21:35:22 85% wrk2: 4.291 GHz, 55 C
+21:36:30 85% wrk2 + 8 busy CPUs: 3.462 GHz, 57 C
+21:36:45 85% wrk2: 4.127 GHz, 57 C
+21:36:59 85% alone: 4.300 GHz, 57 C
+21:37:00 80%: cool down for 10 s
+21:37:25 80% alone: 4.000 GHz, 55 C
+21:37:41 80% wrk2: 4.000 GHz, 55 C
+21:38:49 80% wrk2 + 8 busy CPUs: 3.442 GHz, 57 C
+21:39:04 80% wrk2: 3.979 GHz, 55 C
+21:39:18 80% alone: 4.000 GHz, 54 C
+21:39:19 75%: cool down for 10 s
+21:39:44 75% alone: 3.700 GHz, 53 C
+21:40:00 75% wrk2: 3.700 GHz, 53 C
+21:41:08 75% wrk2 + 8 busy CPUs: 3.501 GHz, 57 C
+21:41:23 75% wrk2: 3.678 GHz, 54 C
+21:41:37 75% alone: 3.700 GHz, 53 C
+21:41:38 70%: cool down for 10 s
+21:42:03 70% alone: 3.500 GHz, 53 C
+21:42:19 70% wrk2: 3.500 GHz, 54 C
+21:43:27 70% wrk2 + 8 busy CPUs: 3.420 GHz, 58 C
+21:43:42 70% wrk2: 3.500 GHz, 54 C
+21:43:56 70% alone: 3.500 GHz, 53 C
+21:43:57 65%: cool down for 10 s
+21:44:22 65% alone: 3.300 GHz, 52 C
+21:44:38 65% wrk2: 3.300 GHz, 52 C
+21:45:46 65% wrk2 + 8 busy CPUs: 3.281 GHz, 57 C
+21:46:01 65% wrk2: 3.300 GHz, 54 C
+21:46:15 65% alone: 3.277 GHz, 53 C
+21:46:16 60%: cool down for 10 s
+21:46:41 60% alone: 3.000 GHz, 52 C
+21:46:57 60% wrk2: 3.000 GHz, 53 C
+21:48:05 60% wrk2 + 8 busy CPUs: 3.000 GHz, 55 C
+21:48:20 60% wrk2: 3.000 GHz, 54 C
+21:48:34 60% alone: 3.000 GHz, 52 C
+
+== Result
+A pod that keeps 4 CPUs busy, measured for 87 s at each limit. Work and its differences compare with the same pod alone at the same limit. "wrk2 + 8 busy CPUs" is one stretch of 60 s; the others were measured before and after it.
+
+| Limit | Work per second, alone | With wrk2 | With wrk2 + 8 busy CPUs | End of that against its start | CPUs used, lowest | Clock alone | Clock, heaviest load | Hottest | Overheating events | Result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 85% | 27287 | +1.54% | -16.82% | +0.27% | 3.990 | 4.26 GHz | 3.43 GHz | 57 C | 0 | FAIL: work changes |
+| 80% | 25516 | +2.71% | -11.08% | +0.36% | 3.992 | 4.00 GHz | 3.42 GHz | 57 C | 0 | FAIL: work changes |
+| 75% | 23639 | +3.17% | -3.38% | +0.02% | 3.992 | 3.69 GHz | 3.44 GHz | 57 C | 0 | FAIL: work changes |
+| 70% | 22380 | +3.16% | +1.94% | -0.16% | 3.992 | 3.50 GHz | 3.44 GHz | 58 C | 0 | FAIL: work changes |
+| 65% | 21087 | +3.28% | +3.13% | -0.04% | 3.992 | 3.29 GHz | 3.29 GHz | 57 C | 0 | FAIL: work changes |
+| 60% | 19825 | -0.08% | -0.32% | +0.21% | 3.993 | 2.99 GHz | 2.99 GHz | 55 C | 0 | PASS |
+
+To pass: work within 1% of the pod alone in every phase, no more than 1% slower at the end of the heaviest phase than at its start, never above 90 C, no overheating event.
+
+**Highest limit that passes: 60%**
