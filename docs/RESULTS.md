@@ -45,3 +45,23 @@ The main results so far, in one place. Every number comes from the runs linked i
 - **The failed check in the first run:** memory was 2.27% off in one of 50 windows, and the limit was 2%. The pod was idle at 8 MiB there, so that
   is a difference of 0.17 MiB. We added "or within 1 MiB" to the rule and ran the whole check again.
 - **What this doesn't show:** whether the monitoring slows down the app being measured. That is tested later, next to a real test app.
+
+## Load generator check: can we trust wrk2? (2026-12-16)
+
+| | Result |
+|---|---|
+| Outcome | 8 of 8 checks passed in the second run; 7 of 8 in the first (see below). Processor speed capped at 70% in both |
+| Tool | wrk2 (2019 version with our small fixes), run on the laptop itself on efficiency cores 16 to 19 |
+| Rate | Asked for 100, 500, 1,000, 2,000 and 5,000 requests per second: the server counted the same, within 0.03% |
+| Latency after a 1 s freeze | p99 of 705 to 707 ms; worked out by hand: 700 ms |
+| The same without wrk2's correction | Under 1 ms: the freeze would be almost invisible |
+| Effect on a busy pod, speed capped at 70% | Same CPU time, 0.09% less work |
+| Effect on a busy pod, normal speed | Same CPU time, **5.4% less work**: the clock drops from about 4.7 to 4.3 GHz |
+| Cost of wrk2 | 0.06 CPUs and 7 MiB at 1,000 requests per second |
+| Key finding | Turbo makes the laptop's speed depend on what else is running, so the speed has to be capped for measured runs |
+| Watch out | Even an instant answer reads as about 1 ms (p99 up to 2 ms), because wrk2's timer works in whole milliseconds |
+| Full results | [second run](../experiments/results/2026-12-16_loadgen-wrk2-2/summary.md), [first run](../experiments/results/2026-12-16_loadgen-wrk2/summary.md), [busy pod at normal speed](../experiments/results/2026-12-16_loadgen-wrk2-full-speed/summary.md) |
+
+- **The failed check in the first run:** at 5,000 requests per second our request log had 4 requests fewer than the server's count, out of 200,001. They were sent in
+  the last millisecond, after the official end. The log now includes them, and the whole check was run again.
+- **What this doesn't show:** how wrk2 behaves with a real app. The test server answers at once.

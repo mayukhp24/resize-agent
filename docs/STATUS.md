@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-16 by Mayukh (monitoring gives one correct sample per second; the three knobs work live)
+**Last updated:** 2026-12-16 by Mayukh (load generator works and is checked; the processor speed must be capped for measured runs)
 
 ## Where we are
 - Zeroth review: done.
@@ -19,7 +19,10 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
 - All three knob checks in one simple table: [RESULTS.md](RESULTS.md).
 - Monitoring runs (D-016): Prometheus, our own cAdvisor and node-exporter at 1 s, a raw cgroup sampler next to them, and a first Grafana dashboard.
   Checked against the kernel's files: no second missing, CPU and memory within 0.5% under load ([results](../experiments/results/2026-12-16_monitoring-accuracy-2/summary.md)).
-- Viva notes: [VIVA.md](VIVA.md), the three knob checks and the monitoring so far.
+- Load generator works (D-017): wrk2 with small fixes, on the laptop itself. Rate exact up to 5,000 requests/s, p99 within 1% of the arithmetic after a 1 s freeze
+  ([results](../experiments/results/2026-12-16_loadgen-wrk2-2/summary.md)). Found on the way: with turbo free, a busy pod does about 5% less work whenever other cores wake up, so
+  **measured runs need a processor speed limit** (sudo, lost at reboot; SETUP.md).
+- Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring and the load generator so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 
 ## This week's goal
@@ -32,12 +35,13 @@ Week-1 proof of concept, to remove the big technical unknowns:
 - [x] Python: `kill -TTIN` / `-TTOU` changes Gunicorn worker count inside the pod (`scripts/checks/python-gunicorn/`)
 - [x] Go: `GOMAXPROCS` follows a CPU resize, and `debug.SetMemoryLimit` works live inside the pod (`scripts/checks/go-runtime/`)
 - [x] Monitoring at true 1 s samples, checked against the kernel's cgroup files (`manifests/monitoring/`, `scripts/checks/monitoring/`)
+- [x] Load generator at a constant rate with correct latency for every second (`scripts/loadgen/`, `scripts/checks/loadgen/`)
 - [ ] Stage 1 knob check: does `SoftMaxHeapSize` change p99 / memory footprint beyond run-to-run noise?
 
 ## Who is on what
 | Person | Working on |
 |---|---|
-| Mayukh | Testbed, the three knob checks and the monitoring done; load generator (wrk2) and the latency knob check next |
+| Mayukh | Testbed, the three knob checks, the monitoring and the load generator done; processor speed limit and the latency knob check next |
 | Netra | _TBD_ |
 
 ## Blockers

@@ -258,6 +258,8 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   command, and the results go straight to a file. The efficiency cores leave the faster cores to the app. In our check, holding it there made no
   measurable difference (4 of 24 CPUs busy); it is a precaution for bigger runs.
 - **Checked** on 2026-12-16 (LOG.md): rate within 0.03% from 100 to 5,000 requests/s in both runs, p99 within 1% of the arithmetic, 0.06 CPUs at 1,000 requests/s.
+  A busy pod next to it keeps its full CPU time. It does as much work as without wrk2 (0.09% less) only if the processor speed is capped; with turbo
+  free it does 5.4% less.
 - **Limits:** wrk2's timer works in whole milliseconds, so even an instant answer reads as about 1 ms (p99 up to 2 ms). Differences smaller than that can't be
   trusted. If the app can't keep up, wrk2 falls behind the rate, because each connection waits for its answer; the per-second file shows it (`sent` below `due`).
 - **Alternatives considered:** k6 (named in SETUP.md until now) and Vegeta (both can add connections or workers when the app slows down); the wrk2

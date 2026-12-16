@@ -1,0 +1,46 @@
+
+== Start the test server (2 CPUs)
+configmap/loadgen-target-src created
+pod/loadgen-target created
+pod/loadgen-target condition met
+cpu_s=0.028 requests=0
+
+== 21:13:29 CPU: a pod that keeps 4 CPUs busy, with and without 1000 requests per second to the other pod
+configmap/go-runtime-src created
+pod/go-runtime created
+pod/go-runtime condition met
+GOMAXPROCS=4 GOMEMLIMIT=off GOGC=100
+1/6 no load: 3.995 CPUs, 4.70 GHz
+1/6 wrk2 on efficiency cores: 3.995 CPUs, 4.42 GHz
+1/6 wrk2 anywhere: 3.994 CPUs, 4.31 GHz
+2/6 no load: 3.996 CPUs, 4.53 GHz
+2/6 wrk2 on efficiency cores: 3.994 CPUs, 4.14 GHz
+2/6 wrk2 anywhere: 3.994 CPUs, 4.30 GHz
+3/6 no load: 3.995 CPUs, 4.67 GHz
+3/6 wrk2 on efficiency cores: 3.995 CPUs, 4.35 GHz
+3/6 wrk2 anywhere: 3.995 CPUs, 4.41 GHz
+4/6 no load: 3.995 CPUs, 4.72 GHz
+4/6 wrk2 on efficiency cores: 3.996 CPUs, 4.40 GHz
+4/6 wrk2 anywhere: 3.995 CPUs, 4.17 GHz
+5/6 no load: 3.996 CPUs, 4.69 GHz
+5/6 wrk2 on efficiency cores: 3.995 CPUs, 4.45 GHz
+5/6 wrk2 anywhere: 3.995 CPUs, 4.21 GHz
+6/6 no load: 3.996 CPUs, 4.65 GHz
+6/6 wrk2 on efficiency cores: 3.995 CPUs, 4.19 GHz
+6/6 wrk2 anywhere: 3.995 CPUs, 4.33 GHz
+
+== Checks
+## 3. A busy pod next to the load
+
+A pod with 4 CPUs that only computes; the load is 1000 requests per second to another pod. 6 repeats of 15 s each, in turn. Processor speed limit (`max_perf_pct`): 100%.
+
+| | Work per second | Difference | Lowest and highest repeat | CPUs used | Clock speed |
+|---|---|---|---|---|---|
+| no load | 30485 | -0.00% | -0.21%, +0.26% | 3.995 | 4.66 GHz |
+| wrk2 on efficiency cores | 28850 | -5.36% | -5.84%, -4.77% | 3.995 | 4.33 GHz |
+| wrk2 anywhere | 28755 | -5.67% | -6.26%, -5.22% | 3.995 | 4.29 GHz |
+
+## Checks
+
+- PASS: The busy pod gets as much CPU time with wrk2 as without, within 2%
+- FAIL: The busy pod does as much work with wrk2 as without, within 2%

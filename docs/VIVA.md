@@ -263,7 +263,9 @@ every later result is wrong and we wouldn't notice.
 
 1. **The p99 can be checked by hand.** 30,000 requests were measured and 1,000 of them fell into the freeze, waiting between 1,000 ms and 0 ms. The slowest
    1% are 300 requests, so p99 is the wait of the 300th slowest: about 700 ms.
-2. **The laptop's speed changes by itself.** How much this matters is being measured in a separate run at normal speed.
+2. **The laptop's speed changes by itself.** At normal settings the busy pod did 5.4% less work while the load ran, although it got the same CPU time
+   ([results](../experiments/results/2026-12-16_loadgen-wrk2-full-speed/summary.md)). Its clock had dropped from about 4.7 to 4.3 GHz, because the processor runs fastest when few cores are awake
+   (turbo). With the speed capped at 70% the difference was 0.09%. So we will cap the speed in measured runs.
 
 **What this does not show.** The test server answers at once. Real apps are slower, and we haven't tried wrk2 with them yet.
 
@@ -285,7 +287,7 @@ number fixed, so a change in memory comes from the runtime and not from the load
 
 **Q4. The load runs on the same laptop as the app. Doesn't that disturb the result?**
 That is why we measured it. We keep wrk2 on four of the slower "efficiency" cores, and it uses very little CPU. The busy pod got the same CPU time with and without it.
-What did change was the processor's clock speed, because of turbo, so we cap it.
+What did change was the processor's clock speed, because of turbo: 5.4% less work at normal settings, 0.09% with the speed capped.
 
 **Q5. What is the smallest latency you can measure?**
 About 1 ms. wrk2's timer works in whole milliseconds, so even an instant answer shows up as about 1 ms, and up to 2 ms at p99. We don't draw

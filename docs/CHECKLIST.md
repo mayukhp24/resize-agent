@@ -57,7 +57,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
       Tracking). Python: worker count, memory per worker. Go: `runtime/metrics` (heap, GC, `GOMAXPROCS`, `GOMEMLIMIT`)
 - [ ] Decide where test pods and monitoring run across the 8 performance and 8 efficiency cores (D-009 "later"). The load generator is
       decided: on the laptop itself, CPUs 16 to 19 (D-017)
-- [ ] Fix the power profile and the processor speed limit, and log CPU frequency and temperature during runs. With turbo free, a busy pod does 5 to 6% less
+- [ ] Fix the power profile and the processor speed limit, and log CPU frequency and temperature during runs. With turbo free, a busy pod does about 5% less
       work as soon as other cores wake up; capped at 70% the loss is gone (LOG 2026-12-16). Choose the value, and make it survive a reboot or check it before every run
 - [ ] Decide where the raw request logs of long runs are kept (zipped, about 6 MB for 10 minutes at 1,000 requests/s): git gets the per-second files either way
 - [ ] Run hygiene list, checked before every measured run: browser and other apps closed, on the charger, same power

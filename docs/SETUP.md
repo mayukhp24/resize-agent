@@ -141,7 +141,7 @@ No sudo needed.
 - wrk2's own report leaves out the first 10 s. The other two files contain everything.
 
 ### Processor speed limit for measured runs
-Needs sudo and is lost at every reboot. With turbo free, a busy pod does 5 to 6% less work as soon as other cores wake up (LOG 2026-12-16).
+Needs sudo and is lost at every reboot. With turbo free, a busy pod does about 5% less work as soon as other cores wake up (LOG 2026-12-16).
 - Cap: `echo 70 | sudo tee /sys/devices/system/cpu/intel_pstate/max_perf_pct` (performance cores then stay at about 3.6 GHz)
 - Back to normal: `echo 100 | sudo tee /sys/devices/system/cpu/intel_pstate/max_perf_pct`
 - 70 is what the check used. The value for the experiments is still to be chosen (CHECKLIST phase 3).
