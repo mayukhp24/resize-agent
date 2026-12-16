@@ -105,7 +105,8 @@ mark "one_too_many"       ; send "kill -TTIN 1"
 kubectl wait --for=jsonpath='{.status.phase}'=Failed "pod/$pod" --timeout=60s
 mark "end"
 kubectl logs "$pod" > "$out/gunicorn.log"
-kubectl get events --field-selector "involvedObject.name=$pod" --sort-by=.lastTimestamp \
+uid=$(kubectl get pod "$pod" -o jsonpath='{.metadata.uid}')   # by id: the name would also match pods of earlier runs
+kubectl get events --field-selector "involvedObject.uid=$uid" --sort-by=.lastTimestamp \
   -o custom-columns=TIME:.lastTimestamp,REASON:.reason,MESSAGE:.message > "$out/pod_events.txt"
 read -r end_cid restarts exit_code reason < <(kubectl get pod "$pod" -o jsonpath='{.status.containerStatuses[0].containerID} {.status.containerStatuses[0].restartCount} {.status.containerStatuses[0].state.terminated.exitCode} {.status.containerStatuses[0].state.terminated.reason}{"\n"}')
 echo "pod after one worker too many: $reason, exit code $exit_code"
