@@ -39,7 +39,8 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
   dashboard file by itself. (4) Checking cAdvisor showed that containerd's socket belongs to user `mayukh24`, not root (SETUP.md, known quirks).
 - **Workaround / fix:** (1) our own cAdvisor with D-016's settings. (2) The rule now also accepts a difference of up to 1 MiB, as the CPU rule
   already did for idle windows (0.01 CPUs). The rule was changed after the first run, so the whole check was run again with it; the
-  first run is kept as it was. (3) `kustomization.yaml` now restarts Grafana when a dashboard changes. (4) Open, needs sudo.
+  first run is kept as it was. (3) `kustomization.yaml` now restarts Grafana when a dashboard changes. (4) Fixed the same evening by Mayukh (19:58 IST, SETUP.md): the socket belongs to
+  root again. Checked afterwards: no pod restarted, no second missing in Prometheus, and cAdvisor still recognises a new pod.
 - **Limits:** two runs with one synthetic app, with Firefox open. The cost was measured with nobody looking at the dashboard. Whether the monitoring
   slows down a measured pod wasn't tested; that is a separate step in CHECKLIST phase 3.
 - **Next:** load generator (wrk2), then the knob check under load: does `SoftMaxHeapSize` change p99 latency or memory?
