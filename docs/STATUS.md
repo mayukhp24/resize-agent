@@ -16,6 +16,7 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
   an in-place resize, with no restart and no failed request ([results](../experiments/results/2026-12-16_python-gunicorn-workers/summary.md)).
 - Go checked (D-015: Go 1.27): `GOMAXPROCS` follows a CPU resize by itself within 1 s. Go never reads the pod's memory limit, but the limit can
   be changed live from inside the app ([results](../experiments/results/2026-12-16_go-gomaxprocs-gomemlimit/summary.md)). Still to decide: `GOGC` for the Go agent.
+- All three knob checks in one simple table: [RESULTS.md](RESULTS.md).
 - Viva notes: [VIVA.md](VIVA.md), Java, Python and Go knob checks so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 
