@@ -5,10 +5,9 @@ resources:
   - node-exporter.yaml
   - prometheus.yaml
   - grafana.yaml
-# The dashboard files. Grafana picks up a changed file by itself within a minute or two.
+# The dashboard files. The ConfigMap's name contains a hash of the files, so a changed dashboard restarts Grafana with the new
+# version (Grafana 13.3.3 didn't pick up a changed file by itself). Nothing is lost: Grafana stores no data.
 configMapGenerator:
   - name: grafana-dashboards
     namespace: monitoring
     files: [dashboards/pod-resize.json]
-generatorOptions:
-  disableNameSuffixHash: true

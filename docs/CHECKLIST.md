@@ -26,6 +26,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 ## 1. Testbed housekeeping
 - [ ] Install `crictl` (`cri-tools`) and record its version in SETUP.md
 - [ ] Add `10.250.0.1 omen` to `/etc/hosts` to silence the kubeadm warning (optional)
+- [ ] Give containerd's socket back to root (two sudo commands in SETUP.md, known quirks)
 - [ ] Delete the stray branch `claude/project-thread-0cscx6` (never merged)
 - [ ] Re-run `claude auth login` on the laptop before the CLI sign-in expires (date in SETUP.md)
 - [ ] Windows clock check after the next Windows boot (fix in SETUP.md if it's wrong)
@@ -43,9 +44,9 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Pick the Go version: Go 1.27 (D-015)
 - [x] Go: `GOMAXPROCS` follows a CPU resize by itself, and `GOMEMLIMIT` stays as it was set (Go never reads the pod's memory limit)
 - [x] Go: the memory limit changes live from inside the app (`debug.SetMemoryLimit`), before and after a resize
-- [ ] Monitoring stack: Prometheus, cAdvisor and node-exporter with a 1 s scrape; manifests in `manifests/monitoring/`
-- [ ] Decide how to get true 1 s samples (cAdvisor housekeeping interval vs scrape interval, sample age; D-009 "later"); DECISIONS entry
-- [ ] Raw cgroup sampler at 1 s (`memory.current`, `memory.stat`, `memory.events`, `cpu.stat`, current limits), cross-checked against Prometheus
+- [x] Monitoring stack: Prometheus, cAdvisor and node-exporter with a 1 s scrape; manifests in `manifests/monitoring/` (D-016)
+- [x] Decide how to get true 1 s samples (cAdvisor housekeeping interval vs scrape interval, sample age; D-009 "later"): our own cAdvisor, reading every 0.5 s (D-016)
+- [x] Raw cgroup sampler at 1 s (`memory.current`, `memory.stat`, `memory.events`, `cpu.stat`, current limits), cross-checked against Prometheus
 - [ ] Load generator: wrk2 at a constant request rate; DECISIONS entry (SETUP.md still says k6); version in SETUP.md
 - [ ] Knob check: does `SoftMaxHeapSize` change p99 latency or memory footprint beyond run-to-run noise? Go / no-go in DECISIONS.
       Use a load heavy enough that the heap reaches the knob: under a light load ZGC collects early and hides it (LOG 2026-12-16)
@@ -62,8 +63,9 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Each run writes `experiments/results/<date>_<name>/` with `meta.md` naming the commit, and one merged 1 s CSV
 - [ ] Resize events and knob changes logged with timestamps in the same CSV
 - [ ] Checks on every run: missing seconds, sample age, sampler vs Prometheus agreement
-- [ ] Measure the overhead of the monitoring stack itself next to a test pod
-- [ ] Grafana dashboard to watch runs live (kept off during measured runs if its overhead shows up)
+- [ ] Measure the overhead of the monitoring stack itself next to a test pod: does the pod get less work done? (Its own use is known: 0.07 CPUs, about 410 MiB; LOG 2026-12-16)
+- [ ] Grafana dashboard to watch runs live (kept off during measured runs if its overhead shows up). First version done: pod CPU and memory against
+      the limits, throttling, pressure, clock speed, temperature. Still to add: heap, GC, workers
 - [ ] VIVA.md: how one run works end to end, why 1 s data, the noise sources and how we control them
 
 ## 4. Test apps (D-005)

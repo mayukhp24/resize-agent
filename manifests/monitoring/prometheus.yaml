@@ -68,7 +68,7 @@ spec:
       volumes:
         - name: config
           configMap: {name: prometheus-config}
-        # Survives a reboot, but not deleting the pod. Every run exports what it needs to experiments/results/.
+        # Goes away when the pod is deleted or its settings change. Every run exports what it needs to experiments/results/.
         - name: data
           emptyDir: {sizeLimit: 10Gi}
 ---

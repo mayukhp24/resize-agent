@@ -190,6 +190,58 @@ What each one does by itself after a resize, from the three checks above:
 
 For all three, shrink the runtime before the pod, and grow the pod before the runtime.
 
+### Monitoring: how we measure, and how we know it is right (2026-12-16)
+
+**What we did.** We installed the tools that record what a pod uses. **cAdvisor** reads every pod's CPU and memory, **node-exporter** reads the
+laptop's (clock speed, temperature), **Prometheus** asks both every second and stores the answers, and **Grafana** draws them live. Then we
+checked them: for 10 minutes we loaded a pod, resized it 4 times, and compared Prometheus with the numbers the Linux kernel keeps itself.
+
+**Why.** Every later result rests on these numbers, and our model learns from one row per second. If a row were really 15 seconds old, the model
+would learn from wrong data and nobody would notice.
+
+**What we saw** ([results](../experiments/results/2026-12-16_monitoring-accuracy-2/summary.md),
+[dashboard](../experiments/results/2026-12-16_monitoring-accuracy-2/dashboard.png)):
+
+| | Kubernetes' built-in readings | Our setup |
+|---|---|---|
+| New reading | every 10 to 18 s | every second, 606 of 606 |
+| Oldest reading | 17 s | 0.5 s |
+| Largest CPU difference from the kernel | not checked | 0.24% |
+| Largest memory difference from the kernel | not checked | 0.40% |
+
+1. **Asking every second isn't enough.** Kubernetes has cAdvisor built in, but it only looks every 10 to 18 seconds. Ask it every second and it
+   repeats the old answer. So we run our own copy that looks every half second.
+2. **The numbers are right.** CPU and memory match the kernel's within half a percent.
+3. **It is cheap.** All four tools together used 0.07 CPUs and about 410 MiB.
+
+**What this does not show.** We haven't tested yet whether the monitoring slows down the app we measure. The cost was measured with nobody looking at the
+dashboard.
+
+### Likely questions (monitoring)
+
+**Q1. Prometheus is usually set to 15 or 30 seconds. Why 1 second?**
+What we study happens within seconds: Java's heap followed a new limit in about 1 s, and Go noticed a resize in under 1 s. With one sample every 15 s
+we would see before and after, but not what happened in between. The model also predicts the next 30 seconds, and 2 samples in 30 seconds would be too few.
+
+**Q2. How do you know the numbers are correct?**
+We compared them with the source. The kernel keeps its own count for every pod in the cgroup files, and cAdvisor only reads those. A small script of
+ours read the same files every second, next to Prometheus, and we compared 50 windows of 10 seconds. The first run missed our own 2% limit once:
+the pod was idle at 8 MiB, where 0.17 MiB is already 2%. We added a 1 MiB minimum to the rule, ran everything again, and kept both results.
+
+**Q3. If your script reads the kernel directly, why use Prometheus at all?**
+Prometheus, cAdvisor and node-exporter are the usual tools for Kubernetes, so others can repeat our setup and trust it. They also cover every pod and the
+laptop, and feed the dashboard. Our script checks them, and it fills one gap: cAdvisor doesn't report shared memory, which is where the kernel counts the
+heap of Java's ZGC.
+
+**Q4. Doesn't measuring disturb what you measure?**
+It always does a little, so we keep it small and measure it. The tools used 0.07 of the laptop's 24 CPUs. We switched off the readings we don't need, and
+Grafana can be turned off during measured runs. Whether the measured app gets slower is tested separately.
+
+**Q5. Why does cAdvisor look twice a second if you store once a second?**
+The two clocks aren't synchronised. If both ticked once a second, Prometheus would sometimes come just before a new reading, get the old one again, and
+miss one. With two looks per second there is always a new one, at most half a second old. We also had to switch off a default that makes cAdvisor wait
+up to twice as long as you tell it, at random.
+
 ### Words to know
 - **Heap:** the memory where Java keeps its objects. **Non-heap:** everything else Java uses (compiled code, threads,
   the collector's own data).
@@ -206,3 +258,7 @@ For all three, shrink the runtime before the pod, and grow the pod before the ru
 - **`GOGC`:** how much the heap may grow before Go cleans up. The default, 100, means "when it has doubled".
 - **Throttling:** when a pod has used its CPU time for the current 100 ms period, the kernel makes it wait for the next one.
 - **OOM kill:** "out of memory" kill. The kernel ends processes that go over the memory limit.
+- **cAdvisor, node-exporter:** small programs that read numbers and offer them to others: cAdvisor for containers, node-exporter for the machine.
+- **Prometheus:** the database that collects those numbers. Each time it asks is called a **scrape**; we scrape once a second.
+- **Grafana:** draws what Prometheus has stored. It measures nothing itself.
+- **Pressure (PSI):** the share of time in which something in the pod had to wait for CPU or memory.

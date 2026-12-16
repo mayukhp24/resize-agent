@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-16 by Mayukh (Java, Python and Go knobs all work live in a resized pod)
+**Last updated:** 2026-12-16 by Mayukh (monitoring gives one correct sample per second; the three knobs work live)
 
 ## Where we are
 - Zeroth review: done.
@@ -17,7 +17,9 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
 - Go checked (D-015: Go 1.27): `GOMAXPROCS` follows a CPU resize by itself within 1 s. Go never reads the pod's memory limit, but the limit can
   be changed live from inside the app ([results](../experiments/results/2026-12-16_go-gomaxprocs-gomemlimit/summary.md)). Still to decide: `GOGC` for the Go agent.
 - All three knob checks in one simple table: [RESULTS.md](RESULTS.md).
-- Viva notes: [VIVA.md](VIVA.md), Java, Python and Go knob checks so far.
+- Monitoring runs (D-016): Prometheus, our own cAdvisor and node-exporter at 1 s, a raw cgroup sampler next to them, and a first Grafana dashboard.
+  Checked against the kernel's files: no second missing, CPU and memory within 0.5% under load ([results](../experiments/results/2026-12-16_monitoring-accuracy-2/summary.md)).
+- Viva notes: [VIVA.md](VIVA.md), the three knob checks and the monitoring so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 
 ## This week's goal
@@ -29,12 +31,13 @@ Week-1 proof of concept, to remove the big technical unknowns:
 - [x] Java: `jcmd <pid> VM.set_flag SoftMaxHeapSize <bytes>` works inside the pod (`scripts/checks/java-softmax/`)
 - [x] Python: `kill -TTIN` / `-TTOU` changes Gunicorn worker count inside the pod (`scripts/checks/python-gunicorn/`)
 - [x] Go: `GOMAXPROCS` follows a CPU resize, and `debug.SetMemoryLimit` works live inside the pod (`scripts/checks/go-runtime/`)
+- [x] Monitoring at true 1 s samples, checked against the kernel's cgroup files (`manifests/monitoring/`, `scripts/checks/monitoring/`)
 - [ ] Stage 1 knob check: does `SoftMaxHeapSize` change p99 / memory footprint beyond run-to-run noise?
 
 ## Who is on what
 | Person | Working on |
 |---|---|
-| Mayukh | Testbed and the Java, Python and Go knob checks done; monitoring at 1 s samples next |
+| Mayukh | Testbed, the three knob checks and the monitoring done; load generator (wrk2) and the latency knob check next |
 | Netra | _TBD_ |
 
 ## Blockers

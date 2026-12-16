@@ -661,8 +661,8 @@
   {
    "id": 9,
    "type": "timeseries",
-   "title": "Laptop: clock speed, average per core type",
-   "description": "A falling line under steady load means the laptop is slowing itself down, which would disturb a measurement.",
+   "title": "Laptop: clock speed of the fastest core",
+   "description": "Average over 5 s. A falling line under steady load means the laptop is slowing itself down, which would disturb a measurement.",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -680,7 +680,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "avg(node_cpu_scaling_frequency_hertz{cpu=~\"[0-9]|1[0-5]\"})",
+     "expr": "max(avg_over_time(node_cpu_scaling_frequency_hertz{cpu=~\"[0-9]|1[0-5]\"}[5s]))",
      "legendFormat": "Performance cores (CPUs 0-15)",
      "interval": "1s",
      "range": true
@@ -691,7 +691,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "avg(node_cpu_scaling_frequency_hertz{cpu=~\"1[6-9]|2[0-3]\"})",
+     "expr": "max(avg_over_time(node_cpu_scaling_frequency_hertz{cpu=~\"1[6-9]|2[0-3]\"}[5s]))",
      "legendFormat": "Efficiency cores (CPUs 16-23)",
      "interval": "1s",
      "range": true
