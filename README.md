@@ -25,6 +25,7 @@ covering all three runtimes:
 | `docs/CHECKLIST.md` | Every remaining step to the final review and viva, by phase; ticked as each one is done |
 | `docs/LOG.md` | Dated entries: each experiment, failure, workaround and result |
 | `docs/TRACKER.md` | One-line dated record of what's been done, for us and for faculty |
+| `docs/RESULTS.md` | The main results so far, in simple tables |
 | `docs/DECISIONS.md` | Design choices and why (useful for review panels) |
 | `docs/FLOWCHART.md` | The project as one simple flowchart in plain words, for explaining it to anyone |
 | `docs/REFERENCE_FLOWCHART.md` | The detailed flowcharts: every phase, go/no-go gates, college and viva tracks |

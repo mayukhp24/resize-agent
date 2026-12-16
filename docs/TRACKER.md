@@ -34,5 +34,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-16 | Gunicorn workers added and removed live in a running pod, before and after an in-place resize, no restart (12 of 12 checks) | Mayukh | [results](../experiments/results/2026-12-16_python-gunicorn-workers/summary.md) |
 | 2026-12-16 | Go version chosen for the project: Go 1.27 | Mayukh | [DECISIONS.md](DECISIONS.md) D-015 |
 | 2026-12-16 | Go follows a live CPU resize by itself within 1 s; its memory limit has to be changed from inside the app, which works live (20 of 20 checks) | Mayukh | [results](../experiments/results/2026-12-16_go-gomaxprocs-gomemlimit/summary.md) |
+| 2026-12-16 | One simple table of the Java, Python and Go knob check results, including the Go memory hook | Mayukh | [RESULTS.md](RESULTS.md) |
 
 What comes next is in [STATUS.md](STATUS.md).
