@@ -1,0 +1,8 @@
+- Commit: df456fa1ff8c
+- Who / where: laptop
+- Runtime + app: go, scripts/checks/go-runtime/main.go, used only to make CPU and memory load; not one of the study's test apps
+- Monitoring: docker.io/grafana/grafana:13.3.3 ghcr.io/google/cadvisor:0.61.1 quay.io/prometheus/node-exporter:v1.13.1 quay.io/prometheus/prometheus:v3.13.7
+- Resize, in place: 1 CPU / 1Gi to 2 CPU / 2Gi and back, twice
+- Load: built into the app, changed by hand-written steps, see events.csv
+- Knob setting / policy: none
+- Notes: checks the measuring tools, not a runtime. Times are Unix seconds.
