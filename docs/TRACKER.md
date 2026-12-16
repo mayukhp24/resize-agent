@@ -30,5 +30,7 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-16 | Java version chosen for the project: JDK 25 LTS (Eclipse Temurin) | Mayukh | [DECISIONS.md](DECISIONS.md) D-013 |
 | 2026-12-16 | Java heap limit changed live in a running pod, before and after an in-place resize, no restart (9 of 9 checks) | Mayukh | [results](../experiments/results/2026-12-16_java-softmax-knob/summary.md) |
 | 2026-12-16 | Viva notes started, with likely questions on the Java knob | Mayukh | [VIVA.md](VIVA.md) |
+| 2026-12-16 | Python versions chosen for the project: Python 3.14 and Gunicorn 27.0.1 | Mayukh | [DECISIONS.md](DECISIONS.md) D-014 |
+| 2026-12-16 | Gunicorn workers added and removed live in a running pod, before and after an in-place resize, no restart (12 of 12 checks) | Mayukh | [results](../experiments/results/2026-12-16_python-gunicorn-workers/summary.md) |
 
 What comes next is in [STATUS.md](STATUS.md).

@@ -1,0 +1,1 @@
+{"os.cpu_count": 24, "os.process_cpu_count": 24, "multiprocessing.cpu_count": 24, "cgroup cpu.max": "200000 100000", "cgroup memory.max": "2147483648"}

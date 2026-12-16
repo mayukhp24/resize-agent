@@ -1,0 +1,51 @@
+[2026-12-16 12:16:24 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-16 12:16:24 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
+[2026-12-16 12:16:24 +0000] [1] [INFO] Using worker: sync
+[2026-12-16 12:16:24 +0000] [10] [INFO] Booting worker with pid: 10
+[2026-12-16 12:16:43 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:16:43 +0000] [32] [INFO] Booting worker with pid: 32
+[2026-12-16 12:16:43 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:16:43 +0000] [38] [INFO] Booting worker with pid: 38
+[2026-12-16 12:16:56 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-16 12:16:56 +0000] [10] [INFO] Worker exiting (pid: 10)
+[2026-12-16 12:16:56 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-16 12:16:56 +0000] [32] [INFO] Worker exiting (pid: 32)
+[2026-12-16 12:17:06 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-16 12:17:29 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:17:29 +0000] [62] [INFO] Booting worker with pid: 62
+[2026-12-16 12:17:41 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:17:41 +0000] [69] [INFO] Booting worker with pid: 69
+[2026-12-16 12:17:49 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:17:49 +0000] [76] [INFO] Booting worker with pid: 76
+[2026-12-16 12:17:49 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:17:49 +0000] [83] [INFO] Booting worker with pid: 83
+[2026-12-16 12:18:30 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-16 12:18:30 +0000] [38] [INFO] Worker exiting (pid: 38)
+[2026-12-16 12:18:30 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-16 12:18:30 +0000] [62] [INFO] Worker exiting (pid: 62)
+[2026-12-16 12:18:30 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-16 12:18:30 +0000] [69] [INFO] Worker exiting (pid: 69)
+[2026-12-16 12:18:30 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-16 12:18:30 +0000] [76] [INFO] Worker exiting (pid: 76)
+[2026-12-16 12:19:03 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:19:03 +0000] [114] [INFO] Booting worker with pid: 114
+[2026-12-16 12:19:04 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:19:04 +0000] [121] [INFO] Booting worker with pid: 121
+[2026-12-16 12:19:04 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:19:04 +0000] [128] [INFO] Booting worker with pid: 128
+[2026-12-16 12:19:04 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:19:04 +0000] [135] [INFO] Booting worker with pid: 135
+[2026-12-16 12:19:24 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-16 12:19:24 +0000] [83] [INFO] Worker exiting (pid: 83)
+[2026-12-16 12:19:24 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-16 12:19:24 +0000] [114] [INFO] Worker exiting (pid: 114)
+[2026-12-16 12:19:24 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-16 12:19:24 +0000] [121] [INFO] Worker exiting (pid: 121)
+[2026-12-16 12:19:24 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-16 12:19:24 +0000] [128] [INFO] Worker exiting (pid: 128)
+[2026-12-16 12:19:57 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:19:57 +0000] [165] [INFO] Booting worker with pid: 165
+[2026-12-16 12:19:57 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:19:57 +0000] [172] [INFO] Booting worker with pid: 172
+[2026-12-16 12:20:07 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-16 12:20:07 +0000] [179] [INFO] Booting worker with pid: 179

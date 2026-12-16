@@ -34,7 +34,7 @@ if Java's heap limit can also be changed while it runs. If this had failed, we w
 **What this does not show.** It was one run of a small test program with one ZGC feature (proactive collection) switched
 off. It proves the mechanism works. It says nothing yet about speed or latency; that is the next knob check.
 
-### Likely questions
+### Likely questions (Java)
 
 **Q1. Why not just change `-Xmx`?**
 `-Xmx` is the hard maximum heap. Java fixes it at start and it can't be changed without a restart. `SoftMaxHeapSize` is a
@@ -64,6 +64,61 @@ target. The article doesn't mention in-place pod resize, a prediction of memory 
 out-of-memory kills, which are our focus. _To do: read the JEP itself before relying on this answer; we have only read
 the article so far._
 
+### Python: changing the number of workers while the app runs (2026-12-16)
+
+**What we did.** We ran a small web app on Gunicorn in a pod with 1 CPU and 1 GiB. Gunicorn has one main process that starts
+**workers**, and each worker is a separate process that answers requests. While requests kept coming, we sent the main
+process the signal `TTIN` (add one worker) or `TTOU` (remove one worker), and resized the pod between 1 CPU / 1 GiB and
+2 CPUs / 2 GiB.
+
+**Why.** For Python the number of workers decides how much CPU and memory the app can use, so it is the knob our agent will turn.
+This had to work without a restart, or the Python part of the agent would not be possible.
+
+**What we saw** ([results](../experiments/results/2026-12-16_python-gunicorn-workers/summary.md)):
+
+| Step | Pod limit | Workers | CPUs used | Memory used |
+|---|---|---|---|---|
+| Start | 1 CPU, 1 GiB | 1 | 0.98 | 282 MiB |
+| Resize the pod up | 2 CPUs, 2 GiB | 1 (not touched) | 0.98 | 281 MiB |
+| Add one worker | 2 CPUs, 2 GiB | 2 | 1.96 | 538 MiB |
+| Add three more | 2 CPUs, 2 GiB | 5 | 2.00 | 1310 MiB |
+
+1. **The knob works live.** Workers came and went with no restart, and all 38,082 requests were answered.
+2. **The extra CPU sat unused until we added a worker.** After the resize Gunicorn still used 1 CPU. The second worker took
+   it to 2 CPUs and about doubled the requests per second (135 to 267).
+3. **More is not always better.** 5 workers on 2 CPUs did no more work than 2, and used more than twice the memory.
+4. **Order matters, in both directions.** Shrinking: remove workers first, then shrink the pod. Growing: grow the pod
+   first, then add workers.
+
+**What this does not show.** It was one run of a small test app that only does CPU work. Apps that mostly wait (for a database,
+for example) can use more workers than CPUs. We haven't measured latency yet.
+
+### Likely questions (Python)
+
+**Q1. Why add workers? Why can't one Python process use both CPUs?**
+Standard Python has a lock called the GIL: only one thread in a process runs Python code at a time. So one worker doing CPU work
+uses at most one CPU, which is what we measured (0.98). More CPUs need more processes. Python also has a "free-threaded"
+build without this lock, officially supported since 3.14, but it is a separate build and we study the standard one (D-014).
+
+**Q2. Gunicorn's documentation says to use (2 × CPU cores) + 1 workers. Why not just do that?**
+Two reasons. Python asks the machine, not the pod: `os.cpu_count()` said 24 in a pod with 1 CPU, so the formula gives 49
+workers. At about 257 MiB for each worker in our test, that is over 12 GiB in a 1 GiB pod. And the number is only set at start, so
+it would not follow a resize anyway. Our agent reads the real limits from the cgroup files instead.
+
+**Q3. What happens if the agent does the steps in the wrong order?**
+Shrinking the pod first is safe but does nothing: Kubernetes refuses to set a memory limit below what is in use, so
+the resize waits until workers are removed. Adding workers before the pod has grown is dangerous. With a 1 GiB limit and 3
+workers, a 4th one went over the limit and the kernel killed the whole pod.
+
+**Q4. Why did one worker too many kill the whole pod, and not just that worker?**
+Kubernetes switches on a kernel setting, `memory.oom.group`, for each container. With it, when the container runs out of memory, the
+kernel kills all its processes together, so an app is never left half dead. For us it means the agent must never add a worker that
+doesn't fit. (Kubernetes has an option to turn this off, `singleProcessOOMKill`; we keep the default.)
+
+**Q5. Do users lose requests when a worker is removed?**
+Not in our run: 0 failed. `TTOU` makes Gunicorn ask its oldest worker to stop, and that worker finishes its current request
+before it exits. Our requests were short (about 7 ms of CPU each); we haven't tested very long ones.
+
 ### Words to know
 - **Heap:** the memory where Java keeps its objects. **Non-heap:** everything else Java uses (compiled code, threads,
   the collector's own data).
@@ -71,3 +126,7 @@ the article so far._
 - **cgroup:** the Linux feature that enforces a pod's limits. `memory.max` is the memory limit, `cpu.max` the CPU limit.
 - **In-place resize:** changing a running pod's CPU and memory without restarting it.
 - **`jcmd`:** the JDK's tool for sending commands to a running Java program.
+- **Worker:** one of Gunicorn's processes that answer requests. The main process starts, stops and replaces them.
+- **Signal:** a tiny message Linux can send to a running process. `TTIN` and `TTOU` are two of them; Gunicorn uses them to
+  mean "one worker more" and "one worker less".
+- **OOM kill:** "out of memory" kill. The kernel ends processes that go over the memory limit.

@@ -1,0 +1,9 @@
+- Commit: 0372c4e9cb57
+- Who / where: laptop
+- Runtime + app: python, worker_probe (each worker holds 250 MiB, requests are pure CPU work); a check, not one of the study's test apps
+- Versions: Python 3.14.11, gunicorn (version 27.0.1)
+- Gunicorn command: /usr/local/bin/python3.14 /usr/local/bin/gunicorn --chdir /src --bind 0.0.0.0:8000 --workers 1 --no-control-socket worker_probe:app 
+- Resize: 1 CPU / 1Gi to 2 CPU / 2Gi and back, twice, in place
+- Load: load_and_sample.py on the laptop, 8 clients that each wait for an answer before the next request
+- Knob setting / policy: worker count changed by hand-written steps with TTIN / TTOU, see events.csv
+- Notes: one run, to check the mechanism; not a performance measurement. Times are Unix seconds.

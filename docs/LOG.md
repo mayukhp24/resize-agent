@@ -14,6 +14,48 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-16: Gunicorn workers change live in a pod, before and after a resize  (Mayukh)
+- **Goal:** check that Gunicorn workers can be added and removed while the pod runs, that this works together with an
+  in-place resize, and whether the order of the two steps matters as it did for Java. Also record what Python sees after
+  a resize. Go / no-go check for the Python part of the agent: **go**.
+- **What we ran:** first by hand, step by step, then `scripts/checks/python-gunicorn/run.sh` at commit `0372c4e`. Python 3.14.11,
+  Gunicorn 27.0.1 (default `sync` workers), pod 1 CPU / 1 GiB, resized to 2 CPU / 2 GiB and back, twice. Each worker holds
+  250 MiB and every request is pure CPU work. 8 clients on the laptop keep the app busy the whole time.
+- **Result:** 12 of 12 checks pass: [`summary.md`](../experiments/results/2026-12-16_python-gunicorn-workers/summary.md).
+
+  | Step | Pod limit | Workers | CPUs used | Memory used | Requests/s |
+  |---|---|---|---|---|---|
+  | Start | 1 CPU, 1 GiB | 1 | 0.98 | 282 MiB | 137 |
+  | Workers added | 1 CPU, 1 GiB | 3 | 1.00 | 795 MiB | 128 |
+  | Workers removed | 1 CPU, 1 GiB | 1 | 0.98 | 281 MiB | 137 |
+  | Pod resized up, workers untouched | 2 CPU, 2 GiB | 1 | 0.98 | 281 MiB | 135 |
+  | One worker added | 2 CPU, 2 GiB | 2 | 1.96 | 538 MiB | 267 |
+  | More workers than CPUs | 2 CPU, 2 GiB | 5 | 2.00 | 1310 MiB | 228 |
+
+  Same container, 0 restarts and 0 failed requests out of 38,082, up to the last step, which breaks the pod on purpose.
+  - **What Python sees:** `os.cpu_count()` and `os.process_cpu_count()` say 24 (the laptop) before and after the resize. Only
+    the cgroup files inside the pod (`cpu.max`, `memory.max`) show the real limits. Gunicorn reads neither.
+  - **Shrinking, pod first:** the resize waited for as long as the workers used more than 1 GiB (the CPU part waited too).
+    It went through 23 s after the workers were removed. Nothing was killed.
+  - **Shrinking, workers first:** the resize went through 22 s after it was asked for. Kubernetes refused it once, although the
+    memory was already free.
+  - **One worker too many:** at 1 GiB with 3 workers, a 4th worker killed the whole pod (`OOMKilled`, exit code 137), not only
+    that worker.
+- **So, does order matter as for Java?** Yes. Shrinking: workers first, then the pod; the other way round nothing happens until
+  workers go. Growing: pod first, then workers; the other way round can kill the pod.
+- **Problem / failure:** (1) `kubectl exec ... -- kill` fails: the slim image has no `kill` program. (2) 3 `TTIN` signals sent at
+  once added only 1 worker: Linux merges identical signals that are still waiting. (3) `TTOU` does nothing when 1 worker is left.
+  (4) A decrease can be refused after the memory is already free. In the Kubernetes 1.37.4 source, the pod's usage comes
+  from cAdvisor, which refreshes every 10 to 15 s, while the container's usage is read live; both must be below the new limit.
+  In one try by hand with an old, low pod reading, the live container reading still blocked an unsafe decrease (12:10:34 UTC in `pod_events.txt`).
+- **Workaround / fix:** (1) use the shell's own `kill`: `sh -c 'kill -TTIN 1'`. (2) Send one signal, wait until the worker
+  count has changed, then send the next. (3) Treat 1 worker as the minimum. (4) Wait for `memory.max` to change, not for the
+  `kubectl patch` to return. The Java check's 24 s wait may partly have had the same cause; not tested.
+- **Limits:** one scripted run of a synthetic app whose requests take about 7 ms of CPU each and nothing else. Requests/s shows how much
+  work got done, not latency. Long requests during a worker removal weren't tested. `pod_events.txt` in the results also lists
+  the pods of the runs by hand and the trial run (before 12:16:22 UTC); the script has since been fixed to list only its own pod.
+- **Next:** Go: check that `GOMAXPROCS` follows a CPU resize and that `GOMEMLIMIT` stays as it was set.
+
 ## 2026-12-16: Java heap knob works live in a pod, before and after a resize  (Mayukh)
 - **Goal:** check that `SoftMaxHeapSize` can be changed while Java runs in a pod, that ZGC obeys it, and that it works
   together with an in-place resize. Also record what the JVM sees after a resize. If this failed, the Java agent had no knob.
