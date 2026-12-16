@@ -29,7 +29,7 @@ def read_log(path):
 
 def percentile(ordered, p):
     """The smallest value that at least p% of the values don't exceed (the same definition wrk2 uses)."""
-    return ordered[max(0, -(-len(ordered) * p // 100) - 1)]
+    return ordered[max(0, int(-(-len(ordered) * p // 100)) - 1)]
 
 
 def main(source, target):

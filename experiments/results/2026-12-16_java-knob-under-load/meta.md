@@ -1,0 +1,10 @@
+- Commit: acf01412fe87
+- Who / where: laptop
+- Runtime + app: java, scripts/checks/java-knob-load/App.java (300 MiB cache, 1 MiB garbage and about 2 ms of CPU per request); not one of the study's test apps
+- JVM: OpenJDK 64-Bit Server VM version 25.0.5.1+2-LTS JDK 25.0.5.1
+- JVM command: jvm_args: -XX:+UseZGC -Xmx2g -XX:SoftMaxHeapSize=1024m -XX:ZUncommitDelay=10 -Dsun.net.httpserver.nodelay=true -Xlog:gc:file=/tmp/gc.log:uptime:filecount=0 
+- Resize: none, 2 CPU / 2Gi
+- Load: wrk 4.0.0-44a94c1+resize-agent.2, 300 and 600 requests/s, 50 connections
+- Clock: governor powersave, power profile performance, max_perf_pct 65
+- Knob setting / policy: SoftMaxHeapSize set live to 512, 768, 1024 and 1536 MiB, orders: 512 768 1024 1536; 768 1536 512 1024; 1024 512 1536 768; 1536 1024 768 512; 
+- Notes: times are Unix seconds. windows.csv lists the measured 60 s of every step.

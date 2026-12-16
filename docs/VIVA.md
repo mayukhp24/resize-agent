@@ -320,7 +320,48 @@ speed or temperature as inputs.
 `max_perf_pct` looks like a file but is a control of the Linux kernel. `echo 65` produces the text, `sudo tee` writes it there as root, and the kernel's Intel driver then never asks the processor for more
 than 65% of its top speed. A pod's `memory.max` works the same way.
 
+### Java heap limit under load: is there anything to gain? (2026-12-16)
+
+**What we did.** We ran a small Java web app in a pod with 2 CPUs and 2 GiB and sent it 300 and then 600 requests per second. While it ran, we changed its heap limit to 512, 768, 1024 and
+1536 MiB, and measured latency and memory at each. We did this four times, with a new pod and another order each time.
+
+**Why.** Our agent will set this limit. If the limit changed nothing, the agent would be pointless, so we tested that first. We wrote down the rule for "yes" or "no" before seeing any number.
+
+**What we saw** ([results](../experiments/results/2026-12-16_java-knob-under-load/summary.md), [all values](RESULTS.md)):
+
+| Heap limit | Memory of the pod | p99 at 600 requests per second |
+|---|---|---|
+| 512 MiB | about 650 MiB | 8.05 ms |
+| 768 MiB | about 880 MiB | 3.99 ms |
+| 1536 MiB | about 1,620 MiB | 3.95 ms |
+
+1. **Too small is slow.** Java has to clean up 12 times a second instead of less than once. That takes CPU, the pod hits its limit of 2 CPUs, and the kernel pauses it for a moment. Requests that arrive then have to wait.
+2. **Too large is a waste.** Above 768 MiB the app didn't get faster, it only used more memory.
+3. **So there is a right size in between**, and it depends on the app and its load. Finding it is the agent's job.
+
+**What this does not show.** That every Java app behaves like this. It was one small test app. At 300 requests per second the limit made no difference to the latency.
+
+### Likely questions (Java heap limit under load)
+
+**Q1. How do you know the difference isn't chance?**
+It went the same way in all four rounds, and it was 6 times as large as the variation between rounds. The order of the limits was different in every round, so warm-up can't explain it. The rule was
+saved in Git before the run.
+
+**Q2. ZGC is known for very short pauses. Why does a small heap make requests slower at all?**
+ZGC does its work while the app runs, so it hardly pauses the app. But the work needs CPU, and the pod has only 2. When app and collector together use them up, the kernel pauses the whole pod. The delay comes
+from the CPU limit, not from ZGC's own pauses.
+
+**Q3. Why is there no difference at 300 requests per second?**
+The pod then uses about 0.7 of its 2 CPUs. There is enough left for the extra cleanups.
+
+**Q4. If 768 MiB is best, why do you need an agent or ML?**
+It's the best of the four for this app at this load. With more live data or more requests the right size moves, and after a resize the pod's memory changes too. A fixed number or a fixed percentage can't follow that.
+
+**Q5. Why does the heap grow to its limit even if the app doesn't need it?**
+Cleaning up costs CPU, so ZGC waits until the heap is nearly full. That is why the memory used doesn't tell us how much the app really needs, and we have to define "need" carefully for the ML.
+
 ### Words to know
+- **Live data:** the objects a program still uses. Cleaning up can't free them, so the heap can't be smaller than that.
 - **Heap:** the memory where Java keeps its objects. **Non-heap:** everything else Java uses (compiled code, threads,
   the collector's own data).
 - **Garbage collector (GC):** the part of Java that frees objects nobody uses any more. **ZGC** is the one we use.

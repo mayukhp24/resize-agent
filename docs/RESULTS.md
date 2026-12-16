@@ -84,3 +84,20 @@ A pod keeps 4 CPUs busy. The table shows how much less work it does when other t
 - **Key finding:** with 12 busy CPUs this laptop can't hold more than about 3.4 GHz, so a faster setting only looks faster while the laptop is quiet.
 - **Full results:** [10-minute test of 70 and 65](../experiments/results/2026-12-16_cpu-speed-limit/summary.md), [short pass over all six](../experiments/results/2026-12-16_cpu-speed-limit-short/summary.md),
   [no limit](../experiments/results/2026-12-16_loadgen-wrk2-full-speed/summary.md) (a different setup: the pod wasn't held on fixed cores).
+
+## Java heap limit under load: does it change speed or memory? (2026-12-16)
+
+**Yes, both, so the Java part goes on (D-019).** A pod with 2 CPUs and 2 GiB, an app with 300 MiB of live data, average of four rounds:
+
+| Heap limit | Share of the pod | Memory of the pod | p99 at 300 requests/s | p99 at 600 requests/s | Cleanups per second at 600 | CPUs used at 600 |
+|---|---|---|---|---|---|---|
+| 512 MiB | 25%, Java's default share | 636 to 658 MiB | 4.05 ms | **8.05 ms** | 12.52 | 1.44 |
+| 768 MiB | 37.5% | 877 to 884 MiB | 4.00 ms | 3.99 ms | 2.44 | 1.32 |
+| 1024 MiB | 50% | 1,120 to 1,132 MiB | 4.00 ms | 3.97 ms | 1.29 | 1.32 |
+| 1536 MiB | 75%, the fixed rule | 1,612 to 1,629 MiB | 4.00 ms | 3.95 ms | 0.65 | 1.31 |
+
+- **Key finding:** too small a heap costs speed, too large a heap only costs memory. 768 MiB was as fast as 1536 MiB with about 745 MiB less.
+- **Why 512 MiB is slow:** Java cleans up more often, the pod runs out of its 2 CPUs for moments, and the kernel makes it wait. 94% of the requests slower than 6 ms came in seconds with such a wait.
+- **At 300 requests per second** there is CPU to spare, so the extra cleanups don't slow anything down.
+- **What this doesn't show:** other apps. This is one small test app, and the point where it gets slow depends on its live data and its load. The p99 difference was 2.3 to 5.2 ms over the four rounds.
+- **Full results:** [summary](../experiments/results/2026-12-16_java-knob-under-load/summary.md)
