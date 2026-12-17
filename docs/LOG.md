@@ -14,6 +14,18 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-18: Measured smoke runs confirm the keyword finder's rates  (Mayukh)
+- **Goal:** check, in measured runs, that the rates set from the laptop tries keep about two thirds of the starting pod's CPUs busy (CHECKLIST phase 4).
+- **What we ran:** Mayukh, in his own terminal at commit `5279d22`, speed limit 65, Firefox closed, 01:07 to 01:28 IST: `scripts/run/run.py` with the six normal-size
+  `scripts/run/configs/smoke-*.toml` (2 → 3 → 2 CPUs, 2 → 3 → 2 GiB; 30 s warmup, 150 s measured). wrk2 rebuilt just before: `resize-agent.3`.
+- **Result:** all six status ok, every check passed, 0 failed requests. Keyword finder, CPU used in the first 50 s at 2 CPUs: Java 63% ([run](../experiments/results/2026-12-18_smoke-keywords-java/meta.md), 335 requests/s),
+  Python 60% ([run](../experiments/results/2026-12-18_smoke-keywords-python/meta.md), 165), Go 64% ([run](../experiments/results/2026-12-18_smoke-keywords-go/meta.md), 535). So the rates hold. The session store needs little CPU, as designed
+  (3 to 11%); its memory follows the data in use ([Java](../experiments/results/2026-12-18_smoke-sessions-java/meta.md), [Python](../experiments/results/2026-12-18_smoke-sessions-python/meta.md), [Go](../experiments/results/2026-12-18_smoke-sessions-go/meta.md)).
+- **Seen:** the Java keyword finder's shrink to 2 CPUs / 2 GiB waited 39.0 s (asked at t = 100.4 s, applied at 139.4 s), with three "cannot decrease memory limits" refusals: the same as in the
+  driver test (37.9 s). No other run waited. Go's GOMAXPROCS followed 2 → 3 → 2 by itself.
+- **Note:** the monitoring pods, Grafana included, were running (the browser was closed). The "AWS-size" rates are still from the tries only.
+- **Next:** the held-out mixed app; then the pilot (phase 5), which needs the core placement decision and the run hygiene list first.
+
 ## 2026-12-17: Test apps written; Gunicorn's slow first worker was our load generator  (Claude, for Mayukh)
 - **Goal:** the study's test apps (CHECKLIST phase 4): a CPU-heavy and a memory-heavy app in Java, Python and Go, run by the run driver. Plan agreed with Mayukh before building;
   Mayukh chose the usual web stacks (Spring Boot, Flask on Gunicorn, Go's standard library). Also find why Gunicorn's first worker was slow (entry below).
