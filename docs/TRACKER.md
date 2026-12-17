@@ -46,5 +46,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-16 | Java heap limit tested under load: it changes both memory and p99 latency, so the Java part goes on (D-019) | Mayukh | [results](../experiments/results/2026-12-16_java-knob-under-load/summary.md) |
 | 2026-12-17 | Tested formulas for Java's heap need on four app versions: a fixed time between cleanups fails; one formula fits all four, to be confirmed | Mayukh | [results](../experiments/results/2026-12-17_java-heap-need/summary.md) |
 | 2026-12-17 | Confirmation run of the heap need formula: not confirmed, 2 of 4 new versions just over the allowed maximum; the normal version's sweet spot repeated exactly | Mayukh | [results](../experiments/results/2026-12-17_java-heap-need-confirm/summary.md) |
+| 2026-12-17 | Deciding run: Java's heap need defined as data in use × (1 + garbage rate × k ÷ (x × CPU left free)), the only candidate right and steady for all four new versions (D-020) | Mayukh | [results](../experiments/results/2026-12-17_java-heap-need-decide/summary.md) |
 
 What comes next is in [STATUS.md](STATUS.md).

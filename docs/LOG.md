@@ -14,6 +14,19 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-17: Heap need decided: the variant with the CPU left free passes  (Mayukh)
+- **Goal:** settle the heap need formula fairly after the near miss below. Mayukh preferred formula 2, which had passed the first run; formula 3 was steadier. So all candidates were tested head to head.
+- **What we ran:** `scripts/checks/java-heap-need/decide.sh` at commit `67bd5d8`, 19:56 to 21:26, speed limit 65, started by Mayukh in their own terminal. Three candidates with their numbers fixed in
+  `decide.py` before the run: formula 2 (x = 1.8%), formula 3 (x = 1.25%), the variant with the CPU left free (x = 3.5%), all with k = 29.6 µs per MiB. Four new versions: 375 MiB of data;
+  1.75 MiB of garbage per request; 1.75 CPUs; 400 MiB of data with 1.25 MiB of garbage and 1.75 CPUs. New second rule: the answer, worked out at each limit separately, may change by at most 25%.
+- **Result:** [summary](../experiments/results/2026-12-17_java-heap-need-decide/summary.md). Sweet spots 704, 640, 640 and 1152 MiB. **Only the variant passed** (right and steady for all four): D-020. Formula 3 was too high for the 1.75 MiB
+  version (840 MiB where 800 was allowed) and too low for the mixed one (998 MiB, slow up to 1024). Formula 2 was steady for none (for example 713 to 1,402 MiB) and right for two.
+  No failed request.
+- **Problem / failure:** in a short check before the run, a version with 2.5 MiB of garbage per request crashed its pod. The reason wasn't recorded; probably out of memory, since the heap may
+  grow to `-Xmx2g` in a 2 GiB pod. It was replaced by 1.75 MiB, whose pod used at most 1,653 MiB in the run.
+- **Limits:** the variant was found after the confirmation run and has passed one run. See D-020.
+- **Next:** a rule for when the app leaves almost no CPU free; then the measurement pipeline and the dataset (labels by D-020).
+
 ## 2026-12-17: Formula 3 not confirmed, by less than 1%  (Mayukh)
 - **Goal:** confirm formula 3 from the run below on app versions it wasn't found on, with k = 29.6 µs per MiB and x = 1.15% fixed in `confirm.py` before the run.
 - **What we ran:** `scripts/checks/java-heap-need/confirm.sh` at commit `167f67e`, 16:10 to 17:41, speed limit 65, started by Mayukh in their own terminal with Firefox closed. Versions: 450 MiB of

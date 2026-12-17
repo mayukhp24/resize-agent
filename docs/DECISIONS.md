@@ -27,7 +27,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Decision:** gradient-boosted trees predict peak heap need and peak non-heap overhead over the next 30 s from 1 row/s samples. ACI (Gibbs & Candès, 2021) adds a margin targeting a 1% miss rate.
 - **Why:** non-heap overhead moves with load, so no fixed ratio is safe; ACI gives a miss-rate guarantee that holds as the workload shifts.
 - **Alternatives considered:** per-run surrogate model predicting p99 for each candidate config (~1,300 rows/language). Kept only as evaluation metrics, not training data.
-- **Status:** active
+- **Status:** active; what "peak heap need" means is defined by D-020
 
 ## D-004: Build our own dataset on the laptop  (2026)
 - **Decision:** ~40–50 runs × 6–10 min at 1 sample/s (~128k–168k rows), on a kind cluster on the laptop. Split by run. Release on Zenodo.
@@ -305,4 +305,30 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
     definition that doesn't depend on the limit in force. To be decided before the data collection (CHECKLIST phase 8).
 - **Limits:** one small test app, one amount of live data, one pod size. `ZUncommitDelay` was 10 s instead of 300 s. The size of the p99 difference is uncertain (2.3 to 5.2 ms over the rounds). Most of
   the variation is at 512 MiB itself (6.17 to 9.16 ms); judged by that alone, the difference is still about 3 times the variation.
+- **Status:** active
+
+## D-020: Java's "heap need" is worked out from the data in use, the garbage rate and the CPU left free  (2026-12-17)
+- **Decision:** the label the Java ML learns (D-003) is defined as
+  `heap need = L × (1 + g × k ÷ (x × S))`, and the heap limit that goes with it is heap need ÷ 0.9.
+  - **L**, data in use (MiB): what ZGC found alive, from its log (old generation at the last major collection + young generation at the current one).
+  - **g**, garbage rate (MiB/s): how fast the young generation fills between two collections, from the same log.
+  - **S**, CPU left free (CPUs): the pod's CPU limit minus the app's own CPU use (the pod's CPU use minus the CPU of ZGC's threads).
+  - **k = 29.6 µs** of CPU per MiB of data in use, per collection, measured on this laptop at speed 65 with JDK 25. **x = 3.5%**.
+  - The label for a second is the highest heap need over the next 30 s; the safety margin still comes from ACI. Everything else in D-003 stands.
+- **Why:** the highest heap use follows the limit in force (D-019). We need the smallest heap that keeps the app fast. A collection costs CPU in proportion to the data in use, and it can only use
+  the CPU the app leaves free. So the heap must hold enough garbage that collections are rare enough for that CPU. All four inputs stay the same whatever heap limit is set.
+- **How chosen** (three runs on 2026-12-17, 12 versions of a test app, 600 requests/s, seven heap limits each, two rounds; LOG.md):
+  1. [First run](../experiments/results/2026-12-17_java-heap-need/summary.md): the rule and both formulas fixed before. Formula 1 (fixed time between collections) failed; formula 2 (measured CPU per collection) passed, but its
+     answer followed the limit in force. Formula 3 (CPU cost from the data in use, all CPUs of the pod) found [afterwards](../experiments/results/2026-12-17_java-heap-need/after_the_run.md).
+  2. [Confirmation run](../experiments/results/2026-12-17_java-heap-need-confirm/summary.md): formula 3 with its numbers fixed was 0.6 and 0.7% above the allowed maximum for 2 of 4 new versions: not confirmed. Looking at both runs
+     [afterwards](../experiments/results/2026-12-17_java-heap-need-confirm/after_the_run.md) gave a slightly higher x for formula 3 and the variant with the CPU left free (this decision).
+  3. [Deciding run](../experiments/results/2026-12-17_java-heap-need-decide/summary.md): all three candidates fixed before the run, four new versions, two rules (right, and steady across heap limits within 25%). **Only this variant passed both
+     for all four.** Formula 3 gave too little heap for the version with 400 MiB of data, more garbage and 1.75 CPUs (998 MiB where 1024 was still slow). Formula 2 wasn't steady
+     (for example 713 to 1,402 MiB for one version).
+- **Alternatives considered:** the highest heap use (D-019); formulas 1, 2 and 3 above; picking the sweet spot by trying limits while the app runs (too slow, and the load changes).
+- **Limits:**
+  - One small test app, one request rate, one laptop. The sweet spots are only known to the nearest limit tried (64 to 128 MiB apart).
+  - k depends on the processor and the JDK: measure it again on AWS (CHECKLIST).
+  - When the app uses nearly all of its CPU, S goes towards 0 and the need grows without end. The feature pipeline needs a rule for that (CHECKLIST).
+  - The variant was found after the confirmation run; it then passed once, on four versions it hadn't seen. The held-out mixed app (D-005) is the real test.
 - **Status:** active

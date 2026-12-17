@@ -122,13 +122,12 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] VIVA.md: the agent's design, and the reason behind each rule
 
 ## 8. Dataset collection (D-004, deliverable 4)
-- [ ] Define "peak heap need" so that it doesn't depend on the heap limit in force. The highest heap use can't be the label: with the same app and load it was about
+- [x] Define "peak heap need" so that it doesn't depend on the heap limit in force. The highest heap use can't be the label: with the same app and load it was about
       460 MiB under a 512 MiB limit and about 1,440 MiB under 1536 MiB, because ZGC fills what it is allowed (D-019). DECISIONS entry.
-      Tested 2026-12-17 (LOG.md): a fixed time between cleanups fails; formula 3 (data in use × (1 + garbage rate × k ÷ (x × CPUs))) fits all four versions, but was found after the run
-- [ ] Confirm formula 3 on app versions it hasn't seen, with k = 29.6 µs per MiB and x = 1.15% fixed before the run. Ran 2026-12-17: not confirmed, 0.6 and 0.7% above the
-      allowed maximum in 2 of 4 versions; the same shape fits all 8 versions with x = 1.17 to 1.34% (LOG.md). Decide with Mayukh how to go on, then D-020
+      Done 2026-12-17 in three runs (LOG.md): data in use × (1 + garbage rate × k ÷ (x × CPU left free)), D-020
+- [ ] Rule for the heap need when the app leaves almost no CPU free: D-020's formula grows without end as that CPU goes towards 0
 - [ ] Dataset loads that change over time (rising, falling, spikes, repeating patterns): with a steady load the next 30 s look like the last 30 s, and the ML has nothing to predict
-- [ ] Measure k (cleanup CPU per MiB of data in use) again on AWS before using formula 3 there: it depends on the processor
+- [ ] Measure k (cleanup CPU per MiB of data in use) again on AWS before using the heap need formula (D-020) there: it depends on the processor
 - [ ] Schema: columns, units, run id, per-runtime columns, and the Java labels (peak heap need and peak non-heap
       overhead over the next 30 s), written down in `ml/`
 - [x] Run count decided: Java about 50 runs, Python and Go about 20–25 each, about 90–100 in total (D-012)

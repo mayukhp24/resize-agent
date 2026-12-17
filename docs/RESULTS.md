@@ -131,3 +131,15 @@ A pod keeps 4 CPUs busy. The table shows how much less work it does when other t
 - Both misses give too much memory, not too little. With x between 1.17 and 1.34% instead of 1.15%, formula 3 is right for all 8 versions of both runs (found afterwards).
 - The first version's sweet spot repeated exactly, so the sweet spots can be measured reliably.
 - **Full results:** [summary](../experiments/results/2026-12-17_java-heap-need-confirm/summary.md), [both runs together](../experiments/results/2026-12-17_java-heap-need-confirm/after_the_run.md)
+
+**Deciding run, same evening: the variant with the CPU left free wins (D-020).** Three candidates, numbers fixed before the run, four new versions. "Steady": its answer changes by at most 25% between heap limits.
+
+| Version | Real sweet spot | Slow at | Formula 2 | Formula 3 | Variant, CPU left free |
+|---|---|---|---|---|---|
+| 375 MiB of data | 704 MiB | 640 | 785, unsteady | 792, right | 794, right |
+| 1.75 MiB of garbage | 640 MiB | 512 | 812, too high, unsteady | 840, too high | 782, right |
+| 1.75 CPUs | 640 MiB | 576 | 703, unsteady | 674, right | 682, right |
+| 400 MiB, 1.25 MiB of garbage, 1.75 CPUs | 1152 MiB | 1024 | 989, too low, unsteady | 998, too low | 1097, right |
+
+- **Heap need = data in use × (1 + garbage rate × 29.6 µs ÷ (3.5% × CPU left free))**; the limit is that ÷ 0.9. CPU left free = the pod's CPU limit minus what the app itself uses.
+- **Full results:** [summary](../experiments/results/2026-12-17_java-heap-need-decide/summary.md)
