@@ -170,7 +170,7 @@ One Gunicorn worker, 30 requests/s, checked on the cloud machine:
 ## Test apps at speed 65: do the request rates fit? (2026-12-18)
 Six measured runs on the laptop, one per app and runtime, at the normal pod size (2 → 3 → 2 CPUs). The aim: the keyword finder keeps about two thirds of the pod's CPUs busy.
 
-| App | Runtime | Requests/s | CPU busy at 2 CPUs | Median p99 latency | Failed requests |
+| App | Runtime | Requests/s | CPU busy, first 50 s at 2 CPUs | Median p99 latency, same 50 s | Failed requests |
 |---|---|---|---|---|---|
 | Keyword finder | Java | 335 | 63% | 5.5 ms | 0 |
 | Keyword finder | Python | 165 | 60% | 9.5 ms | 0 |
