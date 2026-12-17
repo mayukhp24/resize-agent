@@ -35,13 +35,16 @@ Fill in every _TBD_ before the pilot sweep.
 | crictl (cri-tools) | not installed yet | `sudo apt-get install -y --allow-change-held-packages cri-tools` |
 | JDK image | `eclipse-temurin:25.0.5.1_2-jdk-noble` (OpenJDK 25.0.5.1+2-LTS) | Docker Hub, pinned by digest `sha256:0538ad25…c210` in `scripts/checks/java-softmax/pod.yaml` (D-013); pulled straight by containerd |
 | Python image | `python:3.14.11-slim-trixie` | Docker Hub, pinned by digest `sha256:03d49e06…ae2e` in `scripts/checks/python-gunicorn/pod.yaml` (D-014) |
-| Gunicorn | 27.0.1 | PyPI, pinned by hash in the same file; installed when the pod starts, until app images are built |
+| Gunicorn | 27.0.1 | PyPI, pinned by hash in the same file and in `apps/python/requirements.txt`; installed when the pod starts (D-021) |
+| Flask (Python test apps) | 3.1.3, with Werkzeug 3.1.9, Jinja2 3.1.6, click 8.5.1, blinker 1.9.0, itsdangerous 2.2.0, MarkupSafe 3.0.4 | PyPI, every file pinned by hash in `apps/python/requirements.txt`; installed by the pod's init container with `pip --require-hashes` (D-021) |
+| Maven image (builds the Java test apps) | `maven:3.9.16-eclipse-temurin-25-noble` | Docker Hub, pinned by digest `sha256:93b8a14e…0976` in `scripts/run/apps/java-app.yaml`; runs only in the init container (D-021) |
+| Spring Boot (Java test apps) | 4.2.1 (Spring Framework 7.1.1, Tomcat 11.0.30, Jackson 3.1.9) | Maven Central; the versions come from Spring Boot's parent POM in `apps/java/pom.xml`. Open-source support until 31 Dec 2027 |
 | Go image | `golang:1.27.5-trixie` (Go 1.27.5) | Docker Hub, pinned by digest `sha256:0927a69e…5f3c` in `scripts/checks/go-runtime/pod.yaml` (D-015) |
 | Prometheus | 3.13.7 (long-term support) | `quay.io/prometheus/prometheus`, pinned by digest in `manifests/monitoring/` (D-016), as are the next three |
 | cAdvisor | 0.61.1 | `ghcr.io/google/cadvisor`; reads every 0.5 s |
 | node-exporter | 1.13.1 | `quay.io/prometheus/node-exporter` |
 | Grafana | 13.3.3 | `docker.io/grafana/grafana`; live dashboard only |
-| wrk2 | 4.0.0, commit `44a94c1`, with our patches (`resize-agent.2`) | constant-rate load (D-017). Built by `scripts/loadgen/build.sh` with gcc 14.2.0 into `~/.local/bin/wrk2`; `wrk2 -v` shows the version. `wrk2-official` next to it has only the build fix and is used by the check |
+| wrk2 | 4.0.0, commit `44a94c1`, with our patches (`resize-agent.3`, patch 0004 added 2026-12-17) | constant-rate load (D-017). Built by `scripts/loadgen/build.sh` with gcc 14.2.0 into `~/.local/bin/wrk2`; `wrk2 -v` shows the version. `wrk2-official` next to it has only the build fix and is used by the check |
 | Python ML env | _TBD_ | LightGBM / XGBoost, pandas |
 
 Cluster: single-node kubeadm, decided in D-009 and installed on 2026-12-16.
@@ -119,7 +122,11 @@ One run = one config file, through the run driver ([`scripts/run/README.md`](../
 ```bash
 python3 scripts/run/run.py scripts/run/configs/driver-test-java.toml     # ~4 min; also -python, -go
 python3 scripts/run/run.py scripts/run/configs/driver-test-java.toml --try   # quick try at any speed, into ~/resize-agent-logs/tries/
+python3 scripts/run/run.py scripts/run/configs/smoke-keywords-java.toml --try   # a study test app (apps/README.md); also -python, -go, smoke-sessions-*, and -aws-size
 ```
+The test apps are built inside the pod when it starts (D-021). Maven's downloads and Go's build cache stay in `/var/cache/resize-agent` on the laptop,
+so only the first build of each downloads; after changing an app, make one `--try` before measured runs. To start the caches from empty:
+`sudo rm -rf /var/cache/resize-agent` (the next pod creates the folder again).
 
 ## Steps
 _Being written as the week-1 proof of concept is done._
@@ -159,7 +166,7 @@ Needs sudo and is lost at every reboot. With turbo free, a busy pod does about 5
   `sudo bash scripts/cluster/07-speed-limit-test.sh` in a second terminal.
 
 ### Experiments
-1. Deploy test app: _TBD_
+1. Deploy test app: through the run driver (above); the apps are in `apps/`
 2. Resize in place: `kubectl patch pod <pod> --subresource resize --patch '...'`
 3. Start load: `scripts/loadgen/load.sh` (above)
 4. Start sampler: `python3 scripts/monitoring/cgroup_sampler.py --pod <pod> --out <run folder>/cgroup.csv` (stops when the container ends)

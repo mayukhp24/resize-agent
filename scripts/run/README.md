@@ -67,7 +67,7 @@ Every mistake in a config is reported at once, before anything starts. Unknown f
 | `events.csv` | Every driver event to the millisecond (Unix time), with the knob value read back |
 | `checks.md` | The checks of this run |
 | `config.toml`, `run.log` | The config as used, and everything the driver printed |
-| `raw/` | Each source as it was recorded: `cgroup.csv`, `host.csv`, `load_1s.csv`, `load_requests.csv.gz` (one line per request), `load.txt`, `app.log`, Java `gc.log.gz` and `gc_cpu.csv`, Python `workers.csv`, `pod.yaml` (the filled-in template), `pod_start.yaml`, `pod_end.json`, `pod_events.*`, `run.json` |
+| `raw/` | Each source as it was recorded: `cgroup.csv`, `host.csv`, `load_1s.csv`, `load_requests.csv.gz` (one line per request), `load.txt`, `app.log`, Java `gc.log.gz` and `gc_cpu.csv`, Python `workers.csv`, `pod.yaml` (the filled-in template), `pod_start.yaml`, `pod_end.json`, `pod_events.*`, `run.json`; the log of each init container (`build.log` for Java and Go, `install.log` for Python: versions and the SHA-256 of what was built, D-021) |
 
 ## run.csv columns
 
@@ -96,7 +96,7 @@ a request in the second it was *due* (D-017), so its second S becomes row S+1.
 | `gc_cycles` | count | Java GC log | Cleanups that finished in this second |
 | `gc_live_mib`, `gc_garbage_mib_s` | MiB, MiB/s | Java GC log | Data in use (L) and garbage rate (g) of D-020, from the cleanups finished by E; g is from the latest gap between two cleanups, not smoothed |
 | `workers`, `workers_rss_mib`, `worker_rss_max_mib`, `main_rss_mib` | count, MiB | Python, /proc | Gunicorn workers, their memory together, the largest one, the main process (resident memory, so shared pages count in each) |
-| `app_*` | as printed | the app | The rows the app prints itself once a second (Java test app: heap peak and committed, GC cycles, requests; Go: GOMAXPROCS, GOMEMLIMIT, GOGC, heap and memory peaks, GC cycles and CPU) |
+| `app_*` | as printed | the app | The rows the app prints itself once a second (Java: heap peak and committed, non-heap memory, threads, ZGC cycles and pauses, requests; Go: GOMAXPROCS, GOMEMLIMIT, GOGC, heap and memory peaks, data in use, GC cycles and CPU, requests). The columns are listed in `apps/README.md` |
 
 D-020's third input, the CPU left free, is `cpu_limit_cores − (cpu_used_cores − gc_cpu_cores)`. The label itself (the highest
 heap need over the next 30 s) is made by the ML pipeline from these columns, not here.
@@ -121,7 +121,12 @@ Not here yet: the comparison of the cgroup sampler with Prometheus (CHECKLIST ph
 - If the app prints its own per-second rows: a header line starting with `time,` (or `row,time,`), then one line a second, printed just after
   the full second it describes (as `scripts/checks/java-knob-load/App.java` does).
 - Java: ZGC with `-Xlog:gc*:file=/tmp/gc.log:timemillis:filecount=0`. Go: the `/set?memlimit=` hook, and nothing may set `GOMAXPROCS` (D-015).
+- If the app is built in the pod (D-021, as `apps/` are): an init container that uses `@CPU@` and `@MEMORY@` for its requests and limits too (otherwise the pod
+  isn't Guaranteed), caches under the `hostPath` `/var/cache/resize-agent`, and prints the SHA-256 of what it built. The driver saves its log as `raw/<name>.log`
+  and waits up to 10 minutes for the pod, so a first build with nothing cached fits.
 
 ## Not in this version
 Loads that change during a run (CHECKLIST phase 8), restart-based resize (a baseline, phase 6), the agent (phase 7), and the Prometheus comparison.
-The test configs in `configs/` use the apps of the earlier checks, because the study's test apps (phase 4) aren't written yet.
+**Configs.** `driver-test-*.toml` use the apps of the earlier checks (`scripts/checks/`). `smoke-<app>-<runtime>.toml` use the study's test apps (`apps/`):
+150 s, one resize up at 50 s and one back down at 100 s, with a knob change each time; `-aws-size` for the "AWS-size" pod (D-011). Their rates
+are first guesses, to be set at speed 65 (CHECKLIST phase 4).

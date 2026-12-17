@@ -39,7 +39,7 @@ They are written the way real services do this work in each language (a ranking 
   (threads, keep-alive, no virtual threads).
 - **Python** (`apps/python/`): `testapp.py` is the Flask app, Gunicorn's main process is process 1, so the driver's `TTIN` / `TTOU` reach it. No `--preload`:
   every worker builds its own documents or keeps its own sessions, as an in-process cache does. So each keywords worker holds a full copy of the
-  documents, and a worker added by `TTIN` needs a few seconds to build it before it answers (4.5 s with 2 CPUs in the cloud check). Sessions are split
+  documents, and a worker added by `TTIN` needs a few seconds to build it before it answers (4.8 s in a 2-CPU pod in the [cloud check](../experiments/results/2026-12-17_test-apps-same-answers/keywords_python_app.log)). Sessions are split
   over the workers: with more workers, each holds a smaller share.
 - **Go** (`apps/go/`): `go.mod` says `go 1.27`, nothing sets `GOMAXPROCS` (D-015). `/set?memlimit=<bytes>|off` calls `debug.SetMemoryLimit` and
   `/set?gogc=<percent>|off` calls `debug.SetGCPercent`; `/set` alone reports `GOMAXPROCS=… GOMEMLIMIT=… GOGC=…`. The driver and the agent change the

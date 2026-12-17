@@ -143,3 +143,26 @@ A pod keeps 4 CPUs busy. The table shows how much less work it does when other t
 
 - **Heap need = data in use × (1 + garbage rate × 29.6 µs ÷ (3.5% × CPU left free))**; the limit is that ÷ 0.9. CPU left free = the pod's CPU limit minus what the app itself uses.
 - **Full results:** [summary](../experiments/results/2026-12-17_java-heap-need-decide/summary.md)
+
+## Test apps: do the Java, Python and Go versions do the same work? (2026-12-17)
+Two apps, each written in all three languages ([apps](../apps/README.md)): a keyword finder (CPU-heavy) and a session store (memory-heavy). Checked on the cloud machine, not the laptop.
+
+| App | Same requests sent to all three | Same answer in all three |
+|---|---|---|
+| Keyword finder | 1000 | 1000 |
+| Session store | 1000 | 1000 |
+
+- The Java program built inside the pod is byte for byte the same as one built outside it, so every run can show exactly what ran.
+- **Full results:** [same answers](../experiments/results/2026-12-17_test-apps-same-answers/meta.md)
+
+## Gunicorn's slow first worker: found and fixed (2026-12-17)
+The cause was our load generator, not Gunicorn: it opened each new connection before its request was due, and a Gunicorn worker waits on such a connection. Fixed in wrk2 (patch 0004).
+One Gunicorn worker, 30 requests/s, checked on the cloud machine:
+
+| Test | Before the fix (median) | After the fix (median) |
+|---|---|---|
+| First worker alone | 132.3 ms | 9.2 ms |
+| Two workers | 10.1 ms | 8.2 ms |
+| Worker added by `TTIN`, alone | 8.8 ms (fresh load: 128.3 ms) | 8.6 ms |
+
+- **Full results:** [summary](../experiments/results/2026-12-17_gunicorn-wait/summary.md)
