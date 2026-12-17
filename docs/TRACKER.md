@@ -45,5 +45,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-16 | Processor speed limit for measured runs chosen by test: 65%, the highest that keeps a busy pod steady (D-018) | Mayukh | [results](../experiments/results/2026-12-16_cpu-speed-limit/summary.md) |
 | 2026-12-16 | Java heap limit tested under load: it changes both memory and p99 latency, so the Java part goes on (D-019) | Mayukh | [results](../experiments/results/2026-12-16_java-knob-under-load/summary.md) |
 | 2026-12-17 | Tested formulas for Java's heap need on four app versions: a fixed time between cleanups fails; one formula fits all four, to be confirmed | Mayukh | [results](../experiments/results/2026-12-17_java-heap-need/summary.md) |
+| 2026-12-17 | Confirmation run of the heap need formula: not confirmed, 2 of 4 new versions just over the allowed maximum; the normal version's sweet spot repeated exactly | Mayukh | [results](../experiments/results/2026-12-17_java-heap-need-confirm/summary.md) |
 
 What comes next is in [STATUS.md](STATUS.md).

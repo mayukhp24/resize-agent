@@ -14,6 +14,21 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-17: Formula 3 not confirmed, by less than 1%  (Mayukh)
+- **Goal:** confirm formula 3 from the run below on app versions it wasn't found on, with k = 29.6 µs per MiB and x = 1.15% fixed in `confirm.py` before the run.
+- **What we ran:** `scripts/checks/java-heap-need/confirm.sh` at commit `167f67e`, 16:10 to 17:41, speed limit 65, started by Mayukh in their own terminal with Firefox closed. Versions: 450 MiB of
+  data; 1.5 MiB of garbage per request; 450 MiB of data with 1.5 CPUs; and the first version again. Seven limits each, two rounds.
+- **Result:** **not confirmed** ([summary](../experiments/results/2026-12-17_java-heap-need-confirm/summary.md), [both runs together](../experiments/results/2026-12-17_java-heap-need-confirm/after_the_run.md)). Sweet spots 1024, 640, 896 and 576 MiB. Formula 3 was right for the 450 MiB version
+  (982 MiB) and the first version (658), and too high for the other two: 805 MiB where 800 was allowed, 1127 where 1120 was. Both misses mean too much memory, not too little.
+  The first version's sweet spot repeated exactly (576 MiB, slow at 512), so the open Firefox tab in the first run made no difference. No failed request.
+- **Problem / failure:** (1) A version with 1 CPU was planned. In two short tries at speed 65 (8 and then 3 reads per request) it was slow even at 1536 MiB (p99 15.6 and 12.4 ms), so its sweet
+  spot couldn't be measured; it was replaced by 450 MiB with 1.5 CPUs. The 450 MiB with 1.5 CPUs version also needed fewer reads (4 instead of 6: p99 16.5 ms at 1536 MiB with 6).
+  (2) A look at the data with a scratch script ran `summarize.py` on the confirmation folder, which overwrote its `summary.md`. Restored by running `confirm.py` again; it matches what the run printed.
+- **Workaround / fix:** looked at after the run, so not a test: the shape of formula 3 is right for all 8 versions of both runs with x = 1.17 to 1.34% (1.15 was just below that range). A variant that
+  counts only the CPU the app leaves over fits all 8 with x = 3.08 to 3.98%, a slightly wider range.
+- **Limits:** the sweet spots are only known to the nearest limit tried (64 to 128 MiB apart). One test app, one load, one laptop.
+- **Next:** Mayukh decides how to go on (adopt formula 3 with x from all 8 versions, or another run), then D-020.
+
 ## 2026-12-17: Which formula gives Java's heap need? A fixed cleanup interval fails  (Mayukh)
 - **Goal:** a definition of "peak heap need" for the ML that doesn't follow the heap limit in force (D-019). It should find the sweet spot: the smallest limit as fast as a large one.
 - **What we ran:** `scripts/checks/java-heap-need/run.sh` at commit `996be16`, 14:23 to 15:54, speed limit 65, started by Mayukh in their own terminal. Four versions of the test app at 600 requests/s:
