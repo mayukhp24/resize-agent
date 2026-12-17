@@ -1,0 +1,43 @@
+# Short test of the run driver with Java (about 4 minutes in all). Uses the app of the heap limit checks, not one of the study's test apps.
+#   python3 scripts/run/run.py scripts/run/configs/driver-test-java.toml
+# Fields: scripts/run/README.md.
+name = "driver-test-java"
+runtime = "java"
+warmup_s = 30
+duration_s = 150
+notes = "Test of the run driver: one resize up with the heap limit at 75% of the new memory, one back down. Not a study run."
+
+[app]
+pod = "scripts/run/apps/java-knob-load.yaml"
+files = ["scripts/checks/java-knob-load/App.java"]
+port = 8080
+path = "/"
+# App args: cache MiB, garbage KiB per request, read passes (the "base" version of the heap need runs). ZUncommitDelay as in those runs.
+vars = {MAIN = "App", ARGS = "300 1024 8", UNCOMMIT_DELAY = "10"}
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"      # as in the heap need runs; the largest CPU limit below is 3, so 4 cores are enough
+
+[start]
+xmx = "3Gi"            # the resize ceiling (D-002)
+softmax = "1Gi"
+
+[load]
+rate = 600
+connections = 50
+
+# Grow: the driver resizes the pod first, waits until the kernel shows the new limits, then sets the heap limit.
+[[event]]
+at_s = 50
+cpu = "3"
+memory = "3Gi"
+knob_share = 0.75
+
+# Shrink: the driver sets the heap limit first, then resizes the pod.
+[[event]]
+at_s = 100
+cpu = "2"
+memory = "2Gi"
+knob = "1Gi"

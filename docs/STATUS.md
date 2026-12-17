@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-17 by Mayukh (Java's heap need defined and tested in three runs, D-020)
+**Last updated:** 2026-12-17 by Mayukh (run driver built and tested on all three runtimes)
 
 ## Where we are
 - Zeroth review: done.
@@ -30,6 +30,9 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
 - Load generator works (D-017): wrk2 with small fixes, on the laptop itself. Rate exact up to 5,000 requests/s, p99 within 1% of the arithmetic after a 1 s freeze
   ([results](../experiments/results/2026-12-16_loadgen-wrk2-2/summary.md)). Found on the way: with turbo free, a busy pod does about 5% less work whenever other cores wake up.
 - **Measured runs need the processor speed limit at 65%** (D-018; sudo, lost at reboot; command in SETUP.md). It keeps a busy pod's speed steady to 0.3% whatever else runs.
+- **Run driver** (2026-12-17, [how it works](../scripts/run/README.md)): one config file does a whole run for Java, Python or Go and writes `meta.md` and one row per second (`run.csv`)
+  with the resizes and knob changes marked. Three measured test runs passed every check. Seen on the way ([LOG.md](LOG.md)): a Java memory decrease waited 37.9 s for the kubelet;
+  Gunicorn's first worker answers about 12 times slower than later ones (to explain before the Python runs).
 - Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring, the load generator, the speed limit and the Java heap limit under load so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 

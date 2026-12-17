@@ -1,0 +1,40 @@
+# Short test of the run driver with Go (about 4 minutes in all). Uses the app of the Go check, not one of the study's test apps.
+#   python3 scripts/run/run.py scripts/run/configs/driver-test-go.toml
+# That app has one address, /set: without settings it only reports Go's state, so the load just asks for that. Fields: scripts/run/README.md.
+name = "driver-test-go"
+runtime = "go"
+warmup_s = 30
+duration_s = 150
+notes = "Test of the run driver: one resize past 2 CPUs with the memory limit at 75% of the new memory, one back down. Not a study run."
+
+[app]
+pod = "scripts/run/apps/go-runtime-probe.yaml"
+files = ["scripts/checks/go-runtime/main.go", "scripts/checks/go-runtime/go.mod"]
+port = 8080
+path = "/set"
+setup = ["/set?cpu=1&live=200&rate=100"]   # keep 1 CPU busy and 200 MiB alive, and make 100 MiB of garbage a second
+
+[pod]
+cpu = "2"
+memory = "1Gi"
+cores = "0,2,4,6"      # GOMAXPROCS only changes past 2 CPUs (LOG 2026-12-16); 4 cores leave room for the resize to 4
+
+[start]
+gomemlimit = "768Mi"
+gogc = "100"
+
+[load]
+rate = 200
+connections = 20
+
+[[event]]
+at_s = 50
+cpu = "4"
+memory = "2Gi"
+knob_share = 0.75
+
+[[event]]
+at_s = 100
+cpu = "2"
+memory = "1Gi"
+knob = "768Mi"

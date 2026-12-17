@@ -14,27 +14,32 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
-## 2026-12-17: Run driver built and tried on Java, Python and Go  (Mayukh)
+## 2026-12-17: Run driver built; three measured test runs pass every check  (Mayukh)
 - **Goal:** one command that does a whole run from one config file, the same for all three runtimes (CHECKLIST phase 3), so the dataset runs are all made the same way.
   Plan agreed with Mayukh before building: config fields, the per-second CSV's columns, and which earlier scripts are reused.
-- **What we ran:** `scripts/run/run.py` with `scripts/run/configs/driver-test-{java,python,go}.toml`, `--try` (speed limit 100, so not measured runs; folders in
-  `~/resize-agent-logs/tries/`, not in git), 21:59 to 22:14, by Claude on the laptop. Each: 30 s warmup, 150 s measured, one resize up with a knob change and one back down.
-- **Result:** all three ran end to end. Every measured second had a cgroup sample, a wrk2 row and a laptop sample; the events land in the right rows; the knob was read back after every change
-  (Java `SoftMaxHeapSize`, Python workers, Go `GOMEMLIMIT` through the app's hook). Go's own GOMAXPROCS followed the resize to 4 CPUs within a second, as in D-015.
-  Numbers will come from the measured test runs at speed 65 (next).
+- **What we ran:** first short tries by Claude (`--try`, speed limit 100, 21:59 to 22:14; folders in `~/resize-agent-logs/tries/`, not in git), then the measured test runs, started by
+  Mayukh in their own terminal with Firefox closed: `scripts/run/run.py` with `scripts/run/configs/driver-test-{java,python,go}.toml` at commit `af08f5a`, speed limit 65, 22:41 to 22:54.
+  Each: 30 s warmup, 150 s measured, at t = 50 s one resize up with a knob change, at t = 100 s one back down. The apps are those of the earlier checks, not the study's test apps.
+- **Result:** [Java](../experiments/results/2026-12-17_driver-test-java/meta.md), [Python](../experiments/results/2026-12-17_driver-test-python/meta.md),
+  [Go](../experiments/results/2026-12-17_driver-test-go/meta.md): status ok, every check passed in all three. 150 of 150 measured seconds from every sampler and from wrk2, cgroup samples
+  at most 0.4 ms late, speed limit 65 in every second, no failed or unanswered request, no OOM kill. Every knob change was read back as asked. Resizes up reached the kernel at the driver's first
+  look, within 0.1 s of asking (it looks every 0.1 s), in all three runs, and so did the shrinks of Python and Go.
 - **Reused:** `scripts/loadgen/load.sh`, `cgroup_sampler.py`, the GC CPU reader (moved from `scripts/checks/java-heap-need/` to `scripts/monitoring/gc_cpu.py`) and the GC log reader (moved out of the
   heap need `summarize.py` into `scripts/monitoring/zgc_log.py`; `summarize.py` gives exactly the same summary as before on the first heap need run's data).
 - **Problem / failure:** (1) A try stopped on purpose after 40 s left its pod behind: the stop also closed the terminal's output, and the driver's next message to the screen ended the clean-up.
   Fixed: messages to a closed screen are skipped (run.log still gets them), a closed terminal counts as a stop, and a second stop is ignored during the few seconds of clean-up. The repeat test removed the pod.
   (2) Kubernetes keeps its events' times only to the whole second; the kubelet's resize events are put at the end of their second.
-- **Seen on the way (tries only, to be confirmed by measured runs):**
-  - Java: the memory decrease from 3 to 2 GiB reached the kernel well after it was asked (`resize asked` to `memory limit applied` in `events.csv`). The kubelet refused it while the pod used more
-    than 2 GiB (ZGC gives memory back only after `ZUncommitDelay`), and its next try still used an older, higher reading. The CPU decrease asked in the same patch waited with it.
-    For the agent (phase 7): shrink CPU and memory in separate patches, and expect a wait.
-  - Python: Gunicorn's first worker answered much more slowly than the workers added later by `TTIN`, with the same CPU use per request; after the first worker was removed the single new
-    worker was fast. Not explained yet; to look at if the measured test run shows it again (D-017 noted that wrk2 hadn't been tried with Gunicorn).
+- **Seen in the measured runs** (the same as in the tries):
+  - **Java, memory decrease:** asked at t = 100.5 s (after the heap limit was lowered from 2304 to 1024 MiB at t = 100.4), it reached the kernel only at t = 138.4: **37.9 s later**.
+    The kubelet refused it twice ("cannot decrease memory limits", reported use 2383 and then 2431 MiB, above the new 2048). The pod's memory stayed at about 2431 MiB until t = 120 and was
+    below 2048 MiB from t = 124, about when the kubelet's second try still read 2431, so that reading was older. The CPU decrease asked in the same patch waited with it, 37.9 s at 3 CPUs.
+    For the agent (phase 7): shrink CPU in its own patch, and expect a memory decrease to wait for the runtime to give memory back and for the kubelet's next try.
+  - **Python, first worker:** with Gunicorn's first worker, a request's answer came 131 ms after it was sent (median); with the workers added later by `TTIN`, 10.6 ms, also after the first
+    worker was removed and only one new worker was left. The pod's CPU use was the same in all three phases (0.31 CPUs), so the first worker wasn't working more, it was waiting. Not explained
+    yet; it would distort every Python run (new CHECKLIST step). First run of wrk2 against Gunicorn (D-017): otherwise no problem, 0 failed requests.
+  - **Go:** GOMAXPROCS followed the CPU limit by itself, 0.90 s after the new limit appeared in the pod on the way up (2 to 4) and 0.24 s on the way down, as in D-015. The memory limit changed through the app's hook in the same second.
   - The Go check app prints its per-second rows on its own ticker, not on the full second, so its `app_*` values can be up to a second later than the row's time. The study's Go apps must print on the full second.
-- **Next:** Mayukh runs the three test configs at speed 65 (about 4 minutes each); the results go into the same PR, with the CHECKLIST ticks.
+- **Next:** the run driver is ready for the pilot (CHECKLIST phase 5) once the study's test apps exist (phase 4). Before Python runs: find the cause of the slow first worker.
 
 ## 2026-12-17: Heap need decided: the variant with the CPU left free passes  (Mayukh)
 - **Goal:** settle the heap need formula fairly after the near miss below. Mayukh preferred formula 2, which had passed the first run; formula 3 was steadier. So all candidates were tested head to head.

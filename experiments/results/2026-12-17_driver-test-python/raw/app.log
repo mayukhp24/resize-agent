@@ -1,0 +1,8 @@
+[2026-12-17 17:17:12 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-17 17:17:12 +0000] [1] [INFO] Listening at: http://0.0.0.0:8000 (1)
+[2026-12-17 17:17:12 +0000] [1] [INFO] Using worker: sync
+[2026-12-17 17:17:12 +0000] [10] [INFO] Booting worker with pid: 10
+[2026-12-17 17:18:36 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-17 17:18:36 +0000] [17] [INFO] Booting worker with pid: 17
+[2026-12-17 17:19:26 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-17 17:19:26 +0000] [10] [INFO] Worker exiting (pid: 10)

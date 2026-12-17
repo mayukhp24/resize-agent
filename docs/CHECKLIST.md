@@ -57,14 +57,17 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Decide where test pods and monitoring run across the 8 performance and 8 efficiency cores (D-009 "later"). The load generator is
       decided: on the laptop itself, CPUs 16 to 19 (D-017). CPUs 8 to 11 are about 4% faster than the other performance cores, so compared pods need the same cores (D-018)
 - [x] Choose the processor speed limit for measured runs: 65%, the highest that keeps a busy pod steady whatever else runs (D-018)
-- [ ] Log CPU frequency and temperature during runs, and let the run driver refuse to start unless the speed limit is 65 and the power profile is `performance`
+- [x] Log CPU frequency and temperature during runs, and let the run driver refuse to start unless the speed limit is 65 and the power profile is `performance`
+      (`scripts/monitoring/host_sampler.py`, `scripts/run/run.py`)
 - [ ] Decide where the raw request logs of long runs are kept (zipped, about 6 MB for 10 minutes at 1,000 requests/s): git gets the per-second files either way
 - [ ] Run hygiene list, checked before every measured run: browser and other apps closed, on the charger, same power
       profile, no other test pods, Remote Control idle
-- [ ] Run driver: one config file deploys the app, starts load and sampling, resizes at a set time, applies the policy, collects, tears down
-- [ ] Each run writes `experiments/results/<date>_<name>/` with `meta.md` naming the commit, and one merged 1 s CSV
-- [ ] Resize events and knob changes logged with timestamps in the same CSV
-- [ ] Checks on every run: missing seconds, sample age, sampler vs Prometheus agreement
+- [x] Run driver: one config file deploys the app, starts load and sampling, resizes at a set time, applies the policy, collects, tears down (`scripts/run/`).
+      Policy for now: knob values, or a share of the new memory limit, at set times; the agent plugs in later (phase 7)
+- [x] Each run writes `experiments/results/<date>_<name>/` with `meta.md` naming the commit, and one merged 1 s CSV (`run.csv`)
+- [x] Resize events and knob changes logged with timestamps in the same CSV (and to the millisecond in `events.csv`; the kubelet's own resize events too)
+- [x] Checks on every run: missing seconds, sample age, speed limit held, pod survived (`scripts/run/merge.py`)
+- [ ] Checks on every run: the cgroup sampler against Prometheus (still to add to `merge.py`)
 - [ ] Measure the overhead of the monitoring stack itself next to a test pod: does the pod get less work done? (Its own use is known: 0.07 CPUs, about 410 MiB; LOG 2026-12-16)
 - [ ] Grafana dashboard to watch runs live (kept off during measured runs if its overhead shows up). First version done: pod CPU and memory against
       the limits, throttling, pressure, clock speed, temperature. Still to add: heap, GC, workers
@@ -73,8 +76,11 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 ## 4. Test apps (D-005)
 - [ ] Java (Spring Boot): a CPU-heavy app and a memory-heavy app
 - [ ] Python (Gunicorn): a CPU-heavy app and a memory-heavy app
+- [ ] Python: find out why Gunicorn's first worker answers in about 131 ms and the workers added by `TTIN` in about 11 ms, with the same CPU use per request
+      ([driver test](../experiments/results/2026-12-17_driver-test-python/meta.md), LOG 2026-12-17). It would distort every Python run, so before the Python pilot
 - [ ] Go: a CPU-heavy app and a memory-heavy app. `go.mod` must say Go 1.25 or newer, and nothing may set `GOMAXPROCS`, or Go stops
-      following the CPU limit (D-015); include the memory-limit hook
+      following the CPU limit (D-015); include the memory-limit hook (`/set?memlimit=`, as the run driver expects)
+- [ ] Every test app that prints its own per-second rows prints them just after the full second (the Go check app's ticker doesn't, so its rows can be a second late; `scripts/run/README.md`)
 - [ ] Mixed CPU+memory app for each of Java, Python and Go: written and smoke-tested only. No data, tuning or
       feature choices from it until the final evaluation (D-005)
 - [ ] Pod manifests: explicit CPU and memory limits, explicit worker counts, `resizePolicy` per resource (D-011), plus "AWS-size" variants
@@ -112,6 +118,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
       resize the agent updates `GOMEMLIMIT`, which a running process can only change from inside
       (`debug.SetMemoryLimit`), so the Go apps need a small hook for it. First decide `GOGC`: with the default 100, Go may leave new
       memory unused however high the limit is; with it off, a limit set too high gets the pod killed (D-015); DECISIONS entry
+- [ ] Send a CPU decrease in its own patch: asked together with a memory decrease, it waited 37.9 s with it while the kubelet refused the memory part
+      ("cannot decrease memory limits", [driver test](../experiments/results/2026-12-17_driver-test-java/meta.md), LOG 2026-12-17)
 - [ ] Safety: bounds, rate limit, every action logged. Order of steps: on a decrease the runtime shrinks first, then the pod;
       on an increase the pod grows first, then the runtime. Wait until `memory.max` has really changed: Kubernetes took up to
       23 s to apply a decrease, even in the right order (LOG 2026-12-16). Java: send the

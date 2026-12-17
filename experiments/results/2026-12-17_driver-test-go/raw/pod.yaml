@@ -1,0 +1,48 @@
+# Pod template of the run driver (scripts/run/run.py) for the Go app of the Go check, scripts/checks/go-runtime/main.go.
+# Not one of the study's test apps (CHECKLIST phase 4); used to try the driver. The driver fills in every placeholder from the run's config:
+#   POD, CPU, MEMORY, PORT, PIN (taskset prefix, or nothing), GOMEMLIMIT and GOGC.
+# The init container compiles main.go and go.mod from a ConfigMap, so no image has to be built and the compiler's memory isn't counted
+# in the app's container. Nothing sets GOMAXPROCS: Go must keep following the CPU limit by itself (D-015).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "run-go"
+  labels: {app: "run-go", part-of: run-driver}
+spec:
+  terminationGracePeriodSeconds: 0
+  restartPolicy: Never          # if the app dies (OOM kill), the run must show it, not hide it with a restart
+  initContainers:
+    - name: build
+      image: docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
+      command: [sh, -c, "mkdir /build && cp /src/* /build/ && cd /build && go build -o /app/probe . && go version /app/probe"]
+      env:
+        - {name: CGO_ENABLED, value: "0"}
+      volumeMounts:
+        - {name: src, mountPath: /src}
+        - {name: app, mountPath: /app}
+      resources:
+        requests: {cpu: "2", memory: "1Gi"}
+        limits: {cpu: "2", memory: "1Gi"}
+  containers:
+    - name: app
+      image: docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
+      command: [sh, -c, "exec taskset -c 0,2,4,6 /app/probe"]
+      env:
+        - {name: GOMEMLIMIT, value: "805306368"}
+        - {name: GOGC, value: "100"}
+      ports:
+        - containerPort: 8080
+      volumeMounts:
+        - {name: app, mountPath: /app}
+      resizePolicy:
+        - {resourceName: cpu, restartPolicy: NotRequired}
+        - {resourceName: memory, restartPolicy: NotRequired}
+      resources:
+        requests: {cpu: "2", memory: "1Gi"}
+        limits: {cpu: "2", memory: "1Gi"}
+  volumes:
+    - name: src
+      configMap:
+        name: "run-go-src"
+    - name: app
+      emptyDir: {}

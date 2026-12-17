@@ -470,7 +470,20 @@ what was done. It is also what the ML learns from: `run.csv` has one row per sec
 6. At the end it collects the logs and removes the app, also if something failed or someone pressed Ctrl-C.
 7. It merges everything into `run.csv`, checks the run (no missing second, samples on time, speed limit held), and writes `meta.md` with the commit.
 
-**What we saw.** All three runtimes ran end to end in short tries. The numbers come from the measured test runs at speed 65, added here once they are done.
+**What we saw** in three test runs at speed 65 ([Java](../experiments/results/2026-12-17_driver-test-java/meta.md), [Python](../experiments/results/2026-12-17_driver-test-python/meta.md),
+[Go](../experiments/results/2026-12-17_driver-test-go/meta.md)), each 150 s measured with one resize up and one down:
+
+| Check | Java | Python | Go |
+|---|---|---|---|
+| Measured seconds with every recorder and wrk2 | 150 of 150 | 150 of 150 | 150 of 150 |
+| Latest kernel sample | 0.3 ms | 0.3 ms | 0.4 ms |
+| Speed limit 65 in every second | yes | yes | yes |
+| Failed requests, OOM kills | 0, 0 | 0, 0 | 0, 0 |
+
+Two things the runs showed on the way, which is what a good measurement tool should do:
+1. **A memory decrease can take long.** Java's pod was shrunk from 3 to 2 GiB right after its heap limit was lowered. Kubernetes refused the decrease twice, because the pod still used
+   more than 2 GiB: Java gives memory back only some seconds after it stops needing it. The decrease arrived 37.9 s after it was asked, and the CPU decrease in the same request waited with it.
+2. **Gunicorn's first worker was slow.** It answered in about 131 ms, the workers added later in about 11 ms, with the same CPU per request. We don't know why yet, and must find out before the Python runs.
 
 ### Likely questions (run driver)
 
@@ -498,3 +511,7 @@ If one is missing, the run is marked failed.
 **Q6. Why are clock speed and temperature recorded if they aren't used by the ML?**
 To check the run: they show that the laptop really ran at the fixed speed. They aren't features, because they describe this laptop, and the model has to work
 on AWS too.
+
+**Q7. Your Java memory decrease took 38 seconds. Is that a problem of your tool?**
+No, the tool only records it: Kubernetes refused the decrease while the pod still used more than the new limit, and tried again later (its refusals are in the run's events). That is
+a finding for the study and for the agent: shrink the runtime first, give it time to return memory, and send the CPU decrease separately so it isn't held back.

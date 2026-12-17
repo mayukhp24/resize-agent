@@ -1,0 +1,23 @@
+22:50:47 Run 2026-12-17_driver-test-go: go, 30 s warmup + 150 s, 2 events. Folder: /home/mayukh24/resize-agent/.claude/worktrees/bridge-cse_01JxwPvxWbfAQvXuKG854wSZ/experiments/results/2026-12-17_driver-test-go
+22:50:47 Deploying run-go (2 CPUs / 1Gi)
+22:50:59 Setup /set?cpu=1&live=200&rate=100: GOMAXPROCS=2 GOMEMLIMIT=768 GOGC=100
+22:50:59 [event] knob at start: 768
+22:51:01 Load: 200 requests/s, 20 connections, 30 s warmup + 150 s measured; t = 0 at 22:51:32
+22:52:21 Event at t = 50 s: cpu 4, memory 2Gi, knob_share 0.75
+22:52:22 [event] resize asked: 4 CPUs / 2Gi
+22:52:22 [event] cpu limit applied: 4 CPUs
+22:52:22 [event] memory limit applied: 2048 MiB
+22:52:22 [event] knob asked: 1536 MiB
+22:52:22 [event] knob set: 1536
+22:53:11 Event at t = 100 s: cpu 2, memory 1Gi, knob 768Mi
+22:53:11 [event] knob asked: 768 MiB
+22:53:12 [event] knob set: 768
+22:53:12 [event] resize asked: 2 CPUs / 1Gi
+22:53:12 [event] cpu limit applied: 2 CPUs
+22:53:12 [event] memory limit applied: 1024 MiB
+186 rows in cgroup.csv
+186 rows in host.csv
+22:54:06 Collecting the app's log and the pod's state
+22:54:06 Removing the app
+22:54:06 Done. Status: ok
+22:54:06 Folder: /home/mayukh24/resize-agent/.claude/worktrees/bridge-cse_01JxwPvxWbfAQvXuKG854wSZ/experiments/results/2026-12-17_driver-test-go
