@@ -1,0 +1,30 @@
+# Throwaway pod for the question "can a formula tell how much heap an app needs?" (docs/CHECKLIST.md, "Define peak heap need").
+# Same app and settings as scripts/checks/java-knob-load/pod.yaml. run.sh fills in @CPUS@ and @APP@, the two things that differ between versions.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: java-need
+spec:
+  terminationGracePeriodSeconds: 0
+  restartPolicy: Never          # if the JVM dies (OOM kill), the test must fail, not hide it with a restart
+  containers:
+    - name: java
+      image: docker.io/library/eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210
+      # gc*: the detailed cleanup log, with the live data found in every cleanup. timemillis: Unix time, to match it with the other files.
+      command:
+        - sh
+        - -c
+        - >-
+          javac -d /tmp /src/App.java &&
+          exec taskset -c 0,2,4,6 java -XX:+UseZGC -Xmx2g -XX:SoftMaxHeapSize=1024m -XX:ZUncommitDelay=10
+          -Dsun.net.httpserver.nodelay=true -Xlog:gc*:file=/tmp/gc.log:timemillis:filecount=0 -cp /tmp App @APP@
+      volumeMounts:
+        - name: src
+          mountPath: /src
+      resources:
+        requests: {cpu: "@CPUS@", memory: 2Gi}
+        limits: {cpu: "@CPUS@", memory: 2Gi}
+  volumes:
+    - name: src
+      configMap:
+        name: java-need-src
