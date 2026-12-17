@@ -214,7 +214,8 @@ The dataset is published next to the paper so others can build on it; this is wh
 - [x] Start `docs/VIVA.md`: one section per phase, filled in as each phase ends (see the last step of each phase)
 - [ ] Likely viva questions with short answers: every DECISIONS.md choice, the limits, what we'd do next
 - [ ] Numbers sheet: every figure we quote, linked to its run under `experiments/results/`
-- [ ] Demo dashboard in Grafana: pod limits, memory, heap, latency and agent actions on one screen
+- [ ] Demo dashboard in Grafana: pod limits, memory, heap, latency and agent actions on one screen. A live graph to show the faculty (Mayukh, 2026-12-17):
+      for demos only, never open during measured runs and never used to make results (a browser drawing it takes CPU on the same laptop)
 - [ ] `docs/DEMO.md` demo script and one command to start it: resize a pod live, show the runtime without the agent, then with it
 - [ ] Demo rehearsed end to end and timed; a screen recording kept as a fallback
 - [ ] Each of us runs one full experiment from SETUP.md alone, to be able to explain every step

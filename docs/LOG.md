@@ -14,6 +14,28 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-17: Run driver built and tried on Java, Python and Go  (Mayukh)
+- **Goal:** one command that does a whole run from one config file, the same for all three runtimes (CHECKLIST phase 3), so the dataset runs are all made the same way.
+  Plan agreed with Mayukh before building: config fields, the per-second CSV's columns, and which earlier scripts are reused.
+- **What we ran:** `scripts/run/run.py` with `scripts/run/configs/driver-test-{java,python,go}.toml`, `--try` (speed limit 100, so not measured runs; folders in
+  `~/resize-agent-logs/tries/`, not in git), 21:59 to 22:14, by Claude on the laptop. Each: 30 s warmup, 150 s measured, one resize up with a knob change and one back down.
+- **Result:** all three ran end to end. Every measured second had a cgroup sample, a wrk2 row and a laptop sample; the events land in the right rows; the knob was read back after every change
+  (Java `SoftMaxHeapSize`, Python workers, Go `GOMEMLIMIT` through the app's hook). Go's own GOMAXPROCS followed the resize to 4 CPUs within a second, as in D-015.
+  Numbers will come from the measured test runs at speed 65 (next).
+- **Reused:** `scripts/loadgen/load.sh`, `cgroup_sampler.py`, the GC CPU reader (moved from `scripts/checks/java-heap-need/` to `scripts/monitoring/gc_cpu.py`) and the GC log reader (moved out of the
+  heap need `summarize.py` into `scripts/monitoring/zgc_log.py`; `summarize.py` gives exactly the same summary as before on the first heap need run's data).
+- **Problem / failure:** (1) A try stopped on purpose after 40 s left its pod behind: the stop also closed the terminal's output, and the driver's next message to the screen ended the clean-up.
+  Fixed: messages to a closed screen are skipped (run.log still gets them), a closed terminal counts as a stop, and a second stop is ignored during the few seconds of clean-up. The repeat test removed the pod.
+  (2) Kubernetes keeps its events' times only to the whole second; the kubelet's resize events are put at the end of their second.
+- **Seen on the way (tries only, to be confirmed by measured runs):**
+  - Java: the memory decrease from 3 to 2 GiB reached the kernel well after it was asked (`resize asked` to `memory limit applied` in `events.csv`). The kubelet refused it while the pod used more
+    than 2 GiB (ZGC gives memory back only after `ZUncommitDelay`), and its next try still used an older, higher reading. The CPU decrease asked in the same patch waited with it.
+    For the agent (phase 7): shrink CPU and memory in separate patches, and expect a wait.
+  - Python: Gunicorn's first worker answered much more slowly than the workers added later by `TTIN`, with the same CPU use per request; after the first worker was removed the single new
+    worker was fast. Not explained yet; to look at if the measured test run shows it again (D-017 noted that wrk2 hadn't been tried with Gunicorn).
+  - The Go check app prints its per-second rows on its own ticker, not on the full second, so its `app_*` values can be up to a second later than the row's time. The study's Go apps must print on the full second.
+- **Next:** Mayukh runs the three test configs at speed 65 (about 4 minutes each); the results go into the same PR, with the CHECKLIST ticks.
+
 ## 2026-12-17: Heap need decided: the variant with the CPU left free passes  (Mayukh)
 - **Goal:** settle the heap need formula fairly after the near miss below. Mayukh preferred formula 2, which had passed the first run; formula 3 was steadier. So all candidates were tested head to head.
 - **What we ran:** `scripts/checks/java-heap-need/decide.sh` at commit `67bd5d8`, 19:56 to 21:26, speed limit 65, started by Mayukh in their own terminal. Three candidates with their numbers fixed in

@@ -446,3 +446,55 @@ Then the CPU left free goes towards 0 and the formula asks for endless heap. In 
 - **p99:** 99% of the requests were at least this fast; 1% were slower. It shows the bad moments that an average hides.
 - **Load generator:** a program that plays the role of many users. Ours is **wrk2**.
 - **Turbo:** the processor runs faster than its normal speed while it has power and cooling to spare. The more cores are awake, the less extra speed each one gets.
+
+## Phase 3: measurement pipeline
+
+### The run driver: one command for a whole run (2026-12-17)
+
+**What we built.** A script, `scripts/run/run.py`, that does one whole run from one config file. It deploys the app, sends it a steady load, records
+everything once a second, resizes the pod and changes the runtime's knob at set times, collects the results into one folder and removes the app.
+Java, Python and Go use the same script; only the config file changes ([how it works](../scripts/run/README.md)).
+
+**Why.** The dataset needs about 90 to 100 runs (D-012). If each run were started by hand, small differences between runs would creep in, and they
+would look like effects of a resize. With one script and one config file per run, every run is made the same way, and the config file says exactly
+what was done. It is also what the ML learns from: `run.csv` has one row per second, the row format of the dataset.
+
+**How it works, step by step.**
+1. It checks the laptop first: speed limit 65, power profile `performance`, no other test pods. If anything is wrong it doesn't start.
+2. It deploys the app and waits until it answers.
+3. It starts the recorders: the kernel's own numbers for the pod (CPU, memory, limits), the laptop's clock speed and temperature, and the runtime's own
+   numbers (Java: its garbage collector's CPU and log; Python: the number of workers and their memory; Go: what the app reports about itself).
+4. wrk2 sends requests at a fixed rate. The first part is a warmup; measuring starts after it (`t = 0`).
+5. At the set times it resizes the pod and sets the knob, in the safe order: if memory goes down, the runtime is told first and then the pod shrinks;
+   otherwise the pod grows first, and the runtime is told only once the kernel really shows the new limit.
+6. At the end it collects the logs and removes the app, also if something failed or someone pressed Ctrl-C.
+7. It merges everything into `run.csv`, checks the run (no missing second, samples on time, speed limit held), and writes `meta.md` with the commit.
+
+**What we saw.** All three runtimes ran end to end in short tries. The numbers come from the measured test runs at speed 65, added here once they are done.
+
+### Likely questions (run driver)
+
+**Q1. Why one config file per run?**
+So every run is described completely and can be repeated: the same file gives the same run. It also keeps us honest, because the config is copied
+into the run's folder next to the results, together with the commit of the code.
+
+**Q2. What does one row of run.csv mean?**
+One second of the run. The row for second E covers the second before it, from E-1 to E. Everything in it was already known at E. That matters for the ML:
+a model that decides at time E may only use rows up to E, so no row can contain information from the future.
+
+**Q3. Why does the order of resize and knob matter?**
+If the pod's memory shrinks before the runtime has given memory back, the pod can be killed for using too much. If the runtime is told to use more memory
+before the pod has really grown, the same can happen. So on a decrease the runtime goes first, on an increase the pod goes first, and we wait until the
+kernel itself shows the new limit, not just until Kubernetes has accepted the request.
+
+**Q4. What happens if a run goes wrong?**
+The app is removed anyway, and the run's folder is kept with `failed` and the reason in `meta.md`. Failed runs are marked, not deleted, so nobody can quietly
+pick only the good ones.
+
+**Q5. How do you know no second is missing?**
+Each recorder writes on the full second, and the driver checks after every run that the measured part has a row from every recorder for every second.
+If one is missing, the run is marked failed.
+
+**Q6. Why are clock speed and temperature recorded if they aren't used by the ML?**
+To check the run: they show that the laptop really ran at the fixed speed. They aren't features, because they describe this laptop, and the model has to work
+on AWS too.

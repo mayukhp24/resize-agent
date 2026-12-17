@@ -2,7 +2,8 @@
 
 JDK 25 doesn't report this for ZGC (the counter sun.threads.total_gc_cpu_time stays 0), so it is read from /proc, where Linux keeps it per thread.
 ZGC's threads are the ones whose name starts with Z. Cleanup work done by the app's own threads is not included.
-Usage: python3 gc_cpu.py <pod> <out.csv>   (stop it with a signal)
+Usage: python3 scripts/monitoring/gc_cpu.py <pod> <out.csv>   (stop it with a signal)
+Used by every Java run of the run driver (scripts/run/run.py); first written for the heap need checks (scripts/checks/java-heap-need/).
 """
 import os
 import signal
@@ -10,8 +11,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "monitoring"))
-from cgroup_sampler import find_cgroup  # noqa: E402
+from cgroup_sampler import find_cgroup  # same folder
 
 pids = [p for p in (find_cgroup("default", sys.argv[1], None) / "cgroup.procs").read_text().split() if Path(f"/proc/{p}/comm").read_text().strip() == "java"]
 if len(pids) != 1:
