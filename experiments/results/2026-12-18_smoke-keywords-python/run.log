@@ -1,0 +1,23 @@
+01:10:51 Run 2026-12-18_smoke-keywords-python: python, 30 s warmup + 150 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_smoke-keywords-python
+01:10:51 Deploying run-python (2 CPUs / 2Gi)
+01:10:58 [event] knob at start: 2
+01:11:00 Load: 165 requests/s, 10 connections, 30 s warmup + 150 s measured; t = 0 at 01:11:31
+01:12:20 Event at t = 50 s: cpu 3, memory 3Gi, knob 3
+01:12:21 [event] resize asked: 3 CPUs / 3Gi
+01:12:21 [event] cpu limit applied: 3 CPUs
+01:12:21 [event] memory limit applied: 3072 MiB
+01:12:21 [event] knob asked: 3
+01:12:21 [event] knob set: 3
+01:13:10 Event at t = 100 s: cpu 2, memory 2Gi, knob 2
+01:13:10 [event] knob asked: 2
+01:13:11 [event] knob set: 2
+01:13:11 [event] resize asked: 2 CPUs / 2Gi
+01:13:11 [event] cpu limit applied: 2 CPUs
+01:13:11 [event] memory limit applied: 2048 MiB
+185 rows in cgroup.csv
+185 rows in host.csv
+186 rows in workers.csv
+01:14:05 Collecting the app's log and the pod's state
+01:14:05 Removing the app
+01:14:05 Done. Status: ok
+01:14:05 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_smoke-keywords-python
