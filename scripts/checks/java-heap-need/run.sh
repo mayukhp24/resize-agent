@@ -17,14 +17,17 @@ out=${1:-$REPO_DIR/experiments/results/$(date +%F)_java-heap-need}
 # For a quick try of the scripts: SETTLE=5 MEASURE=8 WARMUP=5 ANY_SPEED=1 VERSIONS=base bash run.sh /tmp/try
 settle=${SETTLE:-25} measure=${MEASURE:-60} warmup=${WARMUP:-60} rate=600
 read -ra versions <<< "${VERSIONS:-base more-data more-garbage fewer-cpus}"
-declare -A cpus=([base]=2 [more-data]=2 [more-garbage]=2 [fewer-cpus]=1.5)
+declare -A cpus=([base]=2 [more-data]=2 [more-garbage]=2 [fewer-cpus]=1.5 [data-450]=2 [garbage-1.5]=2 [data-450-cpus-1.5]=1.5)
 # cache MiB, garbage KiB per request, how often each request reads its garbage. Chosen in a short try at speed 65 (LOG.md) so that the pod is
 # about as busy in every version (66 to 71% of its CPUs at 1536 MiB): 4 reads of twice the garbage cost about as much as 8 of the normal amount, and
 # with the normal 8 reads 1.5 CPUs were overloaded at every heap size (p99 65 ms at 1536 MiB), so "fewer-cpus" does 6.
-declare -A args=([base]="300 1024 8" [more-data]="600 1024 8" [more-garbage]="300 2048 4" [fewer-cpus]="300 1024 6")
+declare -A args=([base]="300 1024 8" [more-data]="600 1024 8" [more-garbage]="300 2048 4" [fewer-cpus]="300 1024 6"
+                 [data-450]="450 1024 8" [garbage-1.5]="300 1536 5" [data-450-cpus-1.5]="450 1024 4")
 # heap limits in MiB, in the order of round 1
 declare -A limits=([base]="704 512 896 640 1536 576 768" [more-data]="960 768 1216 896 1536 832 1088"
-                   [more-garbage]="768 512 1088 704 1536 640 896" [fewer-cpus]="704 512 1024 640 1536 896 768")
+                   [more-garbage]="768 512 1088 704 1536 640 896" [fewer-cpus]="704 512 1024 640 1536 896 768"
+                   [data-450]="1024 640 1280 768 1536 896 1152" [garbage-1.5]="768 512 1088 640 1536 704 896"
+                   [data-450-cpus-1.5]="896 640 1280 1024 1536 768 1152")
 reverse() { printf '%s\n' "$@" | tac | paste -sd ' '; }
 speed() { cat /sys/devices/system/cpu/intel_pstate/max_perf_pct; }
 speed_ok() { [ -n "${ANY_SPEED:-}" ] || [ "$(speed)" = 65 ]; }
@@ -91,4 +94,4 @@ for r in 1 2; do
 done
 
 step "Result"
-python3 "$here/summarize.py" "$out"
+python3 "$here/${SUMMARY:-summarize.py}" "$out"
