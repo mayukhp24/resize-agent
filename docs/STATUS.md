@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-17 by Mayukh (test apps written for all three runtimes; Gunicorn's slow first worker fixed)
+**Last updated:** 2026-12-18 by Mayukh (test apps written and tried on the laptop for all three runtimes; Gunicorn's slow first worker fixed)
 
 ## Where we are
 - Zeroth review: done.
@@ -36,7 +36,8 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
 - **Test apps** (2026-12-17, [apps](../apps/README.md), D-021): a keyword finder (CPU-heavy) and a session store (memory-heavy), each in Java (Spring Boot), Python (Flask on Gunicorn) and Go.
   The pod builds them from pinned official images, so there are no images of our own. The three versions gave the same answer for
   [1000 of 1000 requests](../experiments/results/2026-12-17_test-apps-same-answers/meta.md) (checked on the cloud machine). Gunicorn's slow first worker was our load generator opening
-  connections early; wrk2 patch 0004 fixes it (132 → 9 ms, [check](../experiments/results/2026-12-17_gunicorn-wait/summary.md)). Next: short tries on the laptop, then each app's request rate at speed 65.
+  connections early; wrk2 patch 0004 fixes it (132 → 9 ms, [check](../experiments/results/2026-12-17_gunicorn-wait/summary.md)). All twelve smoke tries ran on the laptop with status ok ([LOG.md](LOG.md)).
+  Next: rebuild wrk2, confirm each app's rate in measured runs, then the pilot (phase 5).
 - Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring, the load generator, the speed limit, the Java heap limit under load, the run driver and the test apps so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 

@@ -128,5 +128,5 @@ Not here yet: the comparison of the cgroup sampler with Prometheus (CHECKLIST ph
 ## Not in this version
 Loads that change during a run (CHECKLIST phase 8), restart-based resize (a baseline, phase 6), the agent (phase 7), and the Prometheus comparison.
 **Configs.** `driver-test-*.toml` use the apps of the earlier checks (`scripts/checks/`). `smoke-<app>-<runtime>.toml` use the study's test apps (`apps/`):
-150 s, one resize up at 50 s and one back down at 100 s, with a knob change each time; `-aws-size` for the "AWS-size" pod (D-011). Their rates
-are first guesses, to be set at speed 65 (CHECKLIST phase 4).
+150 s, one resize up at 50 s and one back down at 100 s, with a knob change each time; `-aws-size` for the "AWS-size" pod (D-011). The keyword
+finder's rates keep about two thirds of the starting pod's CPUs busy (from the laptop tries at speed 65, to confirm in measured runs, CHECKLIST phase 4).

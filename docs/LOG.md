@@ -32,8 +32,19 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
   connection, and a kept-open connection stays on one worker, which defeats `TTIN`).
 - **Also:** the cloud machine re-signs HTTPS, so its build containers needed its certificate; the laptop doesn't. A rough look on the cloud machine (not saved, not the laptop) put the keyword
   finder's CPU per request lowest in Go and highest in Python, so each runtime gets its own rate; the smoke configs' rates are guesses from it.
-- **Next:** short tries of all twelve smoke configs on the laptop (`--try`), then measured tries at speed 65 to set each app's rate (about two thirds of the pod's CPUs busy).
-  Re-measure D-020's k on these apps during the pilot: they hold many small objects, the check app 1 KiB arrays. Then the held-out mixed app (second PR).
+- **Laptop tries** (Claude via Remote Control, `--try` at speed 65; folders in `~/resize-agent-logs/tries/`, not in git): the six normal-size tries on 2026-12-17 at `84c96d1` (23:35 to 00:00 IST),
+  the six "AWS-size" ones on 2026-12-18 at `a37351d` (00:32 to 00:53). Mayukh paused the work for the night in between; the AWS-size try that had just started was stopped by hand and ran again later.
+  - All twelve ended with status ok: no FAIL, no OOM kill, no failed or unanswered request, wrk2 kept its rate, speed limit 65 in every second. Every knob change was read back as asked.
+  - The jar and the Go binary had the same SHA-256 as in the cloud check, so the build is repeatable across machines. Only the first build downloads (Java under a minute); later builds take seconds.
+  - **Java memory decrease waited again** (keywords, AWS size): Kubernetes refused the shrink to 1 GiB while the pod used more, retried every 15 s or so, and let it through only once ZGC had given
+    memory back after its 10 s delay. The CPU decrease in the same request waited with it. As in the driver test above; it is a finding for the study (phase 6) and a rule for the agent (phase 7).
+  - **Java at 0.4 CPUs is throttled** in short bursts though it uses about half its CPU on average, and its p99 is far higher than at the normal size. Python and Go hardly at all. Expect it on AWS.
+  - **Go at AWS size** keeps `GOMAXPROCS` at 2 for both 0.4 and 0.8 CPUs (Go's lower bound, D-015), so only the memory limit changes there.
+  - The session store's data in use was still rising in the first 50 s (it takes `ttl_s` = 60 s to fill), so its first window isn't steady.
+  - wrk2 on the laptop shows the old label `resize-agent.2`: it was built just before the label commit, with patch 0004's code. Rebuild before measured runs (CHECKLIST).
+- **Rates:** the keyword finder's rates in the smoke configs now keep about two thirds of the starting pod's CPUs busy, worked out from each try's CPU per request (normal size: Java 335, Python 165,
+  Go 535 requests/s; AWS size: 55, 35, 100). The session store's rates stay (they set its data in use).
+- **Next:** confirm the rates in measured runs; re-measure D-020's k on these apps during the pilot (they hold many small objects, the check app 1 KiB arrays). Then the held-out mixed app (second PR).
 
 ## 2026-12-17: Run driver built; three measured test runs pass every check  (Mayukh)
 - **Goal:** one command that does a whole run from one config file, the same for all three runtimes (CHECKLIST phase 3), so the dataset runs are all made the same way.

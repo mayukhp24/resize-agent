@@ -359,11 +359,12 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   the source in the commit the run names: the jar is reproducible (fixed build timestamp) and was byte for byte the same built inside and outside the Maven image,
   and Python's packages are pinned by hash. The build happens before the run starts, so it doesn't touch the measurements.
 - **Checked** in the cloud sandbox on 2026-12-17: the three versions of each app gave the same answer for 1000 of 1000 requests
-  ([check](../experiments/results/2026-12-17_test-apps-same-answers/meta.md)). Not yet on the laptop.
+  ([check](../experiments/results/2026-12-17_test-apps-same-answers/meta.md)). On the laptop on 2026-12-17/18, all twelve smoke tries (`--try`) ran with status ok, and the jar and the Go binary
+  had the same SHA-256 there as in the cloud (LOG 2026-12-17).
 - **Alternatives considered:** images built with Docker, `nerdctl` + BuildKit or `buildah` and imported into containerd (an extra tool, and an import after every change);
   Jib or `ko` (they push to a registry); plain servers (the JDK's built-in HTTP server, plain WSGI on Gunicorn: nothing to download, but Java's non-heap memory
   stays almost flat, and that is what the ML's second target predicts); `gthread` workers for Gunicorn (a kept-open connection stays on one worker, which defeats `TTIN`, LOG 2026-12-17).
 - **Limits:** the init container counts towards the pod's size (Guaranteed QoS needs requests = limits in every container), so the build uses the pod's CPUs and the
   first build takes longer on a small pod. The cache folder is written by root from inside the pods. The per-request CPU differs between languages, so the request
-  rate is set per runtime; the first rates in `scripts/run/configs/smoke-*.toml` are guesses from the cloud and are set on the laptop at speed 65.
+  rate is set per runtime (`scripts/run/configs/smoke-*.toml`, from the laptop tries at speed 65).
 - **Status:** active

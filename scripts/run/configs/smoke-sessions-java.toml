@@ -1,6 +1,6 @@
 # Smoke test of the sessions app in Java, the normal pod size: about 4 minutes in all, plus the build. Not a study run.
 #   python3 scripts/run/run.py scripts/run/configs/smoke-sessions-java.toml --try
-# The rate is a first guess from the cloud test; calibrated on the laptop at speed 65 (apps/README.md). Fields: scripts/run/README.md.
+# The rate sets the data in use (rate x ttl_s x size_kib); this app needs little CPU by design. Checked in the laptop tries at speed 65 (2026-12-18). Fields: scripts/run/README.md.
 name = "smoke-sessions-java"
 runtime = "java"
 warmup_s = 30

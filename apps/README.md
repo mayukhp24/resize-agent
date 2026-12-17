@@ -70,5 +70,5 @@ python3 scripts/run/run.py scripts/run/configs/smoke-keywords-java.toml --try   
 python3 scripts/run/run.py scripts/run/configs/smoke-keywords-java-aws-size.toml --try   # the "AWS-size" pod, 400m -> 800m CPU, 1 -> 2 GiB (D-011)
 python3 apps/compare.py keywords 1000 http://<java>:8080 http://<python>:8080 http://<go>:8080   # freshly started apps; Python with 1 worker for sessions
 ```
-The smoke configs resize once up and once down, with a knob change each time. Their request rates are first guesses from the cloud check; they are
-set on the laptop at speed 65 so that about two thirds of the pod's CPUs are busy (CHECKLIST phase 6).
+The smoke configs resize once up and once down, with a knob change each time. The keyword finder's rates keep about two thirds of the starting pod's CPUs
+busy, worked out from the laptop tries at speed 65; the session store's rates set its data in use. Both are to be confirmed in measured runs (CHECKLIST phase 4).

@@ -1,6 +1,6 @@
 # Smoke test of the keywords app in Go, the normal pod size: about 4 minutes in all, plus the build. Not a study run.
 #   python3 scripts/run/run.py scripts/run/configs/smoke-keywords-go.toml --try
-# The rate is a first guess from the cloud test; calibrated on the laptop at speed 65 (apps/README.md). Fields: scripts/run/README.md.
+# The rate keeps about two thirds of the starting pod's CPUs busy: worked out from the laptop tries at speed 65 (2026-12-18), to confirm in measured runs. Fields: scripts/run/README.md.
 name = "smoke-keywords-go"
 runtime = "go"
 warmup_s = 30
@@ -24,7 +24,7 @@ gomemlimit = "1536Mi"   # 75% of the pod's memory
 gogc = "100"
 
 [load]
-rate = 300
+rate = 535
 connections = 30
 
 # Grow: the driver resizes the pod first, waits until the kernel shows the new limits, then sets the knob.
