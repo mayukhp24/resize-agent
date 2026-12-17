@@ -3,6 +3,7 @@
 APP_ARGS picks the app and its settings; only that app is built and answers.
   GET /keywords[?doc=N]   the CPU-heavy app
   GET /sessions           the memory-heavy app
+  GET /search[?q=N]       the held-out mixed app (final evaluation only, D-005)
   GET /                   "ok"
 Started as `python -m gunicorn ... testapp:app` as process 1, so the run driver's TTIN / TTOU reach Gunicorn's main process.
 No --preload: each worker builds its app for itself when it starts, also a worker added by TTIN.
@@ -18,12 +19,16 @@ from common import settings
 APP, SETTINGS = settings(os.environ.get("APP_ARGS"))
 
 started = time.monotonic()
+keywords = sessions = search = None
 if APP == "keywords":
     from keywords import Keywords
-    keywords, sessions = Keywords(**SETTINGS), None
-else:
+    keywords = Keywords(**SETTINGS)
+elif APP == "sessions":
     from sessions import Sessions
-    keywords, sessions = None, Sessions(**SETTINGS)
+    sessions = Sessions(**SETTINGS)
+else:
+    from search import Search
+    search = Search(**SETTINGS)
 print(f"worker {os.getpid()}: settings app={APP} {SETTINGS}, ready in {time.monotonic() - started:.1f} s", file=sys.stderr, flush=True)
 
 app = Flask(__name__)
@@ -50,3 +55,13 @@ def get_sessions():
     if sessions is None:
         abort(404, f"this pod runs {APP}")
     return sessions.answer()
+
+
+@app.get("/search")
+def get_search():
+    if search is None:
+        abort(404, f"this pod runs {APP}")
+    q = request.args.get("q", type=int)
+    if q is not None and not 0 <= q < search.queries:
+        abort(400, f"q must be 0 to {search.queries - 1}")
+    return search.answer(q)

@@ -9,7 +9,7 @@ notes = "Smoke test of the sessions test app: one resize up with a knob change, 
 
 [app]
 pod = "scripts/run/apps/python-app.yaml"
-files = ["apps/python/requirements.txt", "apps/python/testapp.py", "apps/python/common.py", "apps/python/keywords.py", "apps/python/sessions.py"]
+files = ["apps/python/requirements.txt", "apps/python/testapp.py", "apps/python/common.py", "apps/python/keywords.py", "apps/python/sessions.py", "apps/python/search.py"]
 port = 8080
 path = "/sessions"
 vars = {APP_ARGS = "app=sessions size_kib=16 ttl_s=60 reads=4"}

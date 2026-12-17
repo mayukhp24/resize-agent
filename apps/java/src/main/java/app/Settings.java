@@ -6,13 +6,15 @@ import java.util.Set;
 
 /**
  * The app's settings, from the environment variable APP_ARGS: "app=keywords docs=1000 words=10000 vocab=50000" or
- * "app=sessions size_kib=16 ttl_s=60 reads=4". Every setting has to be given (D-011: nothing left to defaults), and an
+ * "app=sessions size_kib=16 ttl_s=60 reads=4" or "app=search items=20000 words=12 vocab=50000 queries=10000 result_kib=64 ttl_s=60".
+ * Every setting has to be given (D-011: nothing left to defaults), and an
  * unknown one stops the app, so a typo can't go unnoticed. The same rules in all three languages.
  */
 final class Settings {
     static final Map<String, Set<String>> KEYS = Map.of(
         "keywords", Set.of("docs", "words", "vocab"),
-        "sessions", Set.of("size_kib", "ttl_s", "reads"));
+        "sessions", Set.of("size_kib", "ttl_s", "reads"),
+        "search", Set.of("items", "words", "vocab", "queries", "result_kib", "ttl_s"));
 
     final String app;
     private final Map<String, String> values = new LinkedHashMap<>();
@@ -25,7 +27,7 @@ final class Settings {
             values.put(pair.substring(0, eq), pair.substring(eq + 1));
         }
         app = values.remove("app");
-        if (!KEYS.containsKey(app)) throw new IllegalArgumentException("APP_ARGS: app must be keywords or sessions, not " + app);
+        if (!KEYS.containsKey(app)) throw new IllegalArgumentException("APP_ARGS: app must be keywords, sessions or search, not " + app);
         if (!values.keySet().equals(KEYS.get(app)))
             throw new IllegalArgumentException("APP_ARGS: " + app + " needs exactly " + KEYS.get(app) + ", got " + values.keySet());
     }

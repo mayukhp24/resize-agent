@@ -9,7 +9,7 @@ notes = "Smoke test of the keywords test app: one resize up with a knob change, 
 
 [app]
 pod = "scripts/run/apps/go-app.yaml"
-files = ["apps/go/go.mod", "apps/go/main.go", "apps/go/splitmix.go", "apps/go/keywords.go", "apps/go/sessions.go", "apps/go/rows.go"]
+files = ["apps/go/go.mod", "apps/go/main.go", "apps/go/splitmix.go", "apps/go/keywords.go", "apps/go/sessions.go", "apps/go/search.go", "apps/go/rows.go"]
 port = 8080
 path = "/keywords"
 vars = {APP_ARGS = "app=keywords docs=1000 words=10000 vocab=50000"}

@@ -2,7 +2,8 @@
 
 M64 = (1 << 64) - 1
 
-KEYS = {"keywords": {"docs", "words", "vocab"}, "sessions": {"size_kib", "ttl_s", "reads"}}
+KEYS = {"keywords": {"docs", "words", "vocab"}, "sessions": {"size_kib", "ttl_s", "reads"},
+        "search": {"items", "words", "vocab", "queries", "result_kib", "ttl_s"}}
 
 
 class SplitMix64:
@@ -36,7 +37,7 @@ def settings(text):
         values[key] = value
     app = values.pop("app", None)
     if app not in KEYS:
-        raise SystemExit(f"APP_ARGS: app must be keywords or sessions, not {app}")
+        raise SystemExit(f"APP_ARGS: app must be keywords, sessions or search, not {app}")
     if set(values) != KEYS[app]:
         raise SystemExit(f"APP_ARGS: {app} needs exactly {sorted(KEYS[app])}, got {sorted(values)}")
     numbers = {k: int(v) for k, v in values.items()}
