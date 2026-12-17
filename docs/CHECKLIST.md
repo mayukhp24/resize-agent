@@ -82,9 +82,9 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Go: a CPU-heavy app and a memory-heavy app. `go.mod` must say Go 1.25 or newer, and nothing may set `GOMAXPROCS`, or Go stops
       following the CPU limit (D-015); include the memory-limit hook (`/set?memlimit=`, as the run driver expects)
 - [x] Every test app that prints its own per-second rows prints them just after the full second (the Go check app's ticker doesn't, so its rows can be a second late; `scripts/run/README.md`)
-- [ ] Mixed CPU+memory app for each of Java, Python and Go: written and smoke-tested only. No data, tuning or
-      feature choices from it until the final evaluation (D-005). Written: a product search with a result cache (D-022), same answers in all three;
-      still to do: one laptop try per runtime (pass/fail checks only)
+- [x] Mixed CPU+memory app for each of Java, Python and Go: written and smoke-tested only. No data, tuning or
+      feature choices from it until the final evaluation (D-005). A product search with a result cache (D-022): same answers in all three,
+      one laptop try per runtime passed (pass/fail checks only)
 - [x] Pod manifests: explicit CPU and memory limits, explicit worker counts, `resizePolicy` per resource (D-011), plus "AWS-size" variants
       (`scripts/run/apps/*-app.yaml`, `scripts/run/configs/smoke-*.toml`; all twelve tried on the laptop)
 - [x] Image and app versions recorded in SETUP.md

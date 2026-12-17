@@ -21,7 +21,9 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 - **Design note:** with 100,000 different searches the first try had almost no repeats (a cache that never hits). `queries` was set to 10,000 from the arithmetic of the popularity draw alone
   (expected hits about 17% to 72% from 50 to 500 requests/s), not from a run.
 - **Also:** `Search.java` and `search.go` are now in every Java and Go config's file list, because the apps are built from all their files (Python imports only the app it runs, but lists it too).
-- **Next:** one laptop `--try` per runtime with `smoke-search-*.toml`, looking only at the run driver's pass/fail checks.
+- **Laptop tries** (Claude via Remote Control, 01:44 to 01:56 IST, at `678464c`, `--try`, speed limit 100; folders in `~/resize-agent-logs/tries/`, not in git): `smoke-search-{java,python,go}`
+  all status ok, no check failed, 0 failed or unanswered requests, no OOM kill, every knob change read back as asked, wrk2 `resize-agent.3`. Only these pass/fail results were looked at (held out).
+- **Next:** nothing more on this app until the final evaluation (phase 10). Next for the project: the pilot (phase 5).
 
 ## 2026-12-18: Measured smoke runs confirm the keyword finder's rates  (Mayukh)
 - **Goal:** check, in measured runs, that the rates set from the laptop tries keep about two thirds of the starting pod's CPUs busy (CHECKLIST phase 4).
