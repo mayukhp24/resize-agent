@@ -1,0 +1,11 @@
+- Commit: 996be163505a
+- Who / where: laptop
+- Runtime + app: java, scripts/checks/java-knob-load/App.java; not one of the study's test apps
+- Version base: 2 CPUs / 2Gi, App 300 1024 8 (cache MiB, garbage KiB per request, read passes), limits 704 512 896 640 1536 576 768 MiB
+- Version more-data: 2 CPUs / 2Gi, App 600 1024 8 (cache MiB, garbage KiB per request, read passes), limits 960 768 1216 896 1536 832 1088 MiB
+- Version more-garbage: 2 CPUs / 2Gi, App 300 2048 4 (cache MiB, garbage KiB per request, read passes), limits 768 512 1088 704 1536 640 896 MiB
+- Version fewer-cpus: 1.5 CPUs / 2Gi, App 300 1024 6 (cache MiB, garbage KiB per request, read passes), limits 704 512 1024 640 1536 896 768 MiB
+- Resize: none
+- Load: wrk 4.0.0-44a94c1+resize-agent.2, 600 requests/s, 50 connections; 25 s to settle and 60 s measured at every limit
+- Clock: governor powersave, power profile performance, max_perf_pct 65
+- Notes: times are Unix seconds. windows.csv lists the measured time of every step. Round 2 runs versions and limits in the opposite order.

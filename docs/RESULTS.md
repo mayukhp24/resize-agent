@@ -101,3 +101,21 @@ A pod keeps 4 CPUs busy. The table shows how much less work it does when other t
 - **At 300 requests per second** there is CPU to spare, so the extra cleanups don't slow anything down.
 - **What this doesn't show:** other apps. This is one small test app, and the point where it gets slow depends on its live data and its load. The p99 difference was 2.3 to 5.2 ms over the four rounds.
 - **Full results:** [summary](../experiments/results/2026-12-16_java-knob-under-load/summary.md)
+
+## Java heap need: which formula finds the sweet spot? (2026-12-17)
+
+**Not settled yet: the formula fixed before the run failed, one found afterwards fits, and needs one more run.** Four versions of a test app, 600 requests per second, seven heap limits each, two rounds.
+
+| Version | Data in use | Garbage | CPUs | Real sweet spot | Slow at | Formula 3's limit (found after the run) |
+|---|---|---|---|---|---|---|
+| Normal | 324 MiB | 635 MiB/s | 2 | 576 MiB | 512 MiB | 658 MiB |
+| More data | 641 MiB | 643 MiB/s | 2 | 1216 MiB | 1088 MiB | 1305 MiB |
+| More garbage | 326 MiB | 1,260 MiB/s | 2 | 896 MiB | 768 MiB | 952 MiB |
+| Fewer CPUs | 326 MiB | 634 MiB/s | 1.5 | 768 MiB | 704 MiB | 761 MiB |
+
+- **Formula 1, a fixed time between cleanups, fails:** with twice the data, the app needs about twice as much time between cleanups.
+- **Formula 2 passed the rule but can't be used:** its answer grows with the limit in force (594 MiB at a 512 limit, 1,294 at 1536, first version).
+- **Formula 3:** heap need = data in use × (1 + garbage rate × k ÷ (x × CPUs)), with k = 29.6 µs of CPU per MiB of data in use per cleanup (27 to 31 in the four versions) and x = 1.15%.
+  The agent sets the limit to need ÷ 0.9, because ZGC starts cleaning at about 90% of it.
+- **What this doesn't show:** that formula 3 works for apps it wasn't fitted on. That needs the confirmation run.
+- **Full results:** [summary](../experiments/results/2026-12-17_java-heap-need/summary.md), [after the run](../experiments/results/2026-12-17_java-heap-need/after_the_run.md)

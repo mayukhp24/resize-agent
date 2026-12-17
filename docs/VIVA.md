@@ -360,7 +360,51 @@ It's the best of the four for this app at this load. With more live data or more
 **Q5. Why does the heap grow to its limit even if the app doesn't need it?**
 Cleaning up costs CPU, so ZGC waits until the heap is nearly full. That is why the memory used doesn't tell us how much the app really needs, and we have to define "need" carefully for the ML.
 
+### Java heap need: a formula for the sweet spot (2026-12-17)
+
+**What we did.** We made four versions of our test app: normal, with twice the data in use, with twice the garbage per request, and with fewer CPUs. For each we tried seven heap
+limits and found the real sweet spot, the smallest limit that is as fast as a large one. Then we checked which formula finds the same limit from the app's own numbers, without looking at latency.
+
+**Why.** The ML needs a correct answer for every second of the dataset. The highest heap use can't be that answer, because Java fills whatever we allow (D-019).
+
+**What we saw** ([results](../experiments/results/2026-12-17_java-heap-need/summary.md), [after the run](../experiments/results/2026-12-17_java-heap-need/after_the_run.md)):
+
+| Version | Real sweet spot |
+|---|---|
+| Normal (300 MiB of data, 1 MiB of garbage per request, 2 CPUs) | 576 MiB |
+| Twice the data | 1216 MiB |
+| Twice the garbage | 896 MiB |
+| 1.5 CPUs | 768 MiB |
+
+1. **Every one of the three things moves the sweet spot.** So no fixed number or percentage can be right for all apps.
+2. **A fixed time between cleanups doesn't work.** A cleanup costs CPU in proportion to the data in use: about 0.03 ms per MiB. With twice the data each cleanup costs twice as much, so
+   they must be rarer.
+3. **The formula that fits:** heap need = data in use × (1 + garbage rate × 0.0296 ms ÷ (1.15% × CPUs)). It only uses numbers that stay the same whatever limit is set.
+
+**What this does not show.** That the formula works for other apps. We found it on this data, so one more run with new versions has to confirm it.
+
+### Likely questions (Java heap need)
+
+**Q1. If you have a formula, why do you still need ML?**
+The formula needs the data in use and the garbage rate *now*. The ML predicts them for the next 30 seconds, so the limit is raised before the load grows. It also predicts the memory outside the heap,
+for which we have no formula. The formula gives the correct answers the ML learns from.
+
+**Q2. Why did you reject formula 2, when it passed your own rule?**
+Because the rule only looked at the median over all limits. At each limit separately, its answer followed the limit we had set, from 594 to 1,294 MiB for the same app. That is the exact problem we
+wanted to remove. The rule had a gap, and we say so.
+
+**Q3. Isn't formula 3 just fitted to your data?**
+Yes, so we don't claim it yet. It was found after the run, and we test it on app versions it has never seen, with its two numbers fixed before that run.
+
+**Q4. What is k, and does it hold on another machine?**
+k is how much CPU one cleanup costs per MiB of data in use: 29.6 µs on this laptop at speed 65 and JDK 25. A slower processor gives a larger k, so we measure it again on AWS before using it there.
+
+**Q5. Where does the 0.9 come from?**
+ZGC starts a cleanup when the heap is about 90% full: we measured 89 to 93% at all limits but one (99% at the tightest limit of the version with twice the data). So the limit has to be about 10% above the need.
+
 ### Words to know
+- **Sweet spot:** the smallest heap limit at which the app is as fast as with a very large one. Below it latency suffers, above it memory is wasted.
+- **Garbage rate:** how many MiB of temporary objects the app creates per second.
 - **Live data:** the objects a program still uses. Cleaning up can't free them, so the heap can't be smaller than that.
 - **Heap:** the memory where Java keeps its objects. **Non-heap:** everything else Java uses (compiled code, threads,
   the collector's own data).

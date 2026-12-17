@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-16 by Mayukh (Java heap limit changes memory and p99 latency under load: the Java part goes on)
+**Last updated:** 2026-12-16 by Mayukh (first test of a formula for Java's heap need: one candidate left, to be confirmed)
 
 ## Where we are
 - Zeroth review: done.
@@ -14,6 +14,8 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
   with no restart ([results](../experiments/results/2026-12-16_java-softmax-knob/summary.md)).
 - **First gate passed for Java** (D-019): under load, too small a heap limit doubled p99 (8.05 against 3.95 ms), and too large a one only wasted memory: 768 MiB was as
   fast as 1536 MiB with about 745 MiB less ([results](../experiments/results/2026-12-16_java-knob-under-load/summary.md)). Still to settle before collecting data: what exactly the ML should predict as "heap need".
+- **Heap need, first test** (2026-12-17, [results](../experiments/results/2026-12-17_java-heap-need/summary.md)): the real sweet spot of four versions of a test app was 576 to 1216 MiB. A fixed time between cleanups can't
+  find it. A formula that lets the time grow with the data in use and with fewer CPUs fits all four ([after the run](../experiments/results/2026-12-17_java-heap-need/after_the_run.md)), but it was found on the same data and needs one confirmation run.
 - Python worker knob works (D-014: Python 3.14, Gunicorn 27.0.1): `TTIN` / `TTOU` add and remove workers live, before and after
   an in-place resize, with no restart and no failed request ([results](../experiments/results/2026-12-16_python-gunicorn-workers/summary.md)).
 - Go checked (D-015: Go 1.27): `GOMAXPROCS` follows a CPU resize by itself within 1 s. Go never reads the pod's memory limit, but the limit can
