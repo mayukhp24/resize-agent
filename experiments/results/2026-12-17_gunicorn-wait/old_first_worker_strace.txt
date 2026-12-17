@@ -1,0 +1,692 @@
+18:05:18.525327 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.041948>
+18:05:18.568618 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000101>
+18:05:18.578934 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000124>
+18:05:18.579221 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000055>
+18:05:18.579349 shutdown(8, SHUT_WR)    = 0 <0.000064>
+18:05:18.579452 ioctl(8, FIONBIO, [1])  = 0 <0.000039>
+18:05:18.579841 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000022>
+18:05:18.579904 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000021>
+18:05:18.579965 close(8)                = 0 <0.000040>
+18:05:18.580088 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=257097123} /* 1970-01-01T00:35:47.257097123+0000 */, {tv_sec=2147, tv_nsec=257097123} /* 1970-01-01T00:35:47.257097123+0000 */], 0) = 0 <0.000027>
+18:05:18.580169 accept4(4, {sa_family=AF_INET, sin_port=htons(49430), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000030>
+18:05:18.580269 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000020>
+18:05:18.580327 ioctl(8, FIONBIO, [0])  = 0 <0.000019>
+18:05:18.580410 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000021>
+18:05:18.580480 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000019>
+18:05:18.580572 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000021>
+18:05:18.580784 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000021>
+18:05:18.588593 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000102>
+18:05:18.588789 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000040>
+18:05:18.588918 shutdown(8, SHUT_WR)    = 0 <0.000041>
+18:05:18.588994 ioctl(8, FIONBIO, [1])  = 0 <0.000021>
+18:05:18.589052 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000021>
+18:05:18.589109 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000022>
+18:05:18.589166 close(8)                = 0 <0.000029>
+18:05:18.589238 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=266248463} /* 1970-01-01T00:35:47.266248463+0000 */, {tv_sec=2147, tv_nsec=266248463} /* 1970-01-01T00:35:47.266248463+0000 */], 0) = 0 <0.000027>
+18:05:18.589307 accept4(4, {sa_family=AF_INET, sin_port=htons(49444), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000026>
+18:05:18.589405 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000019>
+18:05:18.589464 ioctl(8, FIONBIO, [0])  = 0 <0.000019>
+18:05:18.589518 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000020>
+18:05:18.589570 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000019>
+18:05:18.589660 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000021>
+18:05:18.589934 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000042>
+18:05:18.597454 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000162>
+18:05:18.597719 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000040>
+18:05:18.597837 shutdown(8, SHUT_WR)    = 0 <0.000041>
+18:05:18.597912 ioctl(8, FIONBIO, [1])  = 0 <0.000022>
+18:05:18.597971 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000024>
+18:05:18.598033 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000044>
+18:05:18.598116 close(8)                = 0 <0.000029>
+18:05:18.598186 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=275196755} /* 1970-01-01T00:35:47.275196755+0000 */, {tv_sec=2147, tv_nsec=275196755} /* 1970-01-01T00:35:47.275196755+0000 */], 0) = 0 <0.000029>
+18:05:18.598259 accept4(4, {sa_family=AF_INET, sin_port=htons(49446), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000027>
+18:05:18.598343 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000039>
+18:05:18.598426 ioctl(8, FIONBIO, [0])  = 0 <0.000024>
+18:05:18.598500 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000024>
+18:05:18.598558 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000023>
+18:05:18.598641 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000025>
+18:05:18.598807 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000027>
+18:05:18.606571 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000084>
+18:05:18.606747 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000043>
+18:05:18.606859 shutdown(8, SHUT_WR)    = 0 <0.000045>
+18:05:18.606942 ioctl(8, FIONBIO, [1])  = 0 <0.000071>
+18:05:18.607052 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000021>
+18:05:18.607108 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000021>
+18:05:18.607163 close(8)                = 0 <0.000027>
+18:05:18.607230 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=284242278} /* 1970-01-01T00:35:47.284242278+0000 */, {tv_sec=2147, tv_nsec=284242278} /* 1970-01-01T00:35:47.284242278+0000 */], 0) = 0 <0.000029>
+18:05:18.607300 accept4(4, {sa_family=AF_INET, sin_port=htons(49452), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000025>
+18:05:18.607391 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000020>
+18:05:18.607447 ioctl(8, FIONBIO, [0])  = 0 <0.000020>
+18:05:18.607501 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000020>
+18:05:18.607552 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000019>
+18:05:18.607631 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000021>
+18:05:18.607783 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000020>
+18:05:18.615996 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000124>
+18:05:18.616213 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000061>
+18:05:18.616337 shutdown(8, SHUT_WR)    = 0 <0.000063>
+18:05:18.616454 ioctl(8, FIONBIO, [1])  = 0 <0.000025>
+18:05:18.616520 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000026>
+18:05:18.616592 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000025>
+18:05:18.616657 close(8)                = 0 <0.000037>
+18:05:18.616741 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=293745309} /* 1970-01-01T00:35:47.293745309+0000 */, {tv_sec=2147, tv_nsec=293745309} /* 1970-01-01T00:35:47.293745309+0000 */], 0) = 0 <0.000032>
+18:05:18.616815 accept4(4, {sa_family=AF_INET, sin_port=htons(49464), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000031>
+18:05:18.616902 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000027>
+18:05:18.616971 ioctl(8, FIONBIO, [0])  = 0 <0.000025>
+18:05:18.617034 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000024>
+18:05:18.617093 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000024>
+18:05:18.617179 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000026>
+18:05:18.617358 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000026>
+18:05:18.625945 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000309>
+18:05:18.627057 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000271>
+18:05:18.627489 shutdown(8, SHUT_WR)    = 0 <0.000194>
+18:05:18.627735 ioctl(8, FIONBIO, [1])  = 0 <0.002139>
+18:05:18.630146 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000031>
+18:05:18.630248 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000026>
+18:05:18.630330 close(8)                = 0 <0.000077>
+18:05:18.630462 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=307467436} /* 1970-01-01T00:35:47.307467436+0000 */, {tv_sec=2147, tv_nsec=307467436} /* 1970-01-01T00:35:47.307467436+0000 */], 0) = 0 <0.000035>
+18:05:18.630552 accept4(4, {sa_family=AF_INET, sin_port=htons(49466), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000037>
+18:05:18.630675 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000028>
+18:05:18.630762 ioctl(8, FIONBIO, [0])  = 0 <0.000029>
+18:05:18.630839 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000029>
+18:05:18.630909 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000029>
+18:05:18.631040 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.137473>
+18:05:18.768859 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000199>
+18:05:18.777168 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000260>
+18:05:18.777674 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000104>
+18:05:18.777932 shutdown(8, SHUT_WR)    = 0 <0.000067>
+18:05:18.778069 ioctl(8, FIONBIO, [1])  = 0 <0.000026>
+18:05:18.778159 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000026>
+18:05:18.778227 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000024>
+18:05:18.778301 close(8)                = 0 <0.000037>
+18:05:18.778419 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=455420859} /* 1970-01-01T00:35:47.455420859+0000 */, {tv_sec=2147, tv_nsec=455420859} /* 1970-01-01T00:35:47.455420859+0000 */], 0) = 0 <0.000036>
+18:05:18.778509 accept4(4, {sa_family=AF_INET, sin_port=htons(49470), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000035>
+18:05:18.778620 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000026>
+18:05:18.778692 ioctl(8, FIONBIO, [0])  = 0 <0.000026>
+18:05:18.778767 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000027>
+18:05:18.778833 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000025>
+18:05:18.778959 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000152>
+18:05:18.779428 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000046>
+18:05:18.788038 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000134>
+18:05:18.788276 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000081>
+18:05:18.788461 shutdown(8, SHUT_WR)    = 0 <0.000041>
+18:05:18.788541 ioctl(8, FIONBIO, [1])  = 0 <0.000023>
+18:05:18.788606 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000025>
+18:05:18.788668 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000023>
+18:05:18.788731 close(8)                = 0 <0.000032>
+18:05:18.788804 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=465813668} /* 1970-01-01T00:35:47.465813668+0000 */, {tv_sec=2147, tv_nsec=465813668} /* 1970-01-01T00:35:47.465813668+0000 */], 0) = 0 <0.000029>
+18:05:18.788877 accept4(4, {sa_family=AF_INET, sin_port=htons(49474), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000028>
+18:05:18.788965 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000025>
+18:05:18.789030 ioctl(8, FIONBIO, [0])  = 0 <0.000022>
+18:05:18.789092 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000022>
+18:05:18.789148 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000022>
+18:05:18.789229 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000023>
+18:05:18.789429 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000026>
+18:05:18.796881 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000101>
+18:05:18.797060 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000038>
+18:05:18.797164 shutdown(8, SHUT_WR)    = 0 <0.000041>
+18:05:18.797245 ioctl(8, FIONBIO, [1])  = 0 <0.000024>
+18:05:18.797308 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000025>
+18:05:18.797409 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000024>
+18:05:18.797476 close(8)                = 0 <0.000031>
+18:05:18.797551 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=474559279} /* 1970-01-01T00:35:47.474559279+0000 */, {tv_sec=2147, tv_nsec=474559279} /* 1970-01-01T00:35:47.474559279+0000 */], 0) = 0 <0.000029>
+18:05:18.797644 accept4(4, {sa_family=AF_INET, sin_port=htons(49482), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000029>
+18:05:18.797735 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000028>
+18:05:18.797806 ioctl(8, FIONBIO, [0])  = 0 <0.000023>
+18:05:18.797880 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000030>
+18:05:18.797948 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000025>
+18:05:18.798030 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000024>
+18:05:18.798210 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000025>
+18:05:18.806106 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000138>
+18:05:18.806445 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000056>
+18:05:18.806578 shutdown(8, SHUT_WR)    = 0 <0.000044>
+18:05:18.806664 ioctl(8, FIONBIO, [1])  = 0 <0.000028>
+18:05:18.806738 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000029>
+18:05:18.806818 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000030>
+18:05:18.806894 close(8)                = 0 <0.000036>
+18:05:18.807021 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=483984726} /* 1970-01-01T00:35:47.483984726+0000 */, {tv_sec=2147, tv_nsec=483984726} /* 1970-01-01T00:35:47.483984726+0000 */], 0) = 0 <0.000030>
+18:05:18.807102 accept4(4, {sa_family=AF_INET, sin_port=htons(49492), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000030>
+18:05:18.807191 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000024>
+18:05:18.807259 ioctl(8, FIONBIO, [0])  = 0 <0.000024>
+18:05:18.807324 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000053>
+18:05:18.807417 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000024>
+18:05:18.807502 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000025>
+18:05:18.807702 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000025>
+18:05:18.815508 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000112>
+18:05:18.815707 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000042>
+18:05:18.815817 shutdown(8, SHUT_WR)    = 0 <0.000047>
+18:05:18.815904 ioctl(8, FIONBIO, [1])  = 0 <0.000030>
+18:05:18.815977 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000028>
+18:05:18.816051 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000028>
+18:05:18.816122 close(8)                = 0 <0.000083>
+18:05:18.816248 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=493257241} /* 1970-01-01T00:35:47.493257241+0000 */, {tv_sec=2147, tv_nsec=493257241} /* 1970-01-01T00:35:47.493257241+0000 */], 0) = 0 <0.000030>
+18:05:18.816349 accept4(4, {sa_family=AF_INET, sin_port=htons(49502), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000044>
+18:05:18.816452 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000024>
+18:05:18.816516 ioctl(8, FIONBIO, [0])  = 0 <0.000024>
+18:05:18.816580 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000024>
+18:05:18.816639 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000023>
+18:05:18.816719 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000025>
+18:05:18.816898 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000026>
+18:05:18.824041 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000071>
+18:05:18.824196 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000036>
+18:05:18.824285 shutdown(8, SHUT_WR)    = 0 <0.000034>
+18:05:18.824354 ioctl(8, FIONBIO, [1])  = 0 <0.000025>
+18:05:18.824437 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000023>
+18:05:18.824497 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000023>
+18:05:18.824558 close(8)                = 0 <0.000030>
+18:05:18.824645 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=501655948} /* 1970-01-01T00:35:47.501655948+0000 */, {tv_sec=2147, tv_nsec=501655948} /* 1970-01-01T00:35:47.501655948+0000 */], 0) = 0 <0.000027>
+18:05:18.824714 accept4(4, {sa_family=AF_INET, sin_port=htons(49516), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000027>
+18:05:18.824794 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000021>
+18:05:18.824855 ioctl(8, FIONBIO, [0])  = 0 <0.000022>
+18:05:18.824912 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000023>
+18:05:18.824969 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000023>
+18:05:18.825044 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.143907>
+18:05:18.969412 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000072>
+18:05:18.979049 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000177>
+18:05:18.979354 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000053>
+18:05:18.979549 shutdown(8, SHUT_WR)    = 0 <0.000055>
+18:05:18.979649 ioctl(8, FIONBIO, [1])  = 0 <0.000025>
+18:05:18.979718 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000025>
+18:05:18.979781 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000023>
+18:05:18.979857 close(8)                = 0 <0.000032>
+18:05:18.979938 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=656945324} /* 1970-01-01T00:35:47.656945324+0000 */, {tv_sec=2147, tv_nsec=656945324} /* 1970-01-01T00:35:47.656945324+0000 */], 0) = 0 <0.000043>
+18:05:18.980026 accept4(4, {sa_family=AF_INET, sin_port=htons(49530), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000031>
+18:05:18.980124 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000025>
+18:05:18.980191 ioctl(8, FIONBIO, [0])  = 0 <0.000023>
+18:05:18.980253 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000023>
+18:05:18.980311 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000023>
+18:05:18.980448 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000121>
+18:05:18.980759 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000026>
+18:05:18.988947 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000100>
+18:05:18.989151 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000039>
+18:05:18.989249 shutdown(8, SHUT_WR)    = 0 <0.000042>
+18:05:18.989329 ioctl(8, FIONBIO, [1])  = 0 <0.000052>
+18:05:18.989422 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000026>
+18:05:18.989488 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000023>
+18:05:18.989551 close(8)                = 0 <0.000031>
+18:05:18.989625 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=666634350} /* 1970-01-01T00:35:47.666634350+0000 */, {tv_sec=2147, tv_nsec=666634350} /* 1970-01-01T00:35:47.666634350+0000 */], 0) = 0 <0.000030>
+18:05:18.989704 accept4(4, {sa_family=AF_INET, sin_port=htons(49538), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000030>
+18:05:18.989796 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000023>
+18:05:18.989868 ioctl(8, FIONBIO, [0])  = 0 <0.000023>
+18:05:18.989931 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000024>
+18:05:18.989999 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000023>
+18:05:18.990081 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000024>
+18:05:18.990249 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000023>
+18:05:18.997621 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000090>
+18:05:18.997794 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000030>
+18:05:18.997875 shutdown(8, SHUT_WR)    = 0 <0.000036>
+18:05:18.997946 ioctl(8, FIONBIO, [1])  = 0 <0.000022>
+18:05:18.998006 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000023>
+18:05:18.998079 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000021>
+18:05:18.998133 close(8)                = 0 <0.000027>
+18:05:18.998196 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=675208553} /* 1970-01-01T00:35:47.675208553+0000 */, {tv_sec=2147, tv_nsec=675208553} /* 1970-01-01T00:35:47.675208553+0000 */], 0) = 0 <0.000025>
+18:05:18.998260 accept4(4, {sa_family=AF_INET, sin_port=htons(49554), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000026>
+18:05:18.998335 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000051>
+18:05:18.998426 ioctl(8, FIONBIO, [0])  = 0 <0.000024>
+18:05:18.998486 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000024>
+18:05:18.998543 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000023>
+18:05:18.998625 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000025>
+18:05:18.998801 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000042>
+18:05:19.006161 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000092>
+18:05:19.006346 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000046>
+18:05:19.006449 shutdown(8, SHUT_WR)    = 0 <0.000046>
+18:05:19.006534 ioctl(8, FIONBIO, [1])  = 0 <0.000026>
+18:05:19.006603 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000028>
+18:05:19.006674 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000026>
+18:05:19.006741 close(8)                = 0 <0.000032>
+18:05:19.006814 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=683824283} /* 1970-01-01T00:35:47.683824283+0000 */, {tv_sec=2147, tv_nsec=683824283} /* 1970-01-01T00:35:47.683824283+0000 */], 0) = 0 <0.000035>
+18:05:19.006898 accept4(4, {sa_family=AF_INET, sin_port=htons(49566), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000032>
+18:05:19.007015 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000025>
+18:05:19.007084 ioctl(8, FIONBIO, [0])  = 0 <0.000025>
+18:05:19.007147 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000023>
+18:05:19.007206 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000022>
+18:05:19.007281 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000024>
+18:05:19.007449 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000025>
+18:05:19.015169 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000206>
+18:05:19.015504 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000040>
+18:05:19.015626 shutdown(8, SHUT_WR)    = 0 <0.000036>
+18:05:19.015695 ioctl(8, FIONBIO, [1])  = 0 <0.000022>
+18:05:19.015752 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000023>
+18:05:19.015810 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000021>
+18:05:19.015870 close(8)                = 0 <0.000028>
+18:05:19.015935 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=692948246} /* 1970-01-01T00:35:47.692948246+0000 */, {tv_sec=2147, tv_nsec=692948246} /* 1970-01-01T00:35:47.692948246+0000 */], 0) = 0 <0.000025>
+18:05:19.016000 accept4(4, {sa_family=AF_INET, sin_port=htons(49574), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000027>
+18:05:19.016077 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000021>
+18:05:19.016134 ioctl(8, FIONBIO, [0])  = 0 <0.000044>
+18:05:19.016214 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000022>
+18:05:19.016268 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000020>
+18:05:19.016343 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000043>
+18:05:19.016512 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000021>
+18:05:19.023801 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000083>
+18:05:19.023975 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000028>
+18:05:19.024069 shutdown(8, SHUT_WR)    = 0 <0.000035>
+18:05:19.024136 ioctl(8, FIONBIO, [1])  = 0 <0.000021>
+18:05:19.024190 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000023>
+18:05:19.024249 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000021>
+18:05:19.024303 close(8)                = 0 <0.000026>
+18:05:19.024382 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=701379096} /* 1970-01-01T00:35:47.701379096+0000 */, {tv_sec=2147, tv_nsec=701379096} /* 1970-01-01T00:35:47.701379096+0000 */], 0) = 0 <0.000026>
+18:05:19.024446 accept4(4, {sa_family=AF_INET, sin_port=htons(49586), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000025>
+18:05:19.024517 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000021>
+18:05:19.024573 ioctl(8, FIONBIO, [0])  = 0 <0.000020>
+18:05:19.024625 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000021>
+18:05:19.024677 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000020>
+18:05:19.024744 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.143672>
+18:05:19.168791 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000047>
+18:05:19.178733 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000216>
+18:05:19.179129 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000054>
+18:05:19.179270 shutdown(8, SHUT_WR)    = 0 <0.000049>
+18:05:19.179378 ioctl(8, FIONBIO, [1])  = 0 <0.000037>
+18:05:19.179488 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000031>
+18:05:19.179564 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000026>
+18:05:19.179637 close(8)                = 0 <0.000036>
+18:05:19.179729 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=856733545} /* 1970-01-01T00:35:47.856733545+0000 */, {tv_sec=2147, tv_nsec=856733545} /* 1970-01-01T00:35:47.856733545+0000 */], 0) = 0 <0.000039>
+18:05:19.179826 accept4(4, {sa_family=AF_INET, sin_port=htons(49588), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000035>
+18:05:19.179941 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000025>
+18:05:19.180038 ioctl(8, FIONBIO, [0])  = 0 <0.000025>
+18:05:19.180109 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000026>
+18:05:19.180175 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000026>
+18:05:19.180297 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000029>
+18:05:19.180567 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000029>
+18:05:19.191378 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000249>
+18:05:19.191817 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000055>
+18:05:19.192002 shutdown(8, SHUT_WR)    = 0 <0.000051>
+18:05:19.192099 ioctl(8, FIONBIO, [1])  = 0 <0.000027>
+18:05:19.192175 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000029>
+18:05:19.192253 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000030>
+18:05:19.192332 close(8)                = 0 <0.000054>
+18:05:19.192443 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=869447777} /* 1970-01-01T00:35:47.869447777+0000 */, {tv_sec=2147, tv_nsec=869447777} /* 1970-01-01T00:35:47.869447777+0000 */], 0) = 0 <0.000035>
+18:05:19.192533 accept4(4, {sa_family=AF_INET, sin_port=htons(49594), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000035>
+18:05:19.192642 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000030>
+18:05:19.192723 ioctl(8, FIONBIO, [0])  = 0 <0.000028>
+18:05:19.192807 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000037>
+18:05:19.192888 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000027>
+18:05:19.192999 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000030>
+18:05:19.193242 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000034>
+18:05:19.204214 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000154>
+18:05:19.204475 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000050>
+18:05:19.204594 shutdown(8, SHUT_WR)    = 0 <0.000049>
+18:05:19.204679 ioctl(8, FIONBIO, [1])  = 0 <0.000023>
+18:05:19.204756 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000024>
+18:05:19.204816 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000031>
+18:05:19.204882 close(8)                = 0 <0.000033>
+18:05:19.204963 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=881970997} /* 1970-01-01T00:35:47.881970997+0000 */, {tv_sec=2147, tv_nsec=881970997} /* 1970-01-01T00:35:47.881970997+0000 */], 0) = 0 <0.000030>
+18:05:19.205033 accept4(4, {sa_family=AF_INET, sin_port=htons(49596), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000029>
+18:05:19.205123 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000022>
+18:05:19.205183 ioctl(8, FIONBIO, [0])  = 0 <0.000020>
+18:05:19.205239 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000021>
+18:05:19.205292 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000020>
+18:05:19.205422 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000025>
+18:05:19.205616 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000021>
+18:05:19.216243 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000228>
+18:05:19.216640 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000084>
+18:05:19.216830 shutdown(8, SHUT_WR)    = 0 <0.000058>
+18:05:19.216932 ioctl(8, FIONBIO, [1])  = 0 <0.000027>
+18:05:19.217008 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000058>
+18:05:19.217255 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000044>
+18:05:19.217352 close(8)                = 0 <0.000056>
+18:05:19.217455 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=894464143} /* 1970-01-01T00:35:47.894464143+0000 */, {tv_sec=2147, tv_nsec=894464143} /* 1970-01-01T00:35:47.894464143+0000 */], 0) = 0 <0.000028>
+18:05:19.217528 accept4(4, {sa_family=AF_INET, sin_port=htons(49612), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000027>
+18:05:19.217614 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000020>
+18:05:19.217671 ioctl(8, FIONBIO, [0])  = 0 <0.000020>
+18:05:19.217726 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000030>
+18:05:19.217801 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000019>
+18:05:19.217895 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000022>
+18:05:19.218070 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000021>
+18:05:19.226017 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000113>
+18:05:19.226214 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000031>
+18:05:19.226304 shutdown(8, SHUT_WR)    = 0 <0.000039>
+18:05:19.226401 ioctl(8, FIONBIO, [1])  = 0 <0.000023>
+18:05:19.226463 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000023>
+18:05:19.226523 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000023>
+18:05:19.226583 close(8)                = 0 <0.000032>
+18:05:19.226658 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=903669254} /* 1970-01-01T00:35:47.903669254+0000 */, {tv_sec=2147, tv_nsec=903669254} /* 1970-01-01T00:35:47.903669254+0000 */], 0) = 0 <0.000026>
+18:05:19.226728 accept4(4, {sa_family=AF_INET, sin_port=htons(49622), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000029>
+18:05:19.226818 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000033>
+18:05:19.226896 ioctl(8, FIONBIO, [0])  = 0 <0.000025>
+18:05:19.226959 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000059>
+18:05:19.227051 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000019>
+18:05:19.227132 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000022>
+18:05:19.227346 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000052>
+18:05:19.236244 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000128>
+18:05:19.236513 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000044>
+18:05:19.236626 shutdown(8, SHUT_WR)    = 0 <0.000041>
+18:05:19.236702 ioctl(8, FIONBIO, [1])  = 0 <0.000020>
+18:05:19.236759 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000022>
+18:05:19.236816 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000021>
+18:05:19.236873 close(8)                = 0 <0.000031>
+18:05:19.236943 utimensat(5, NULL, [{tv_sec=2147, tv_nsec=913955233} /* 1970-01-01T00:35:47.913955233+0000 */, {tv_sec=2147, tv_nsec=913955233} /* 1970-01-01T00:35:47.913955233+0000 */], 0) = 0 <0.000024>
+18:05:19.237012 accept4(4, {sa_family=AF_INET, sin_port=htons(49634), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000026>
+18:05:19.237091 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000019>
+18:05:19.237147 ioctl(8, FIONBIO, [0])  = 0 <0.000019>
+18:05:19.237199 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000020>
+18:05:19.237250 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000019>
+18:05:19.237328 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.131718>
+18:05:19.369493 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000070>
+18:05:19.376954 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000130>
+18:05:19.377200 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000035>
+18:05:19.377299 shutdown(8, SHUT_WR)    = 0 <0.000050>
+18:05:19.377397 ioctl(8, FIONBIO, [1])  = 0 <0.000021>
+18:05:19.377456 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000022>
+18:05:19.377510 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000021>
+18:05:19.377566 close(8)                = 0 <0.000030>
+18:05:19.377636 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=54646423} /* 1970-01-01T00:35:48.054646423+0000 */, {tv_sec=2148, tv_nsec=54646423} /* 1970-01-01T00:35:48.054646423+0000 */], 0) = 0 <0.000027>
+18:05:19.377702 accept4(4, {sa_family=AF_INET, sin_port=htons(49646), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000027>
+18:05:19.377787 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000019>
+18:05:19.377842 ioctl(8, FIONBIO, [0])  = 0 <0.000019>
+18:05:19.377895 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000020>
+18:05:19.377946 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000020>
+18:05:19.378028 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000022>
+18:05:19.378199 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000031>
+18:05:19.385895 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000125>
+18:05:19.386132 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000036>
+18:05:19.386233 shutdown(8, SHUT_WR)    = 0 <0.000041>
+18:05:19.386314 ioctl(8, FIONBIO, [1])  = 0 <0.000027>
+18:05:19.386401 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000028>
+18:05:19.386471 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000028>
+18:05:19.386601 close(8)                = 0 <0.000053>
+18:05:19.386705 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=63712905} /* 1970-01-01T00:35:48.063712905+0000 */, {tv_sec=2148, tv_nsec=63712905} /* 1970-01-01T00:35:48.063712905+0000 */], 0) = 0 <0.000030>
+18:05:19.386780 accept4(4, {sa_family=AF_INET, sin_port=htons(49652), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000031>
+18:05:19.386871 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000025>
+18:05:19.386937 ioctl(8, FIONBIO, [0])  = 0 <0.000052>
+18:05:19.387054 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000021>
+18:05:19.387110 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000020>
+18:05:19.387189 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000026>
+18:05:19.387356 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000051>
+18:05:19.394616 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000105>
+18:05:19.394805 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000033>
+18:05:19.394898 shutdown(8, SHUT_WR)    = 0 <0.000042>
+18:05:19.395024 ioctl(8, FIONBIO, [1])  = 0 <0.000022>
+18:05:19.395082 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000021>
+18:05:19.395136 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000020>
+18:05:19.395190 close(8)                = 0 <0.000026>
+18:05:19.395256 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=72267392} /* 1970-01-01T00:35:48.072267392+0000 */, {tv_sec=2148, tv_nsec=72267392} /* 1970-01-01T00:35:48.072267392+0000 */], 0) = 0 <0.000024>
+18:05:19.395315 accept4(4, {sa_family=AF_INET, sin_port=htons(49658), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000030>
+18:05:19.395423 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000020>
+18:05:19.395478 ioctl(8, FIONBIO, [0])  = 0 <0.000019>
+18:05:19.395529 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000019>
+18:05:19.395577 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000019>
+18:05:19.395651 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000021>
+18:05:19.395812 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000024>
+18:05:19.403167 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000084>
+18:05:19.403355 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000040>
+18:05:19.403472 shutdown(8, SHUT_WR)    = 0 <0.000039>
+18:05:19.403550 ioctl(8, FIONBIO, [1])  = 0 <0.000025>
+18:05:19.403616 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000025>
+18:05:19.403682 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000024>
+18:05:19.403761 close(8)                = 0 <0.000030>
+18:05:19.403833 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=80843821} /* 1970-01-01T00:35:48.080843821+0000 */, {tv_sec=2148, tv_nsec=80843821} /* 1970-01-01T00:35:48.080843821+0000 */], 0) = 0 <0.000028>
+18:05:19.403905 accept4(4, {sa_family=AF_INET, sin_port=htons(49664), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000028>
+18:05:19.403989 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000023>
+18:05:19.404057 ioctl(8, FIONBIO, [0])  = 0 <0.000022>
+18:05:19.404117 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000023>
+18:05:19.404174 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000022>
+18:05:19.404251 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000023>
+18:05:19.404443 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000023>
+18:05:19.412950 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000128>
+18:05:19.413185 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000035>
+18:05:19.413283 shutdown(8, SHUT_WR)    = 0 <0.000048>
+18:05:19.413387 ioctl(8, FIONBIO, [1])  = 0 <0.000027>
+18:05:19.413457 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000026>
+18:05:19.413524 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000026>
+18:05:19.413593 close(8)                = 0 <0.000036>
+18:05:19.413678 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=90685163} /* 1970-01-01T00:35:48.090685163+0000 */, {tv_sec=2148, tv_nsec=90685163} /* 1970-01-01T00:35:48.090685163+0000 */], 0) = 0 <0.000033>
+18:05:19.413767 accept4(4, {sa_family=AF_INET, sin_port=htons(49670), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000034>
+18:05:19.413865 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000027>
+18:05:19.413956 ioctl(8, FIONBIO, [0])  = 0 <0.000027>
+18:05:19.414027 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000027>
+18:05:19.414096 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000027>
+18:05:19.414217 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000029>
+18:05:19.414465 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000036>
+18:05:19.422112 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000105>
+18:05:19.422316 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000051>
+18:05:19.422434 shutdown(8, SHUT_WR)    = 0 <0.000043>
+18:05:19.422517 ioctl(8, FIONBIO, [1])  = 0 <0.000028>
+18:05:19.422589 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000027>
+18:05:19.422659 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000027>
+18:05:19.422727 close(8)                = 0 <0.000034>
+18:05:19.422803 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=99813113} /* 1970-01-01T00:35:48.099813113+0000 */, {tv_sec=2148, tv_nsec=99813113} /* 1970-01-01T00:35:48.099813113+0000 */], 0) = 0 <0.000028>
+18:05:19.422875 accept4(4, {sa_family=AF_INET, sin_port=htons(49684), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000029>
+18:05:19.422957 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000059>
+18:05:19.423054 ioctl(8, FIONBIO, [0])  = 0 <0.000020>
+18:05:19.423108 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000021>
+18:05:19.423161 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000020>
+18:05:19.423237 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.146255>
+18:05:19.569867 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000152>
+18:05:19.581674 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000293>
+18:05:19.582126 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000090>
+18:05:19.582360 shutdown(8, SHUT_WR)    = 0 <0.000061>
+18:05:19.582487 ioctl(8, FIONBIO, [1])  = 0 <0.000027>
+18:05:19.582558 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000026>
+18:05:19.582625 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000026>
+18:05:19.582693 close(8)                = 0 <0.000036>
+18:05:19.582785 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=259788521} /* 1970-01-01T00:35:48.259788521+0000 */, {tv_sec=2148, tv_nsec=259788521} /* 1970-01-01T00:35:48.259788521+0000 */], 0) = 0 <0.000036>
+18:05:19.582874 accept4(4, {sa_family=AF_INET, sin_port=htons(49690), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000033>
+18:05:19.583013 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000023>
+18:05:19.583080 ioctl(8, FIONBIO, [0])  = 0 <0.000023>
+18:05:19.583139 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000022>
+18:05:19.583196 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000021>
+18:05:19.583297 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000023>
+18:05:19.583491 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000022>
+18:05:19.591543 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000101>
+18:05:19.591734 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000054>
+18:05:19.591849 shutdown(8, SHUT_WR)    = 0 <0.000043>
+18:05:19.591930 ioctl(8, FIONBIO, [1])  = 0 <0.000023>
+18:05:19.591990 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000026>
+18:05:19.592052 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000024>
+18:05:19.592111 close(8)                = 0 <0.000030>
+18:05:19.592185 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=269193546} /* 1970-01-01T00:35:48.269193546+0000 */, {tv_sec=2148, tv_nsec=269193546} /* 1970-01-01T00:35:48.269193546+0000 */], 0) = 0 <0.000028>
+18:05:19.592268 accept4(4, {sa_family=AF_INET, sin_port=htons(49702), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000028>
+18:05:19.592358 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000023>
+18:05:19.592438 ioctl(8, FIONBIO, [0])  = 0 <0.000021>
+18:05:19.592497 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000023>
+18:05:19.592555 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000022>
+18:05:19.592641 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000023>
+18:05:19.592820 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000289>
+18:05:19.600697 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000102>
+18:05:19.600894 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000029>
+18:05:19.600977 shutdown(8, SHUT_WR)    = 0 <0.000037>
+18:05:19.601047 ioctl(8, FIONBIO, [1])  = 0 <0.000023>
+18:05:19.601107 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000025>
+18:05:19.601234 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000024>
+18:05:19.601411 close(8)                = 0 <0.000029>
+18:05:19.601482 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=278492062} /* 1970-01-01T00:35:48.278492062+0000 */, {tv_sec=2148, tv_nsec=278492062} /* 1970-01-01T00:35:48.278492062+0000 */], 0) = 0 <0.000028>
+18:05:19.601553 accept4(4, {sa_family=AF_INET, sin_port=htons(49714), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000028>
+18:05:19.601636 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000023>
+18:05:19.601699 ioctl(8, FIONBIO, [0])  = 0 <0.000034>
+18:05:19.601775 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000022>
+18:05:19.601830 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000022>
+18:05:19.601912 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000024>
+18:05:19.602053 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000022>
+18:05:19.609256 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000116>
+18:05:19.609457 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000038>
+18:05:19.609543 shutdown(8, SHUT_WR)    = 0 <0.000039>
+18:05:19.609614 ioctl(8, FIONBIO, [1])  = 0 <0.000023>
+18:05:19.609671 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000023>
+18:05:19.609730 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000021>
+18:05:19.609785 close(8)                = 0 <0.000028>
+18:05:19.609854 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=286867055} /* 1970-01-01T00:35:48.286867055+0000 */, {tv_sec=2148, tv_nsec=286867055} /* 1970-01-01T00:35:48.286867055+0000 */], 0) = 0 <0.000026>
+18:05:19.609917 accept4(4, {sa_family=AF_INET, sin_port=htons(49716), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000029>
+18:05:19.609999 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000021>
+18:05:19.610057 ioctl(8, FIONBIO, [0])  = 0 <0.000021>
+18:05:19.610113 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000023>
+18:05:19.610167 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000020>
+18:05:19.610231 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000021>
+18:05:19.610350 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000039>
+18:05:19.617756 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000083>
+18:05:19.617924 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000037>
+18:05:19.618021 shutdown(8, SHUT_WR)    = 0 <0.000037>
+18:05:19.618090 ioctl(8, FIONBIO, [1])  = 0 <0.000023>
+18:05:19.618150 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000028>
+18:05:19.618217 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000022>
+18:05:19.618277 close(8)                = 0 <0.000028>
+18:05:19.618358 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=295370577} /* 1970-01-01T00:35:48.295370577+0000 */, {tv_sec=2148, tv_nsec=295370577} /* 1970-01-01T00:35:48.295370577+0000 */], 0) = 0 <0.000032>
+18:05:19.618453 accept4(4, {sa_family=AF_INET, sin_port=htons(49732), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000029>
+18:05:19.618534 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000025>
+18:05:19.618600 ioctl(8, FIONBIO, [0])  = 0 <0.000025>
+18:05:19.618661 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000024>
+18:05:19.618719 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000023>
+18:05:19.618805 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000026>
+18:05:19.618945 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000062>
+18:05:19.627931 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000086>
+18:05:19.628105 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000036>
+18:05:19.628191 shutdown(8, SHUT_WR)    = 0 <0.000037>
+18:05:19.628265 ioctl(8, FIONBIO, [1])  = 0 <0.000022>
+18:05:19.628327 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000022>
+18:05:19.628399 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000021>
+18:05:19.628454 close(8)                = 0 <0.000027>
+18:05:19.628520 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=305529788} /* 1970-01-01T00:35:48.305529788+0000 */, {tv_sec=2148, tv_nsec=305529788} /* 1970-01-01T00:35:48.305529788+0000 */], 0) = 0 <0.000028>
+18:05:19.628592 accept4(4, {sa_family=AF_INET, sin_port=htons(49748), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000030>
+18:05:19.628678 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000025>
+18:05:19.628745 ioctl(8, FIONBIO, [0])  = 0 <0.000024>
+18:05:19.628807 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000023>
+18:05:19.628862 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000020>
+18:05:19.628935 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.139825>
+18:05:19.769127 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000060>
+18:05:19.781041 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000253>
+18:05:19.781509 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000092>
+18:05:19.781710 shutdown(8, SHUT_WR)    = 0 <0.000048>
+18:05:19.781799 ioctl(8, FIONBIO, [1])  = 0 <0.000023>
+18:05:19.781867 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000023>
+18:05:19.781939 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000022>
+18:05:19.781997 close(8)                = 0 <0.000030>
+18:05:19.782075 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=459084753} /* 1970-01-01T00:35:48.459084753+0000 */, {tv_sec=2148, tv_nsec=459084753} /* 1970-01-01T00:35:48.459084753+0000 */], 0) = 0 <0.000028>
+18:05:19.782292 accept4(4, {sa_family=AF_INET, sin_port=htons(49752), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000049>
+18:05:19.782436 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000025>
+18:05:19.782504 ioctl(8, FIONBIO, [0])  = 0 <0.000024>
+18:05:19.782567 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000025>
+18:05:19.782632 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000027>
+18:05:19.782730 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000028>
+18:05:19.782927 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000024>
+18:05:19.792059 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000111>
+18:05:19.792289 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000051>
+18:05:19.792424 shutdown(8, SHUT_WR)    = 0 <0.000049>
+18:05:19.792508 ioctl(8, FIONBIO, [1])  = 0 <0.000022>
+18:05:19.792566 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000022>
+18:05:19.792637 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000021>
+18:05:19.792693 close(8)                = 0 <0.000030>
+18:05:19.792763 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=469772750} /* 1970-01-01T00:35:48.469772750+0000 */, {tv_sec=2148, tv_nsec=469772750} /* 1970-01-01T00:35:48.469772750+0000 */], 0) = 0 <0.000026>
+18:05:19.792828 accept4(4, {sa_family=AF_INET, sin_port=htons(49764), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000028>
+18:05:19.792909 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000021>
+18:05:19.792967 ioctl(8, FIONBIO, [0])  = 0 <0.000020>
+18:05:19.793020 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000023>
+18:05:19.793074 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000020>
+18:05:19.793150 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000022>
+18:05:19.793815 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000057>
+18:05:19.801576 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000144>
+18:05:19.801821 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000044>
+18:05:19.801936 shutdown(8, SHUT_WR)    = 0 <0.000042>
+18:05:19.802013 ioctl(8, FIONBIO, [1])  = 0 <0.000021>
+18:05:19.802069 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000023>
+18:05:19.802125 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000021>
+18:05:19.802180 close(8)                = 0 <0.000028>
+18:05:19.802245 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=479256616} /* 1970-01-01T00:35:48.479256616+0000 */, {tv_sec=2148, tv_nsec=479256616} /* 1970-01-01T00:35:48.479256616+0000 */], 0) = 0 <0.000025>
+18:05:19.802308 accept4(4, {sa_family=AF_INET, sin_port=htons(49780), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000026>
+18:05:19.802414 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000025>
+18:05:19.802481 ioctl(8, FIONBIO, [0])  = 0 <0.000024>
+18:05:19.802544 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000024>
+18:05:19.802607 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000025>
+18:05:19.802716 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000033>
+18:05:19.802914 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000027>
+18:05:19.811496 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000099>
+18:05:19.811685 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000036>
+18:05:19.811774 shutdown(8, SHUT_WR)    = 0 <0.000036>
+18:05:19.811851 ioctl(8, FIONBIO, [1])  = 0 <0.000021>
+18:05:19.811906 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000022>
+18:05:19.811962 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000023>
+18:05:19.812019 close(8)                = 0 <0.000028>
+18:05:19.812085 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=489096081} /* 1970-01-01T00:35:48.489096081+0000 */, {tv_sec=2148, tv_nsec=489096081} /* 1970-01-01T00:35:48.489096081+0000 */], 0) = 0 <0.000025>
+18:05:19.812147 accept4(4, {sa_family=AF_INET, sin_port=htons(49786), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000025>
+18:05:19.812226 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000020>
+18:05:19.812282 ioctl(8, FIONBIO, [0])  = 0 <0.000020>
+18:05:19.812335 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000039>
+18:05:19.812408 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000020>
+18:05:19.812487 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000021>
+18:05:19.812658 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000020>
+18:05:19.820001 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000081>
+18:05:19.820173 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000035>
+18:05:19.820354 shutdown(8, SHUT_WR)    = 0 <0.000335>
+18:05:19.820961 ioctl(8, FIONBIO, [1])  = 0 <0.000045>
+18:05:19.821186 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000025>
+18:05:19.821256 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000032>
+18:05:19.821345 close(8)                = 0 <0.000075>
+18:05:19.821468 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=498477120} /* 1970-01-01T00:35:48.498477120+0000 */, {tv_sec=2148, tv_nsec=498477120} /* 1970-01-01T00:35:48.498477120+0000 */], 0) = 0 <0.000029>
+18:05:19.821553 accept4(4, {sa_family=AF_INET, sin_port=htons(49790), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000027>
+18:05:19.821641 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000022>
+18:05:19.821700 ioctl(8, FIONBIO, [0])  = 0 <0.000021>
+18:05:19.821755 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000031>
+18:05:19.821821 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000020>
+18:05:19.821902 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000023>
+18:05:19.822054 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000022>
+18:05:19.829635 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000075>
+18:05:19.829790 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000036>
+18:05:19.829877 shutdown(8, SHUT_WR)    = 0 <0.000037>
+18:05:19.829947 ioctl(8, FIONBIO, [1])  = 0 <0.000032>
+18:05:19.830013 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000022>
+18:05:19.830069 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000021>
+18:05:19.830125 close(8)                = 0 <0.000028>
+18:05:19.830189 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=507202085} /* 1970-01-01T00:35:48.507202085+0000 */, {tv_sec=2148, tv_nsec=507202085} /* 1970-01-01T00:35:48.507202085+0000 */], 0) = 0 <0.000025>
+18:05:19.830252 accept4(4, {sa_family=AF_INET, sin_port=htons(49806), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000029>
+18:05:19.830384 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000025>
+18:05:19.830450 ioctl(8, FIONBIO, [0])  = 0 <0.000023>
+18:05:19.830507 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000022>
+18:05:19.830562 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000022>
+18:05:19.830639 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.137940>
+18:05:19.970844 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000080>
+18:05:19.980057 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000145>
+18:05:19.980343 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000052>
+18:05:19.980475 shutdown(8, SHUT_WR)    = 0 <0.000050>
+18:05:19.980565 ioctl(8, FIONBIO, [1])  = 0 <0.000027>
+18:05:19.980636 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000025>
+18:05:19.980698 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000024>
+18:05:19.980760 close(8)                = 0 <0.000036>
+18:05:19.980848 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=657853980} /* 1970-01-01T00:35:48.657853980+0000 */, {tv_sec=2148, tv_nsec=657853980} /* 1970-01-01T00:35:48.657853980+0000 */], 0) = 0 <0.000036>
+18:05:19.980942 accept4(4, {sa_family=AF_INET, sin_port=htons(49808), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000031>
+18:05:19.981070 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000024>
+18:05:19.981149 ioctl(8, FIONBIO, [0])  = 0 <0.000021>
+18:05:19.981207 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000021>
+18:05:19.981261 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000023>
+18:05:19.981359 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000027>
+18:05:19.981551 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000021>
+18:05:19.989844 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000365>
+18:05:19.990391 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000048>
+18:05:19.990535 shutdown(8, SHUT_WR)    = 0 <0.000041>
+18:05:19.990627 ioctl(8, FIONBIO, [1])  = 0 <0.000024>
+18:05:19.990690 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000025>
+18:05:19.990754 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000027>
+18:05:19.990821 close(8)                = 0 <0.000044>
+18:05:19.990912 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=667919450} /* 1970-01-01T00:35:48.667919450+0000 */, {tv_sec=2148, tv_nsec=667919450} /* 1970-01-01T00:35:48.667919450+0000 */], 0) = 0 <0.000029>
+18:05:19.991023 accept4(4, {sa_family=AF_INET, sin_port=htons(49816), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000030>
+18:05:19.991118 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000022>
+18:05:19.991180 ioctl(8, FIONBIO, [0])  = 0 <0.000021>
+18:05:19.991236 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000020>
+18:05:19.991288 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000020>
+18:05:19.991394 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000026>
+18:05:19.991570 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000020>
+18:05:19.999740 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000128>
+18:05:19.999965 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000037>
+18:05:20.000082 shutdown(8, SHUT_WR)    = 0 <0.000038>
+18:05:20.000156 ioctl(8, FIONBIO, [1])  = 0 <0.000024>
+18:05:20.000221 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000026>
+18:05:20.000287 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000024>
+18:05:20.000352 close(8)                = 0 <0.000048>
+18:05:20.000445 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=677453923} /* 1970-01-01T00:35:48.677453923+0000 */, {tv_sec=2148, tv_nsec=677453923} /* 1970-01-01T00:35:48.677453923+0000 */], 0) = 0 <0.000030>
+18:05:20.000522 accept4(4, {sa_family=AF_INET, sin_port=htons(49820), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000030>
+18:05:20.000616 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000022>
+18:05:20.000680 ioctl(8, FIONBIO, [0])  = 0 <0.000021>
+18:05:20.000739 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000022>
+18:05:20.000796 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000021>
+18:05:20.000888 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000025>
+18:05:20.002152 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000152>
+18:05:20.009961 sendto(8, "HTTP/1.1 200 OK\r\nServer: gunicor"..., 139, 0, NULL, 0) = 139 <0.000084>
+18:05:20.010142 sendto(8, "2666646666700000", 16, 0, NULL, 0) = 16 <0.000030>
+18:05:20.010223 shutdown(8, SHUT_WR)    = 0 <0.000029>
+18:05:20.010285 ioctl(8, FIONBIO, [1])  = 0 <0.000021>
+18:05:20.010347 poll([{fd=8, events=POLLIN}], 1, 2000) = 1 ([{fd=8, revents=POLLIN|POLLHUP}]) <0.000050>
+18:05:20.010438 recvfrom(8, "", 4096, 0, NULL, NULL) = 0 <0.000025>
+18:05:20.010501 close(8)                = 0 <0.000033>
+18:05:20.010577 utimensat(5, NULL, [{tv_sec=2148, tv_nsec=687586542} /* 1970-01-01T00:35:48.687586542+0000 */, {tv_sec=2148, tv_nsec=687586542} /* 1970-01-01T00:35:48.687586542+0000 */], 0) = 0 <0.000028>
+18:05:20.010645 accept4(4, {sa_family=AF_INET, sin_port=htons(49836), sin_addr=inet_addr("127.0.0.1")}, [16], SOCK_CLOEXEC) = 8 <0.000029>
+18:05:20.010726 getsockname(8, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [128 => 16]) = 0 <0.000023>
+18:05:20.010788 ioctl(8, FIONBIO, [0])  = 0 <0.000023>
+18:05:20.010848 fcntl(8, F_GETFD)       = 0x1 (flags FD_CLOEXEC) <0.000023>
+18:05:20.010905 fcntl(8, F_SETFD, FD_CLOEXEC) = 0 <0.000025>
+18:05:20.011025 recvfrom(8, "GET / HTTP/1.1\r\nHost: 127.0.0.1:"..., 8192, 0, NULL, NULL) = 41 <0.000022>
+18:05:20.011206 getsockname(4, {sa_family=AF_INET, sin_port=htons(18000), sin_addr=inet_addr("127.0.0.1")}, [16]) = 0 <0.000021>

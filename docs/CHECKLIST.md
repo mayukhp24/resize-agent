@@ -34,7 +34,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Agree who owns which phase (Mayukh / Netra) and record it in STATUS.md; reviews assess each member's own part
 
 ## 2. Proof of concept: do the knobs work? (first gate, D-006)
-- [ ] Decide how app images are built and loaded into containerd without Docker Engine (D-009 "later"); DECISIONS entry
+- [x] Decide how app images are built and loaded into containerd without Docker Engine (D-009 "later"): no images of our own, the pod builds the app from pinned official images (D-021)
 - [x] Pick the JDK version and image: JDK 25 LTS, Eclipse Temurin (D-013)
 - [x] Java: `jcmd <pid> VM.set_flag SoftMaxHeapSize <bytes>` works inside a pod (ZGC, `-Xmx` at the resize ceiling)
 - [x] Java: record what the JVM sees before and after a resize (CPU count, max heap, container memory limit)
@@ -74,21 +74,27 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] VIVA.md: how one run works end to end, why 1 s data, the noise sources and how we control them
 
 ## 4. Test apps (D-005)
-- [ ] Java (Spring Boot): a CPU-heavy app and a memory-heavy app
-- [ ] Python (Gunicorn): a CPU-heavy app and a memory-heavy app
-- [ ] Python: find out why Gunicorn's first worker answers in about 131 ms and the workers added by `TTIN` in about 11 ms, with the same CPU use per request
-      ([driver test](../experiments/results/2026-12-17_driver-test-python/meta.md), LOG 2026-12-17). It would distort every Python run, so before the Python pilot
-- [ ] Go: a CPU-heavy app and a memory-heavy app. `go.mod` must say Go 1.25 or newer, and nothing may set `GOMAXPROCS`, or Go stops
+- [x] Java (Spring Boot): a CPU-heavy app and a memory-heavy app (`apps/`, D-021)
+- [x] Python (Gunicorn): a CPU-heavy app and a memory-heavy app
+- [x] Python: find out why Gunicorn's first worker answers in about 131 ms and the workers added by `TTIN` in about 11 ms, with the same CPU use per request
+      ([driver test](../experiments/results/2026-12-17_driver-test-python/meta.md), LOG 2026-12-17). It would distort every Python run, so before the Python pilot.
+      Found: wrk2 opened each new connection before its request was due, and a `sync` worker waits on it; fixed by wrk2 patch 0004 (D-017, [check](../experiments/results/2026-12-17_gunicorn-wait/meta.md))
+- [x] Go: a CPU-heavy app and a memory-heavy app. `go.mod` must say Go 1.25 or newer, and nothing may set `GOMAXPROCS`, or Go stops
       following the CPU limit (D-015); include the memory-limit hook (`/set?memlimit=`, as the run driver expects)
-- [ ] Every test app that prints its own per-second rows prints them just after the full second (the Go check app's ticker doesn't, so its rows can be a second late; `scripts/run/README.md`)
+- [x] Every test app that prints its own per-second rows prints them just after the full second (the Go check app's ticker doesn't, so its rows can be a second late; `scripts/run/README.md`)
 - [ ] Mixed CPU+memory app for each of Java, Python and Go: written and smoke-tested only. No data, tuning or
       feature choices from it until the final evaluation (D-005)
-- [ ] Pod manifests: explicit CPU and memory limits, explicit worker counts, `resizePolicy` per resource (D-011), plus "AWS-size" variants
-- [ ] Image and app versions recorded in SETUP.md
-- [ ] VIVA.md: what each app stresses, and why the mixed app is held out
+- [x] Pod manifests: explicit CPU and memory limits, explicit worker counts, `resizePolicy` per resource (D-011), plus "AWS-size" variants
+      (`scripts/run/apps/*-app.yaml`, `scripts/run/configs/smoke-*.toml`; all twelve tried on the laptop)
+- [x] Image and app versions recorded in SETUP.md
+- [ ] Request rate and connections for each app and runtime, normal and "AWS-size", set at speed 65 so that about two thirds of the pod's CPUs are busy.
+      First values worked out from the laptop tries (in the smoke configs); confirm them in measured runs
+- [ ] Rebuild wrk2 from the merged commit before measured runs: `wrk2 -v` must show `resize-agent.3` (the laptop's build of 2026-12-17 has patch 0004 but the old label)
+- [x] VIVA.md: what each app stresses, and why the mixed app is held out
 
 ## 5. Pilot (second gate, D-006)
 - [ ] Short repeated runs per app at one setting: results repeat within ~10%
+- [ ] Java: measure D-020's k again on the study's Java apps (they hold many small objects; k was measured on 1 KiB arrays)
 - [ ] Fix any noise source found (background load, throttling, core placement) and repeat until they do
 - [ ] Pilot written up in LOG.md; go / no-go for the full study in DECISIONS
 - [ ] VIVA.md: what "repeatable" means here and how it was checked

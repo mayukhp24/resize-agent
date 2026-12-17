@@ -254,6 +254,12 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
     ([#100](https://github.com/giltene/wrk2/pull/100), same idea). At 100 requests/s the longest gap went from 57 ms to 12 ms (10 ms is perfectly even).
   - `0003`: ours. wrk2 prints one summary at the end, but we resize in the middle of a run and need latency for every second. The patch adds
     a log with each request's due, sent and answered time, kept in memory and written at the end.
+  - `0004` (added 2026-12-17): ours. When the app closes a connection after each answer, as Gunicorn's `sync` workers do, wrk2 reconnected at once but sent
+    on it only when the next request was due, up to connections ÷ rate later. A `sync` worker that takes such a connection waits on it while requests that are
+    already due queue behind it. This made Gunicorn's first worker answer in about 131 ms instead of about 10 ms (CHECKLIST phase 4). The patch opens the new connection
+    when the request is due, as a proxy in front of Gunicorn would. With it the median was 9.2 ms instead of 132.3 ms in the
+    [cloud check](../experiments/results/2026-12-17_gunicorn-wait/meta.md). Java and Go keep connections open, so it changes nothing for them.
+    `wrk2 -v` shows `4.0.0-44a94c1+resize-agent.3`.
 - **Why on the laptop and not in a pod:** it stays outside the pods' CPU and memory budget (D-010 left room for it), holding it on chosen cores is one
   command, and the results go straight to a file. The efficiency cores leave the faster cores to the app. In our check, holding it there made no
   measurable difference (4 of 24 CPUs busy); it is a precaution for bigger runs.
@@ -331,4 +337,34 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   - k depends on the processor and the JDK: measure it again on AWS (CHECKLIST).
   - When the app uses nearly all of its CPU, S goes towards 0 and the need grows without end. The feature pipeline needs a rule for that (CHECKLIST).
   - The variant was found after the confirmation run; it then passed once, on four versions it hadn't seen. The held-out mixed app (D-005) is the real test.
+- **Status:** active
+
+## D-021: Test apps: a keyword finder and a session store in each language, built inside the pod from pinned official images  (2026-12-17)
+- **Decision:**
+  - **Apps** (CHECKLIST phase 4, D-005): a CPU-heavy **keyword finder** (`/keywords`: split a document into words, count and score them, answer with the 10 best)
+    and a memory-heavy **session store** (`/sessions`: save a new session, read a few saved ones; sessions expire after a set time, so the data in use follows the load).
+    The same two apps in Java, Python and Go, in `apps/` ([README](../apps/README.md)).
+  - **Web stacks**, the usual one for each language (Mayukh chose "usual frameworks" on 2026-12-17): Spring Boot 4.2.1 (Spring MVC on Tomcat), Flask 3.1.3 on
+    Gunicorn 27.0.1 with `sync` workers, Go's standard `net/http`.
+  - **Same data and answers:** all three make their documents and sessions from the same random numbers (SplitMix64, same seeds), so the same request gets the same
+    answer in every language. Every setting comes from `APP_ARGS` and must be given; nothing is left to a default.
+  - **No images of our own:** the pod gets the source through a ConfigMap and an init container builds it before the app starts, from pinned official images
+    (by digest): `maven:3.9.16-eclipse-temurin-25-noble` for Java, the Python image with `pip install --require-hashes --only-binary=:all:`, the Go image with
+    `go build -trimpath`. The app itself runs on the image of D-013, D-014 or D-015. Maven's downloads and Go's build cache are kept on the laptop in
+    `/var/cache/resize-agent` (a `hostPath` volume), so only the first build downloads. The build prints the SHA-256 of the jar or binary, and the driver saves the build log with the run.
+- **Why these apps:** each has one clear cause (CPU for one, memory for the other), so a resize of that resource should matter. The session store's data in use
+  changes over the next 30 s whenever the load changes, which gives the Java ML something real to predict (D-003, D-020). They do the kind of work real services do
+  (a ranking endpoint, an in-process session cache), not loops that only burn CPU.
+- **Why build in the pod:** no registry and no Docker on the laptop (D-009 asked to avoid a second containerd), and no import step after every change. What runs is exactly
+  the source in the commit the run names: the jar is reproducible (fixed build timestamp) and was byte for byte the same built inside and outside the Maven image,
+  and Python's packages are pinned by hash. The build happens before the run starts, so it doesn't touch the measurements.
+- **Checked** in the cloud sandbox on 2026-12-17: the three versions of each app gave the same answer for 1000 of 1000 requests
+  ([check](../experiments/results/2026-12-17_test-apps-same-answers/meta.md)). On the laptop on 2026-12-17/18, all twelve smoke tries (`--try`) ran with status ok, and the jar and the Go binary
+  had the same SHA-256 there as in the cloud (LOG 2026-12-17).
+- **Alternatives considered:** images built with Docker, `nerdctl` + BuildKit or `buildah` and imported into containerd (an extra tool, and an import after every change);
+  Jib or `ko` (they push to a registry); plain servers (the JDK's built-in HTTP server, plain WSGI on Gunicorn: nothing to download, but Java's non-heap memory
+  stays almost flat, and that is what the ML's second target predicts); `gthread` workers for Gunicorn (a kept-open connection stays on one worker, which defeats `TTIN`, LOG 2026-12-17).
+- **Limits:** the init container counts towards the pod's size (Guaranteed QoS needs requests = limits in every container), so the build uses the pod's CPUs and the
+  first build takes longer on a small pod. The cache folder is written by root from inside the pods. The per-request CPU differs between languages, so the request
+  rate is set per runtime (`scripts/run/configs/smoke-*.toml`, from the laptop tries at speed 65).
 - **Status:** active

@@ -483,7 +483,8 @@ what was done. It is also what the ML learns from: `run.csv` has one row per sec
 Two things the runs showed on the way, which is what a good measurement tool should do:
 1. **A memory decrease can take long.** Java's pod was shrunk from 3 to 2 GiB right after its heap limit was lowered. Kubernetes refused the decrease twice, because the pod still used
    more than 2 GiB: Java gives memory back only some seconds after it stops needing it. The decrease arrived 37.9 s after it was asked, and the CPU decrease in the same request waited with it.
-2. **Gunicorn's first worker was slow.** It answered in about 131 ms, the workers added later in about 11 ms, with the same CPU per request. We don't know why yet, and must find out before the Python runs.
+2. **Gunicorn's first worker was slow.** It answered in about 131 ms, the workers added later in about 11 ms, with the same CPU per request. Solved later the same day: it was our load
+   generator, not Gunicorn (phase 4 below).
 
 ### Likely questions (run driver)
 
@@ -515,3 +516,57 @@ on AWS too.
 **Q7. Your Java memory decrease took 38 seconds. Is that a problem of your tool?**
 No, the tool only records it: Kubernetes refused the decrease while the pod still used more than the new limit, and tried again later (its refusals are in the run's events). That is
 a finding for the study and for the agent: shrink the runtime first, give it time to return memory, and send the CPU decrease separately so it isn't held back.
+
+## Phase 4: test apps
+
+### Two test apps, written the same way in Java, Python and Go (2026-12-17)
+
+**What we built.** Two small web services ([how they work](../apps/README.md), D-021):
+- A **keyword finder** (CPU-heavy). For each request it takes a document, splits it into words, counts them, scores each word and answers with the 10 best.
+  Most of the work is CPU, and it creates short-lived garbage at a steady rate. So a CPU resize should matter.
+- A **session store** (memory-heavy). Each request saves a new session (for example 16 KiB) and reads a few saved ones. Sessions expire after a set time (for example 60 s).
+  So the data it holds is about request rate × lifetime × size: it rises and falls with the load of the last minute. So a memory resize should matter.
+
+Each is written three times, in the usual way for each language: Spring Boot in Java, Flask on Gunicorn in Python, Go's standard library.
+
+**Why written the same way.** We compare runtimes, so the apps must do the same work. All three versions make their data from the same random numbers with the same seeds,
+so the same request gets exactly the same answer in every language. We checked it: [1000 of 1000 requests matched for each app](../experiments/results/2026-12-17_test-apps-same-answers/meta.md).
+If a runtime then behaves differently after a resize, it is the runtime, not the app.
+
+**Why these two and not a loop that burns CPU.** Real services do this kind of work: a search or ranking endpoint, an in-process cache of sessions. They make garbage, hold data and
+answer over HTTP, like the services the agent is meant for. The session store also gives the Java ML something real to predict: when the load changes, its data in use changes over the
+next 30 s, and that is the ML's target (D-003).
+
+**Why a third, mixed app is kept back.** The final test of the agent and the ML uses an app that needs both CPU and memory, and that nothing was tuned on (D-005). If we looked at its data
+while building the model, it would no longer be a fair test. It will be written and only checked that it runs, nothing more.
+
+**How they get onto the cluster.** We don't build our own container images. The pod gets the source code, and a first container in the pod (an init container) builds it from an official,
+pinned image before the app starts: Maven for Java, `pip` with checked file hashes for Python, `go build` for Go. Downloads are cached on the laptop, so only the first build downloads.
+The build prints a fingerprint (SHA-256) of the program, and building the same code always gives the same fingerprint, so every run can show exactly what ran.
+
+**Gunicorn's slow first worker, solved** ([check](../experiments/results/2026-12-17_gunicorn-wait/meta.md)). Gunicorn's workers close the connection after every answer. Our load generator
+then opened a new connection at once, but sent its request only when it was due, up to 200 ms later. A Gunicorn worker handles one connection at a time, so it took that empty connection
+and waited for it, while requests that were already due queued behind it. We fixed the load generator (patch 0004): it now opens the connection only when the request is due, as a proxy in
+front of Gunicorn would. One worker then answered in about 9 ms instead of 132 ms (median).
+
+### Likely questions (test apps)
+
+**Q1. Why do the three versions not use the same CPU per request?**
+Each is written the ordinary way for its language, and the languages are not equally fast at it. That is fine: we never compare the speed of Java and Python. We compare how each one
+reacts to a resize. So each runtime gets its own request rate, set so that about two thirds of the pod's CPUs are busy.
+
+**Q2. How do you know the three versions do the same work?**
+They use the same random number generator (SplitMix64) with the same seeds, so they make the same documents and sessions. A script sends the same 1000 requests to all three and compares
+every answer. All 1000 matched for both apps.
+
+**Q3. Why build the app inside the pod instead of making an image?**
+Making images needs Docker or another build tool and a place to store the images. Building in the pod needs neither, and what runs is exactly the code of the commit the run names.
+The build happens before the run starts, so it doesn't affect what we measure.
+
+**Q4. Why Spring Boot and Flask, and not something lighter?**
+They are what most real Java and Python services use, and the study is about real services. Spring Boot also has a realistic amount of non-heap memory (classes, compiled code, threads)
+that moves with the load, and that is the ML's second target.
+
+**Q5. The slow Gunicorn worker: was that a bug in Gunicorn?**
+No. It was the way our load generator opened connections. Gunicorn's sync worker expects a request as soon as a connection opens, which is what happens when a proxy such as nginx sits in
+front of it, the usual setup. We changed the load generator to behave like that. Java and Go keep their connections open, so they were never affected.

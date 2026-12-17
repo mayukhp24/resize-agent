@@ -14,6 +14,38 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-17: Test apps written; Gunicorn's slow first worker was our load generator  (Claude, for Mayukh)
+- **Goal:** the study's test apps (CHECKLIST phase 4): a CPU-heavy and a memory-heavy app in Java, Python and Go, run by the run driver. Plan agreed with Mayukh before building;
+  Mayukh chose the usual web stacks (Spring Boot, Flask on Gunicorn, Go's standard library). Also find why Gunicorn's first worker was slow (entry below).
+- **What we ran:** all in the cloud machine of the Claude thread, not the laptop. (1) `scripts/checks/gunicorn-wait/run.sh` at `3d9bc7f`: one Gunicorn worker under wrk2 with and without the
+  new patch 0004, plus `strace` of the worker. (2) The three pod templates through Docker on the pinned images, then `apps/compare.py` with 1000 requests per app at `330baac`.
+- **Result:**
+  - **Apps** in `apps/` ([README](../apps/README.md), D-021): a keyword finder (`/keywords`) and a session store (`/sessions`), each the same in all three languages.
+    [Same answers](../experiments/results/2026-12-17_test-apps-same-answers/meta.md): 1000 of 1000 for each app. The jar built in the Maven image is byte for byte the one built outside it.
+  - **Gunicorn** ([check](../experiments/results/2026-12-17_gunicorn-wait/meta.md)): with the old wrk2, one worker answered in 132 ms (median, from sending), and the worker added by `TTIN` in 128 ms when it got a
+    fresh load; with patch 0004, 9.2, 8.2 and 8.6 ms in the three phases. The `strace` shows the worker waiting up to 146 ms to read a request.
+- **Problem / failure:** Gunicorn's `sync` worker closes the connection after every answer. wrk2 opened the next connection at once but sent on it only when the request was due (6 connections at
+  30 requests/s: up to 200 ms later). The worker takes that connection and waits for its request, while requests already due queue behind it. A second worker breaks the queue up, which is why
+  the `TTIN` workers looked fast in the driver test. Gunicorn wasn't at fault, and the first worker wasn't special.
+- **Workaround / fix:** wrk2 patch 0004: after the server closes a connection, open the next one only when its request is due, as a proxy in front of Gunicorn would (D-017). Java and Go keep
+  connections open, so their runs are unchanged. Rejected: an nginx in each Python pod (a second program in the pod we measure), Gunicorn's `gthread` workers (they also wait on a new
+  connection, and a kept-open connection stays on one worker, which defeats `TTIN`).
+- **Also:** the cloud machine re-signs HTTPS, so its build containers needed its certificate; the laptop doesn't. A rough look on the cloud machine (not saved, not the laptop) put the keyword
+  finder's CPU per request lowest in Go and highest in Python, so each runtime gets its own rate; the smoke configs' rates are guesses from it.
+- **Laptop tries** (Claude via Remote Control, `--try` at speed 65; folders in `~/resize-agent-logs/tries/`, not in git): the six normal-size tries on 2026-12-17 at `84c96d1` (23:35 to 00:00 IST),
+  the six "AWS-size" ones on 2026-12-18 at `a37351d` (00:32 to 00:53). Mayukh paused the work for the night in between; the AWS-size try that had just started was stopped by hand and ran again later.
+  - All twelve ended with status ok: no FAIL, no OOM kill, no failed or unanswered request, wrk2 kept its rate, speed limit 65 in every second. Every knob change was read back as asked.
+  - The jar and the Go binary had the same SHA-256 as in the cloud check, so the build is repeatable across machines. Only the first build downloads (Java under a minute); later builds take seconds.
+  - **Java memory decrease waited again** (keywords, AWS size): Kubernetes refused the shrink to 1 GiB while the pod used more, retried every 15 s or so, and let it through only once ZGC had given
+    memory back after its 10 s delay. The CPU decrease in the same request waited with it. As in the driver test above; it is a finding for the study (phase 6) and a rule for the agent (phase 7).
+  - **Java at 0.4 CPUs is throttled** in short bursts though it uses about half its CPU on average, and its p99 is far higher than at the normal size. Python and Go hardly at all. Expect it on AWS.
+  - **Go at AWS size** keeps `GOMAXPROCS` at 2 for both 0.4 and 0.8 CPUs (Go's lower bound, D-015), so only the memory limit changes there.
+  - The session store's data in use was still rising in the first 50 s (it takes `ttl_s` = 60 s to fill), so its first window isn't steady.
+  - wrk2 on the laptop shows the old label `resize-agent.2`: it was built just before the label commit, with patch 0004's code. Rebuild before measured runs (CHECKLIST).
+- **Rates:** the keyword finder's rates in the smoke configs now keep about two thirds of the starting pod's CPUs busy, worked out from each try's CPU per request (normal size: Java 335, Python 165,
+  Go 535 requests/s; AWS size: 55, 35, 100). The session store's rates stay (they set its data in use).
+- **Next:** confirm the rates in measured runs; re-measure D-020's k on these apps during the pilot (they hold many small objects, the check app 1 KiB arrays). Then the held-out mixed app (second PR).
+
 ## 2026-12-17: Run driver built; three measured test runs pass every check  (Mayukh)
 - **Goal:** one command that does a whole run from one config file, the same for all three runtimes (CHECKLIST phase 3), so the dataset runs are all made the same way.
   Plan agreed with Mayukh before building: config fields, the per-second CSV's columns, and which earlier scripts are reused.

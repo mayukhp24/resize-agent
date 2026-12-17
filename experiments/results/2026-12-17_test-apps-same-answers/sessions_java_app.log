@@ -1,0 +1,11 @@
+8bacc530bf88f457c12ff56e8a903e67278e51094e8ae3428fc408bda2c21c71  /app/app.jar
+settings: app=sessions {size_kib=16, ttl_s=60, reads=4}
+sessions ready in 0.0 s
+time,cpus,heap_used_peak_mib,heap_committed_mib,nonheap_used_mib,nonheap_committed_mib,metaspace_mib,code_cache_mib,direct_mib,threads,gc_minor_cycles,gc_major_cycles,gc_pauses,gc_pause_ms,requests
+1797530952,2,82.0,122.0,40.6,43.4,28.8,8.0,0.0,24,0,1,5,0,0
+1797530953,2,82.0,122.0,40.7,43.5,28.8,8.0,0.0,24,0,1,5,0,0
+1797530954,2,86.0,122.0,42.5,45.3,30.4,8.1,0.0,24,0,1,5,0,0
+1797530955,2,92.0,122.0,44.8,47.3,31.2,9.5,0.0,24,0,1,5,0,206
+1797530956,2,100.0,122.0,46.0,48.6,31.5,10.4,0.0,24,0,1,5,0,431
+1797530957,2,110.0,122.0,46.2,49.4,32.0,10.1,0.0,24,0,2,10,0,666
+1797530958,2,58.0,122.0,46.6,49.5,32.0,10.5,0.0,24,0,2,10,0,909

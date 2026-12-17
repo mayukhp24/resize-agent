@@ -1,0 +1,11 @@
+[2026-12-17 18:06:08 +0000] [11001] [INFO] Starting gunicorn 27.0.1
+[2026-12-17 18:06:08 +0000] [11001] [INFO] Listening at: http://127.0.0.1:18000 (11001)
+[2026-12-17 18:06:08 +0000] [11001] [INFO] Using worker: sync
+[2026-12-17 18:06:08 +0000] [11007] [INFO] Booting worker with pid: 11007
+[2026-12-17 18:06:29 +0000] [11001] [INFO] Handling signal: ttin
+[2026-12-17 18:06:29 +0000] [11015] [INFO] Booting worker with pid: 11015
+[2026-12-17 18:06:49 +0000] [11001] [INFO] Handling signal: ttou
+[2026-12-17 18:06:49 +0000] [11007] [INFO] Worker exiting (pid: 11007)
+[2026-12-17 18:07:09 +0000] [11001] [INFO] Handling signal: term
+[2026-12-17 18:07:09 +0000] [11015] [INFO] Worker exiting (pid: 11015)
+[2026-12-17 18:07:09 +0000] [11001] [INFO] Shutting down: Master

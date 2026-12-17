@@ -48,5 +48,8 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-17 | Confirmation run of the heap need formula: not confirmed, 2 of 4 new versions just over the allowed maximum; the normal version's sweet spot repeated exactly | Mayukh | [results](../experiments/results/2026-12-17_java-heap-need-confirm/summary.md) |
 | 2026-12-17 | Deciding run: Java's heap need defined as data in use × (1 + garbage rate × k ÷ (x × CPU left free)), the only candidate right and steady for all four new versions (D-020) | Mayukh | [results](../experiments/results/2026-12-17_java-heap-need-decide/summary.md) |
 | 2026-12-17 | Run driver built: one config file does a whole run for Java, Python or Go; three measured test runs passed every check (no second missing, speed limit held) | Mayukh | [how it works](../scripts/run/README.md), [LOG.md](LOG.md) |
+| 2026-12-17 | Gunicorn's slow first worker explained: wrk2 opened connections before their requests were due; wrk2 fix (patch 0004) brings one worker from 132 to 9 ms | Mayukh | [results](../experiments/results/2026-12-17_gunicorn-wait/summary.md), D-017 |
+| 2026-12-17 | Test apps written: a keyword finder (CPU) and a session store (memory) in Java, Python and Go, built inside the pod (D-021); same answer in all three for 1000 of 1000 requests | Mayukh | [apps](../apps/README.md), [results](../experiments/results/2026-12-17_test-apps-same-answers/meta.md) |
+| 2026-12-18 | All twelve smoke tries of the test apps ran on the laptop with status ok (6 normal size, 6 "AWS-size"; speed 65, every knob read back); keyword rates set from them | Mayukh | [LOG.md](LOG.md) |
 
 What comes next is in [STATUS.md](STATUS.md).

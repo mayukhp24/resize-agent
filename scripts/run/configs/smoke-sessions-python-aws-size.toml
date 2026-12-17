@@ -1,0 +1,41 @@
+# Smoke test of the sessions app in Python, the "AWS-size" pod (D-011): about 4 minutes in all, plus the build. Not a study run.
+#   python3 scripts/run/run.py scripts/run/configs/smoke-sessions-python-aws-size.toml --try
+# The rate sets the data in use (rate x ttl_s x size_kib); this app needs little CPU by design. Checked in the laptop tries at speed 65 (2026-12-18). Fields: scripts/run/README.md.
+name = "smoke-sessions-python-aws-size"
+runtime = "python"
+warmup_s = 30
+duration_s = 150
+notes = "Smoke test of the sessions test app: one resize up with a knob change, one back down. Not a study run."
+
+[app]
+pod = "scripts/run/apps/python-app.yaml"
+files = ["apps/python/requirements.txt", "apps/python/testapp.py", "apps/python/common.py", "apps/python/keywords.py", "apps/python/sessions.py"]
+port = 8080
+path = "/sessions"
+vars = {APP_ARGS = "app=sessions size_kib=16 ttl_s=60 reads=4"}
+
+[pod]
+cpu = "400m"
+memory = "1Gi"
+cores = "0,2"
+
+[start]
+workers = 1
+
+[load]
+rate = 200
+connections = 20
+
+# Grow: the driver resizes the pod first, waits until the kernel shows the new limits, then sets the knob.
+[[event]]
+at_s = 50
+cpu = "800m"
+memory = "2Gi"
+knob = 2
+
+# Shrink: the driver sets the knob first, then resizes the pod.
+[[event]]
+at_s = 100
+cpu = "400m"
+memory = "1Gi"
+knob = 1

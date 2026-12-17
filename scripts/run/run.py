@@ -234,7 +234,8 @@ class Run:
         manifest = render(self.cfg, self.pod)
         (self.raw / "pod.yaml").write_text(manifest)
         self.kubectl("apply", "-f", "-", stdin=manifest)
-        self.kubectl("wait", "--for=condition=Ready", f"pod/{self.pod}", "--timeout=300s")
+        # up to 10 minutes: the init container builds the app first (D-021), slowly in a small pod or with nothing cached yet
+        self.kubectl("wait", "--for=condition=Ready", f"pod/{self.pod}", "--timeout=600s")
         self.ip = self.kubectl("get", "pod", self.pod, "-o", "jsonpath={.status.podIP}")
         for _ in range(300):  # the app compiles or installs itself first
             try:
@@ -413,6 +414,8 @@ class Run:
                 self.problems.append("Java's GC log could not be read (the pod has ended?)")
         status = json.loads(self.kubectl("get", "pod", self.pod, "-o", "json", check=False) or "{}")
         (self.raw / "pod_end.json").write_text(json.dumps(status, indent=1))
+        for c in status.get("spec", {}).get("initContainers", []):   # the build's output: versions and the program's SHA-256 (D-021)
+            (self.raw / f"{c['name']}.log").write_text(self.kubectl("logs", self.pod, "-c", c["name"], check=False))
         uid = status.get("metadata", {}).get("uid", "")
         # by id: the name would also match pods of earlier runs. The kubelet's resize events (started, refused, completed) go into run.csv.
         selector = ["get", "events", "--field-selector", f"involvedObject.uid={uid}"]
