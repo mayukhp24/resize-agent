@@ -110,6 +110,7 @@ bash scripts/checks/go-runtime/run.sh   # Go follows a CPU resize by itself; its
 bash scripts/checks/monitoring/run.sh   # Prometheus has one fresh, correct sample per second (~13 min, needs the monitoring)
 bash scripts/checks/loadgen/run.sh   # wrk2 holds its rate, reports the right latency, takes no CPU from a busy pod (~12 min, cap the speed first)
 bash scripts/checks/java-knob-load/run.sh   # the Java heap limit changes memory and p99 under load (~65 min, set the speed limit to 65 first)
+bash scripts/checks/java-heap-need/run.sh   # real heap sweet spot of four app versions, and which formula finds it (~95 min, speed limit 65)
 ```
 
 ## Steps

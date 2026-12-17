@@ -14,6 +14,27 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-17: Which formula gives Java's heap need? A fixed cleanup interval fails  (Mayukh)
+- **Goal:** a definition of "peak heap need" for the ML that doesn't follow the heap limit in force (D-019). It should find the sweet spot: the smallest limit as fast as a large one.
+- **What we ran:** `scripts/checks/java-heap-need/run.sh` at commit `996be16`, 14:23 to 15:54, speed limit 65, started by Mayukh in their own terminal. Four versions of the test app at 600 requests/s:
+  as on 2026-12-16 (300 MiB of data, 1 MiB of garbage per request, 2 CPUs), 600 MiB of data, 2 MiB of garbage, 1.5 CPUs. Seven heap limits each, two rounds with new pods, the second in the
+  opposite order. The rule for "right" and how the one number of each formula is chosen were committed before the run.
+- **Result:** [summary](../experiments/results/2026-12-17_java-heap-need/summary.md), [after the run](../experiments/results/2026-12-17_java-heap-need/after_the_run.md); the main numbers are in [RESULTS.md](RESULTS.md). Real sweet spots: 576, 1216, 896 and 768 MiB.
+  Formula 1 (data in use + T seconds of garbage): no T fits both versions it was chosen on. Formula 2 (time between cleanups from the measured CPU per cleanup): right for all four by the rule.
+  No failed request, 600 requests/s in every minute.
+- **Problem / failure:** (1) Formula 2 passed, but its answer grows with the limit in force (594 MiB measured at 512, 1,294 at 1536 for the first version), the same flaw as the highest heap use.
+  The median over all limits only happened to land right. Cause: the cleanup threads also use a little CPU between cleanups, which made the measured CPU per cleanup grow from about 10 to 50 ms.
+  (2) Before the run, a 3-minute check at speed 65 showed 1.5 CPUs overloaded at every heap size (p99 65 ms at 1536 MiB), and the double garbage using less CPU than the first version.
+  (3) Firefox was open during the whole run with one Claude tab; the first version's numbers matched 2026-12-16 within 0.3% CPU and 0.07 ms p99 at 768 and 1536 MiB.
+  (4) The first short try of the evaluation found two bugs: Java writes ordinary cleanups with a small `y:`, and its "Allocated" count includes objects it copies, which made the garbage rate up to 30% too high.
+- **Workaround / fix:** (1) After the run: one cleanup costs about 29.6 µs of CPU per MiB of data in use, almost the same in all four versions (27 to 31). Formula 3, data in use ×
+  (1 + garbage rate × k ÷ (x × CPUs)), uses only numbers that don't depend on the limit; with x = 1.15% it is right for all four and moves only a few % between limits. Found on the same data,
+  so it needs a confirmation run. With the selection method fixed before the run (middle of what fits the first two versions, 1.39%) it would have just missed the 1.5-CPU version.
+  (2) The 1.5-CPU version does 6 reads per request instead of 8, the 2 MiB version 4 instead of 3 (committed before the run, `996be16`). (3) Left open, so both halves had the same conditions.
+  (4) Fixed before the run: garbage is now measured only between cleanups, about 635 MiB/s at every limit.
+- **Limits:** one test app, one load, one laptop. k depends on the processor and JDK.
+- **Next:** confirmation run of formula 3 on three versions it hasn't seen, with k and x fixed beforehand. Then the DECISIONS entry (D-020).
+
 ## 2026-12-16: The Java heap limit changes memory and p99 latency under load  (Mayukh)
 - **Goal:** the first go / no-go (D-006): under load, does `SoftMaxHeapSize` change p99 latency or memory by more than the variation between rounds?
 - **What we ran:** `scripts/checks/java-knob-load/run.sh` at commit `acf0141`, 62 minutes, processor speed limit 65. Four rounds, each with a new pod (2 CPU / 2 GiB, JDK 25, ZGC). In each round the limit was
