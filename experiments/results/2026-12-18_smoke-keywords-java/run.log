@@ -1,0 +1,22 @@
+01:07:36 Run 2026-12-18_smoke-keywords-java: java, 30 s warmup + 150 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_smoke-keywords-java
+01:07:37 Deploying run-java (2 CPUs / 2Gi)
+01:07:45 [event] knob at start: 1024
+01:07:47 Load: 335 requests/s, 20 connections, 30 s warmup + 150 s measured; t = 0 at 01:08:18
+01:09:07 Event at t = 50 s: cpu 3, memory 3Gi, knob_share 0.75
+01:09:08 [event] resize asked: 3 CPUs / 3Gi
+01:09:08 [event] cpu limit applied: 3 CPUs
+01:09:08 [event] memory limit applied: 3072 MiB
+01:09:08 [event] knob asked: 2304 MiB
+01:09:08 [event] knob set: 2304
+01:09:57 Event at t = 100 s: cpu 2, memory 2Gi, knob 1Gi
+01:09:57 [event] knob asked: 1024 MiB
+01:09:58 [event] knob set: 1024
+01:09:58 [event] resize asked: 2 CPUs / 2Gi
+01:10:37 [event] cpu limit applied: 2 CPUs
+01:10:37 [event] memory limit applied: 2048 MiB
+185 rows in cgroup.csv
+185 rows in host.csv
+01:10:51 Collecting the app's log and the pod's state
+01:10:51 Removing the app
+01:10:51 Done. Status: ok
+01:10:51 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_smoke-keywords-java

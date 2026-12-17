@@ -166,3 +166,19 @@ One Gunicorn worker, 30 requests/s, checked on the cloud machine:
 | Worker added by `TTIN`, alone | 8.8 ms (fresh load: 128.3 ms) | 8.6 ms |
 
 - **Full results:** [summary](../experiments/results/2026-12-17_gunicorn-wait/summary.md)
+
+## Test apps at speed 65: do the request rates fit? (2026-12-18)
+Six measured runs on the laptop, one per app and runtime, at the normal pod size (2 → 3 → 2 CPUs). The aim: the keyword finder keeps about two thirds of the pod's CPUs busy.
+
+| App | Runtime | Requests/s | CPU busy, first 50 s at 2 CPUs | Median p99 latency, same 50 s | Failed requests |
+|---|---|---|---|---|---|
+| Keyword finder | Java | 335 | 63% | 5.5 ms | 0 |
+| Keyword finder | Python | 165 | 60% | 9.5 ms | 0 |
+| Keyword finder | Go | 535 | 64% | 4.4 ms | 0 |
+| Session store | Java | 600 | 6% | 1.9 ms | 0 |
+| Session store | Python | 600 | 11% | 10.4 ms | 0 |
+| Session store | Go | 600 | 3% | 1.8 ms | 0 |
+
+- The rates hold. The session store needs little CPU by design: it is the memory-heavy app.
+- Java's memory shrink waited 39 s, because Kubernetes won't lower the limit while Java still uses more; the other runs shrank at once.
+- **Full results:** [keyword finder in Java](../experiments/results/2026-12-18_smoke-keywords-java/meta.md) (the others are next to it in `experiments/results/2026-12-18_smoke-*`)

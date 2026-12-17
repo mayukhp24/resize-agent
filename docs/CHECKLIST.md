@@ -87,9 +87,10 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Pod manifests: explicit CPU and memory limits, explicit worker counts, `resizePolicy` per resource (D-011), plus "AWS-size" variants
       (`scripts/run/apps/*-app.yaml`, `scripts/run/configs/smoke-*.toml`; all twelve tried on the laptop)
 - [x] Image and app versions recorded in SETUP.md
-- [ ] Request rate and connections for each app and runtime, normal and "AWS-size", set at speed 65 so that about two thirds of the pod's CPUs are busy.
-      First values worked out from the laptop tries (in the smoke configs); confirm them in measured runs
-- [ ] Rebuild wrk2 from the merged commit before measured runs: `wrk2 -v` must show `resize-agent.3` (the laptop's build of 2026-12-17 has patch 0004 but the old label)
+- [x] Request rate and connections for each app and runtime, normal size, set at speed 65 so that about two thirds of the pod's CPUs are busy: confirmed in measured runs
+      (keyword finder 60 to 64%; LOG 2026-12-18)
+- [ ] The same for the "AWS-size" pod: rates worked out from the laptop tries, still to confirm in measured runs
+- [x] Rebuild wrk2 from the merged commit before measured runs: `wrk2 -v` shows `resize-agent.3`
 - [x] VIVA.md: what each app stresses, and why the mixed app is held out
 
 ## 5. Pilot (second gate, D-006)

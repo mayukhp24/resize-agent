@@ -1,0 +1,23 @@
+01:20:28 Run 2026-12-18_smoke-sessions-python: python, 30 s warmup + 150 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_smoke-sessions-python
+01:20:28 Deploying run-python (2 CPUs / 2Gi)
+01:20:34 [event] knob at start: 2
+01:20:36 Load: 600 requests/s, 50 connections, 30 s warmup + 150 s measured; t = 0 at 01:21:07
+01:21:56 Event at t = 50 s: cpu 3, memory 3Gi, knob 3
+01:21:57 [event] resize asked: 3 CPUs / 3Gi
+01:21:57 [event] cpu limit applied: 3 CPUs
+01:21:57 [event] memory limit applied: 3072 MiB
+01:21:57 [event] knob asked: 3
+01:21:57 [event] knob set: 3
+01:22:46 Event at t = 100 s: cpu 2, memory 2Gi, knob 2
+01:22:46 [event] knob asked: 2
+01:22:47 [event] knob set: 2
+01:22:47 [event] resize asked: 2 CPUs / 2Gi
+01:22:47 [event] cpu limit applied: 2 CPUs
+01:22:47 [event] memory limit applied: 2048 MiB
+186 rows in cgroup.csv
+186 rows in host.csv
+187 rows in workers.csv
+01:23:42 Collecting the app's log and the pod's state
+01:23:42 Removing the app
+01:23:42 Done. Status: ok
+01:23:42 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_smoke-sessions-python

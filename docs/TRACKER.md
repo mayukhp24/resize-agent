@@ -51,5 +51,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-17 | Gunicorn's slow first worker explained: wrk2 opened connections before their requests were due; wrk2 fix (patch 0004) brings one worker from 132 to 9 ms | Mayukh | [results](../experiments/results/2026-12-17_gunicorn-wait/summary.md), D-017 |
 | 2026-12-17 | Test apps written: a keyword finder (CPU) and a session store (memory) in Java, Python and Go, built inside the pod (D-021); same answer in all three for 1000 of 1000 requests | Mayukh | [apps](../apps/README.md), [results](../experiments/results/2026-12-17_test-apps-same-answers/meta.md) |
 | 2026-12-18 | All twelve smoke tries of the test apps ran on the laptop with status ok (6 normal size, 6 "AWS-size"; speed 65, every knob read back); keyword rates set from them | Mayukh | [LOG.md](LOG.md) |
+| 2026-12-18 | Measured smoke runs of the six test apps at speed 65: all ok; the keyword finder keeps 60 to 64% of the pod's CPUs busy, so its rates hold | Mayukh | [LOG.md](LOG.md), [Java run](../experiments/results/2026-12-18_smoke-keywords-java/meta.md) |
 
 What comes next is in [STATUS.md](STATUS.md).
