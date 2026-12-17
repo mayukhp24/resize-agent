@@ -114,6 +114,13 @@ bash scripts/checks/java-heap-need/run.sh   # real heap sweet spot of four app v
 bash scripts/checks/java-heap-need/decide.sh   # D-020's heap need formula against two others on four more versions (~95 min, speed limit 65)
 ```
 
+## Runs
+One run = one config file, through the run driver ([`scripts/run/README.md`](../scripts/run/README.md)). Speed limit 65 first; it refuses to start otherwise.
+```bash
+python3 scripts/run/run.py scripts/run/configs/driver-test-java.toml     # ~4 min; also -python, -go
+python3 scripts/run/run.py scripts/run/configs/driver-test-java.toml --try   # quick try at any speed, into ~/resize-agent-logs/tries/
+```
+
 ## Steps
 _Being written as the week-1 proof of concept is done._
 

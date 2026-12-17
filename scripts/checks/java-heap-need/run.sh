@@ -78,7 +78,7 @@ for r in 1 2; do
     curl -sf --retry 30 --retry-delay 1 --retry-all-errors "$url" > /dev/null
     name=$out/${v}_round$r
     python3 "$REPO_DIR/scripts/monitoring/cgroup_sampler.py" --pod "$pod" --out "${name}_cgroup.csv" & samplers=$!
-    python3 "$here/gc_cpu.py" "$pod" "${name}_gc_cpu.csv" & samplers+=" $!"
+    python3 "$REPO_DIR/scripts/monitoring/gc_cpu.py" "$pod" "${name}_gc_cpu.csv" & samplers+=" $!"
     bash "$REPO_DIR/scripts/loadgen/load.sh" "$url" $rate "$warmup" 50 "${name}_warmup"
     rm "${name}_warmup"*
     for limit in $steps; do

@@ -1,0 +1,22 @@
+22:41:58 Run 2026-12-17_driver-test-java: java, 30 s warmup + 150 s, 2 events. Folder: /home/mayukh24/resize-agent/.claude/worktrees/bridge-cse_01JxwPvxWbfAQvXuKG854wSZ/experiments/results/2026-12-17_driver-test-java
+22:41:58 Deploying run-java (2 CPUs / 2Gi)
+22:42:00 [event] knob at start: 1024
+22:42:02 Load: 600 requests/s, 50 connections, 30 s warmup + 150 s measured; t = 0 at 22:42:33
+22:43:22 Event at t = 50 s: cpu 3, memory 3Gi, knob_share 0.75
+22:43:23 [event] resize asked: 3 CPUs / 3Gi
+22:43:23 [event] cpu limit applied: 3 CPUs
+22:43:23 [event] memory limit applied: 3072 MiB
+22:43:23 [event] knob asked: 2304 MiB
+22:43:23 [event] knob set: 2304
+22:44:12 Event at t = 100 s: cpu 2, memory 2Gi, knob 1Gi
+22:44:12 [event] knob asked: 1024 MiB
+22:44:13 [event] knob set: 1024
+22:44:13 [event] resize asked: 2 CPUs / 2Gi
+22:44:51 [event] cpu limit applied: 2 CPUs
+22:44:51 [event] memory limit applied: 2048 MiB
+186 rows in cgroup.csv
+186 rows in host.csv
+22:45:07 Collecting the app's log and the pod's state
+22:45:07 Removing the app
+22:45:07 Done. Status: ok
+22:45:07 Folder: /home/mayukh24/resize-agent/.claude/worktrees/bridge-cse_01JxwPvxWbfAQvXuKG854wSZ/experiments/results/2026-12-17_driver-test-java

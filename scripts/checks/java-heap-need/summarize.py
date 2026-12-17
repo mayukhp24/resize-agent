@@ -12,14 +12,15 @@ The rule, fixed before the run:
 - If formula 1 is right for all four versions, it is used, because it is simpler. Otherwise formula 2 if it is. Otherwise neither.
 """
 import csv
-import gzip
-import re
 import sys
 from pathlib import Path
 from statistics import mean, median
 
 sys.path.insert(0, str(Path(__file__).parents[2] / "loadgen"))
 from per_second import percentile, read_log  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).parents[2] / "monitoring"))
+from zgc_log import gc_log  # noqa: E402  (the GC log reader, shared with the run driver)
 
 out = Path(sys.argv[1])
 SMALLEST_MS, FULL, MOST_ABOVE = 2.0, 0.9, 1.25
@@ -29,31 +30,6 @@ FIT, CHECK = ["base", "more-data"], ["more-garbage", "fewer-cpus"]
 def table(path):
     with open(path) as f:
         return list(csv.DictReader(f))
-
-
-def gc_log(path):
-    """One dict per cleanup: start (Unix s), heap used at its start, young used at start and end, young live; old live for major cleanups."""
-    cycles, block = {}, None
-    for line in gzip.open(path, "rt"):
-        m = re.match(r"\[(\d+)ms\] GC\((\d+)\) (?:([YyO]): )?(.*)", line)
-        if not m:
-            continue
-        ms, n, gen, text = int(m[1]), int(m[2]), (m[3] or "").upper(), m[4].strip()  # y: minor, Y: young part of a major cleanup
-        c = cycles.setdefault(n, {"start": ms / 1000})
-        if text.endswith("Generation Statistics:"):
-            block = (n, gen)
-        elif text.endswith("Statistics:") or not gen:
-            block = None
-        nums = [int(x) for x in re.findall(r"(\d+)M \(", text)]
-        if text.startswith("Used:") and block is None and gen == "Y" and "heap_start" not in c:
-            c["heap_start"] = nums[0]
-        if gen == "Y" and text.startswith("Young Generation") and "->" in text:
-            c["end"] = ms / 1000
-        if block == (n, "Y") and text.startswith("Used:"):
-            c["used_start"], c["used_end"] = nums[0], nums[-1]
-        elif block == (n, gen) and text.startswith("Live:"):
-            c["young_live" if gen == "Y" else "old_live"] = nums[0]
-    return [cycles[n] for n in sorted(cycles) if "used_start" in cycles[n]]
 
 
 cells, gcs = {}, {}

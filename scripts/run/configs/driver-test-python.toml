@@ -1,0 +1,41 @@
+# Short test of the run driver with Python (about 4 minutes in all). Uses the app of the Gunicorn check, not one of the study's test apps.
+#   python3 scripts/run/run.py scripts/run/configs/driver-test-python.toml
+# The pod installs Gunicorn from PyPI when it starts, so it needs internet. Fields: scripts/run/README.md.
+name = "driver-test-python"
+runtime = "python"
+warmup_s = 30
+duration_s = 150
+notes = "Test of the run driver: one resize up with more workers, one back down. Not a study run. First run of wrk2 against Gunicorn (D-017)."
+
+[app]
+pod = "scripts/run/apps/python-worker-probe.yaml"
+files = ["scripts/checks/python-gunicorn/worker_probe.py"]
+port = 8000
+path = "/"
+vars = {MODULE = "worker_probe", HOLD_MIB = "150"}   # each worker holds 150 MiB
+
+[pod]
+cpu = "1"
+memory = "1Gi"
+cores = "0,2"
+
+[start]
+workers = 1
+
+[load]
+rate = 30              # one request is about 10 ms of pure CPU work, so 1 worker can answer about 100 a second
+connections = 6
+
+# Grow: pod first, then 2 workers (one per CPU).
+[[event]]
+at_s = 50
+cpu = "2"
+memory = "1536Mi"
+knob = 2
+
+# Shrink: back to 1 worker first, then the pod.
+[[event]]
+at_s = 100
+cpu = "1"
+memory = "1Gi"
+knob = 1

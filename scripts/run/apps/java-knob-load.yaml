@@ -1,0 +1,38 @@
+# Pod template of the run driver (scripts/run/run.py) for the Java app of the heap limit checks, scripts/checks/java-knob-load/App.java.
+# Not one of the study's test apps (CHECKLIST phase 4); used to try the driver. The driver fills in every placeholder from the run's config:
+#   POD, CPU, MEMORY, PORT, PIN (taskset prefix, or nothing), XMX and SOFTMAX (bytes), and the config's [app] vars: MAIN, ARGS, UNCOMMIT_DELAY.
+# The source comes from a ConfigMap and is compiled when the pod starts, so no image has to be built (open question, CHECKLIST phase 2).
+# Same JVM settings as scripts/checks/java-heap-need/pod.yaml, except -Xmx, which is set at the resize ceiling (D-002).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "@POD@"
+  labels: {app: "@POD@", part-of: run-driver}
+spec:
+  terminationGracePeriodSeconds: 0
+  restartPolicy: Never          # if the JVM dies (OOM kill), the run must show it, not hide it with a restart
+  containers:
+    - name: app
+      image: docker.io/library/eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210
+      # gc*: the detailed cleanup log (data in use and garbage rate for D-020). timemillis: Unix time, to match it with the other files.
+      command:
+        - sh
+        - -c
+        - >-
+          javac -d /tmp /src/*.java &&
+          exec @PIN@ java -XX:+UseZGC -Xmx@XMX@ -XX:SoftMaxHeapSize=@SOFTMAX@ -XX:ZUncommitDelay=@UNCOMMIT_DELAY@
+          -Dsun.net.httpserver.nodelay=true -Xlog:gc*:file=/tmp/gc.log:timemillis:filecount=0 -cp /tmp @MAIN@ @ARGS@
+      ports:
+        - containerPort: @PORT@
+      volumeMounts:
+        - {name: src, mountPath: /src}
+      resizePolicy:
+        - {resourceName: cpu, restartPolicy: NotRequired}
+        - {resourceName: memory, restartPolicy: NotRequired}
+      resources:
+        requests: {cpu: "@CPU@", memory: "@MEMORY@"}
+        limits: {cpu: "@CPU@", memory: "@MEMORY@"}
+  volumes:
+    - name: src
+      configMap:
+        name: "@POD@-src"

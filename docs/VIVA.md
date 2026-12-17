@@ -446,3 +446,72 @@ Then the CPU left free goes towards 0 and the formula asks for endless heap. In 
 - **p99:** 99% of the requests were at least this fast; 1% were slower. It shows the bad moments that an average hides.
 - **Load generator:** a program that plays the role of many users. Ours is **wrk2**.
 - **Turbo:** the processor runs faster than its normal speed while it has power and cooling to spare. The more cores are awake, the less extra speed each one gets.
+
+## Phase 3: measurement pipeline
+
+### The run driver: one command for a whole run (2026-12-17)
+
+**What we built.** A script, `scripts/run/run.py`, that does one whole run from one config file. It deploys the app, sends it a steady load, records
+everything once a second, resizes the pod and changes the runtime's knob at set times, collects the results into one folder and removes the app.
+Java, Python and Go use the same script; only the config file changes ([how it works](../scripts/run/README.md)).
+
+**Why.** The dataset needs about 90 to 100 runs (D-012). If each run were started by hand, small differences between runs would creep in, and they
+would look like effects of a resize. With one script and one config file per run, every run is made the same way, and the config file says exactly
+what was done. It is also what the ML learns from: `run.csv` has one row per second, the row format of the dataset.
+
+**How it works, step by step.**
+1. It checks the laptop first: speed limit 65, power profile `performance`, no other test pods. If anything is wrong it doesn't start.
+2. It deploys the app and waits until it answers.
+3. It starts the recorders: the kernel's own numbers for the pod (CPU, memory, limits), the laptop's clock speed and temperature, and the runtime's own
+   numbers (Java: its garbage collector's CPU and log; Python: the number of workers and their memory; Go: what the app reports about itself).
+4. wrk2 sends requests at a fixed rate. The first part is a warmup; measuring starts after it (`t = 0`).
+5. At the set times it resizes the pod and sets the knob, in the safe order: if memory goes down, the runtime is told first and then the pod shrinks;
+   otherwise the pod grows first, and the runtime is told only once the kernel really shows the new limit.
+6. At the end it collects the logs and removes the app, also if something failed or someone pressed Ctrl-C.
+7. It merges everything into `run.csv`, checks the run (no missing second, samples on time, speed limit held), and writes `meta.md` with the commit.
+
+**What we saw** in three test runs at speed 65 ([Java](../experiments/results/2026-12-17_driver-test-java/meta.md), [Python](../experiments/results/2026-12-17_driver-test-python/meta.md),
+[Go](../experiments/results/2026-12-17_driver-test-go/meta.md)), each 150 s measured with one resize up and one down:
+
+| Check | Java | Python | Go |
+|---|---|---|---|
+| Measured seconds with every recorder and wrk2 | 150 of 150 | 150 of 150 | 150 of 150 |
+| Latest kernel sample | 0.3 ms | 0.3 ms | 0.4 ms |
+| Speed limit 65 in every second | yes | yes | yes |
+| Failed requests, OOM kills | 0, 0 | 0, 0 | 0, 0 |
+
+Two things the runs showed on the way, which is what a good measurement tool should do:
+1. **A memory decrease can take long.** Java's pod was shrunk from 3 to 2 GiB right after its heap limit was lowered. Kubernetes refused the decrease twice, because the pod still used
+   more than 2 GiB: Java gives memory back only some seconds after it stops needing it. The decrease arrived 37.9 s after it was asked, and the CPU decrease in the same request waited with it.
+2. **Gunicorn's first worker was slow.** It answered in about 131 ms, the workers added later in about 11 ms, with the same CPU per request. We don't know why yet, and must find out before the Python runs.
+
+### Likely questions (run driver)
+
+**Q1. Why one config file per run?**
+So every run is described completely and can be repeated: the same file gives the same run. It also keeps us honest, because the config is copied
+into the run's folder next to the results, together with the commit of the code.
+
+**Q2. What does one row of run.csv mean?**
+One second of the run. The row for second E covers the second before it, from E-1 to E. Everything in it was already known at E. That matters for the ML:
+a model that decides at time E may only use rows up to E, so no row can contain information from the future.
+
+**Q3. Why does the order of resize and knob matter?**
+If the pod's memory shrinks before the runtime has given memory back, the pod can be killed for using too much. If the runtime is told to use more memory
+before the pod has really grown, the same can happen. So on a decrease the runtime goes first, on an increase the pod goes first, and we wait until the
+kernel itself shows the new limit, not just until Kubernetes has accepted the request.
+
+**Q4. What happens if a run goes wrong?**
+The app is removed anyway, and the run's folder is kept with `failed` and the reason in `meta.md`. Failed runs are marked, not deleted, so nobody can quietly
+pick only the good ones.
+
+**Q5. How do you know no second is missing?**
+Each recorder writes on the full second, and the driver checks after every run that the measured part has a row from every recorder for every second.
+If one is missing, the run is marked failed.
+
+**Q6. Why are clock speed and temperature recorded if they aren't used by the ML?**
+To check the run: they show that the laptop really ran at the fixed speed. They aren't features, because they describe this laptop, and the model has to work
+on AWS too.
+
+**Q7. Your Java memory decrease took 38 seconds. Is that a problem of your tool?**
+No, the tool only records it: Kubernetes refused the decrease while the pod still used more than the new limit, and tried again later (its refusals are in the run's events). That is
+a finding for the study and for the agent: shrink the runtime first, give it time to return memory, and send the CPU decrease separately so it isn't held back.

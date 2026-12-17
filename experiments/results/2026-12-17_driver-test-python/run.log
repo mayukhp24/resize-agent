@@ -1,0 +1,23 @@
+22:47:09 Run 2026-12-17_driver-test-python: python, 30 s warmup + 150 s, 2 events. Folder: /home/mayukh24/resize-agent/.claude/worktrees/bridge-cse_01JxwPvxWbfAQvXuKG854wSZ/experiments/results/2026-12-17_driver-test-python
+22:47:09 Deploying run-python (1 CPUs / 1Gi)
+22:47:13 [event] knob at start: 1
+22:47:15 Load: 30 requests/s, 6 connections, 30 s warmup + 150 s measured; t = 0 at 22:47:46
+22:48:35 Event at t = 50 s: cpu 2, memory 1536Mi, knob 2
+22:48:36 [event] resize asked: 2 CPUs / 1536Mi
+22:48:36 [event] cpu limit applied: 2 CPUs
+22:48:36 [event] memory limit applied: 1536 MiB
+22:48:36 [event] knob asked: 2
+22:48:36 [event] knob set: 2
+22:49:25 Event at t = 100 s: cpu 1, memory 1Gi, knob 1
+22:49:25 [event] knob asked: 1
+22:49:26 [event] knob set: 1
+22:49:26 [event] resize asked: 1 CPUs / 1Gi
+22:49:26 [event] cpu limit applied: 1 CPUs
+22:49:26 [event] memory limit applied: 1024 MiB
+185 rows in cgroup.csv
+185 rows in host.csv
+186 rows in workers.csv
+22:50:20 Collecting the app's log and the pod's state
+22:50:20 Removing the app
+22:50:20 Done. Status: ok
+22:50:20 Folder: /home/mayukh24/resize-agent/.claude/worktrees/bridge-cse_01JxwPvxWbfAQvXuKG854wSZ/experiments/results/2026-12-17_driver-test-python
