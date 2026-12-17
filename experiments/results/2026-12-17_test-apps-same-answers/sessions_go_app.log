@@ -1,0 +1,13 @@
+f51ce516445a644ddcb188590406cbc5cf372093320ac14578ae805731ff816f  /app/server
+settings: app=sessions map[reads:4 size_kib:16 ttl_s:60]
+sessions ready in 0.0 s
+row,time,num_cpu,gomaxprocs,gomemlimit_mib,gogc,heap_peak_mib,go_memory_peak_mib,heap_live_mib,heap_goal_mib,gc_cycles,gc_cpu_s,goroutines,requests
+change,1797530953845,cpu.max,,unreadable
+change,1797530953845,memory.max,,unreadable
+change,1797530953845,GOMAXPROCS,,2
+change,1797530953845,GOMEMLIMIT,,1536
+row,1797530954,4,2,1536,100,0.1,4.6,0.0,4.0,0,0.000,9,0
+row,1797530955,4,2,1536,100,3.4,8.8,2.6,5.4,1,0.001,11,205
+row,1797530956,4,2,1536,100,7.3,12.8,4.7,9.5,2,0.001,12,430
+row,1797530957,4,2,1536,100,11.0,16.8,8.3,16.7,3,0.002,11,665
+row,1797530958,4,2,1536,100,15.8,21.6,8.3,16.7,3,0.002,11,908
