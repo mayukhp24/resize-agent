@@ -1,0 +1,5 @@
+[2026-12-17 20:10:49 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-17 20:10:49 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-17 20:10:49 +0000] [1] [INFO] Using worker: sync
+[2026-12-17 20:10:49 +0000] [7] [INFO] Booting worker with pid: 7
+worker 7: settings app=search {'items': 20000, 'words': 12, 'vocab': 50000, 'queries': 10000, 'result_kib': 64, 'ttl_s': 60}, ready in 0.6 s
