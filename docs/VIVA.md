@@ -538,7 +538,10 @@ answer over HTTP, like the services the agent is meant for. The session store al
 next 30 s, and that is the ML's target (D-003).
 
 **Why a third, mixed app is kept back.** The final test of the agent and the ML uses an app that needs both CPU and memory, and that nothing was tuned on (D-005). If we looked at its data
-while building the model, it would no longer be a fair test. It will be written and only checked that it runs, nothing more.
+while building the model, it would no longer be a fair test. It is a **product search with a result cache** (D-022): each request searches a catalogue, and the answer is kept for 60 s.
+A repeated search is answered from the cache almost for free; a new one costs a scan of the whole catalogue. So more load means more memory (a fuller cache) but less CPU per request
+(more hits). Neither training app works like that, so it shows whether the model learned something general. We only checked that it gives the same answers in all three languages
+([1000 of 1000](../experiments/results/2026-12-18_search-same-answers/meta.md)) and that it runs; we don't look at its numbers until the final evaluation.
 
 **How they get onto the cluster.** We don't build our own container images. The pod gets the source code, and a first container in the pod (an init container) builds it from an official,
 pinned image before the app starts: Maven for Java, `pip` with checked file hashes for Python, `go build` for Go. Downloads are cached on the laptop, so only the first build downloads.
@@ -570,3 +573,7 @@ that moves with the load, and that is the ML's second target.
 **Q5. The slow Gunicorn worker: was that a bug in Gunicorn?**
 No. It was the way our load generator opened connections. Gunicorn's sync worker expects a request as soon as a connection opens, which is what happens when a proxy such as nginx sits in
 front of it, the usual setup. We changed the load generator to behave like that. Java and Go keep their connections open, so they were never affected.
+
+**Q6. How did you choose the held-out app's settings without looking at it?**
+From arithmetic, not from runs. How often a search repeats follows from how the searches are drawn, so we could work out the expected share of cache hits for each number of
+different searches. With 10,000 searches it goes from about 17% at a low load to 72% at a high one, so the cache matters at every load we use. No run of the app was needed for that.

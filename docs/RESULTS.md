@@ -151,9 +151,10 @@ Two apps, each written in all three languages ([apps](../apps/README.md)): a key
 |---|---|---|
 | Keyword finder | 1000 | 1000 |
 | Session store | 1000 | 1000 |
+| Product search (held out, checked 2026-12-18) | 1000 | 1000 |
 
 - The Java program built inside the pod is byte for byte the same as one built outside it, so every run can show exactly what ran.
-- **Full results:** [same answers](../experiments/results/2026-12-17_test-apps-same-answers/meta.md)
+- **Full results:** [same answers](../experiments/results/2026-12-17_test-apps-same-answers/meta.md), [product search](../experiments/results/2026-12-18_search-same-answers/meta.md)
 
 ## Gunicorn's slow first worker: found and fixed (2026-12-17)
 The cause was our load generator, not Gunicorn: it opened each new connection before its request was due, and a Gunicorn worker waits on such a connection. Fixed in wrk2 (patch 0004).

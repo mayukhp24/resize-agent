@@ -368,3 +368,18 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   first build takes longer on a small pod. The cache folder is written by root from inside the pods. The per-request CPU differs between languages, so the request
   rate is set per runtime (`scripts/run/configs/smoke-*.toml`, from the laptop tries at speed 65).
 - **Status:** active
+
+## D-022: The held-out mixed app is a product search with a result cache  (2026-12-18)
+- **Decision:** the mixed CPU + memory app of D-005 is `search` in `apps/` ([README](../apps/README.md)), in Java, Python and Go like the training apps. At start it makes a catalogue of
+  products (titles of words). Each request is one of `queries` searches of 2 or 3 words, popular ones far more often (the smaller of two random draws). A cached answer costs almost nothing.
+  Otherwise the app scans the whole catalogue, keeps the 10 best products and caches the answer with a page of `result_kib` KiB for `ttl_s` seconds.
+  First settings: `items=20000 words=12 vocab=50000 queries=10000 result_kib=64 ttl_s=60`.
+- **Why this app:** it needs CPU and memory at once, and they are linked: more load fills the cache (more memory) and makes hits more likely (less CPU per request). Neither training app
+  behaves like that, so it tests whether the ML and the agent generalise. Search with a result cache is a common real service. Same answers in all three languages, as for the training apps.
+- **How the settings were chosen without looking at the app:** `queries` from the arithmetic of the popularity draw alone (no run): with 10,000 searches, the expected hit rate goes from about
+  17% to 72% between 3,000 and 30,000 requests per `ttl_s` (50 to 500 requests/s for 60 s), so the cache matters across the loads we use. With 100,000 searches it would stay under 17%.
+- **Held-out rules:** only correctness and the run driver's pass/fail checks are looked at. Its per-second numbers are not looked at, and it is not tuned on, until the final evaluation (phase 10). Its
+  request rate for the evaluation is set then by the same rule as the training apps' (about two thirds of the pod's CPUs). The smoke configs' rates are guesses made without its numbers.
+- **Checked** in the cloud on 2026-12-18: [1000 of 1000 same answers](../experiments/results/2026-12-18_search-same-answers/meta.md) in Java, Python and Go, and cached answers expire after `ttl_s`.
+- **Alternatives considered:** the two training apps' work in one request (both effects, but simply added up); a service that keeps a growing list of results (memory only grows).
+- **Status:** active
