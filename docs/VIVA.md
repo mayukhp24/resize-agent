@@ -381,7 +381,17 @@ limits and found the real sweet spot, the smallest limit that is as fast as a la
    they must be rarer.
 3. **The formula that fits:** heap need = data in use × (1 + garbage rate × 0.0296 ms ÷ (1.15% × CPUs)). It only uses numbers that stay the same whatever limit is set.
 
-**What this does not show.** That the formula works for other apps. We found it on this data, so one more run with new versions has to confirm it.
+**Confirmation run.** With its two numbers fixed beforehand, formula 3 was right for 2 of 4 new versions. For the other 2 it gave 0.6 and 0.7% more than the 25% we allow above the sweet spot,
+so by our own rule it is **not confirmed**. Both misses were on the safe side (more memory, never too little). The normal version's sweet spot came out exactly the same as in the first run.
+
+**Deciding run** ([results](../experiments/results/2026-12-17_java-heap-need-decide/summary.md)). We then tested formula 2, formula 3 and a variant of 3 against each other on four more new versions, each with its numbers fixed beforehand. Only the
+variant was right for all four and steady across heap limits. It uses the **CPU the app leaves free** instead of all the pod's CPUs (D-020):
+
+heap need = data in use × (1 + garbage rate × 29.6 µs ÷ (3.5% × CPU left free))
+
+This makes sense: garbage collection can only use the CPU the app isn't using. An app that keeps its CPUs busy needs rarer collections, so more heap.
+
+**What this does not show.** That the formula works for every app. The sweet spots are only known to the nearest limit we tried.
 
 ### Likely questions (Java heap need)
 
@@ -401,6 +411,13 @@ k is how much CPU one cleanup costs per MiB of data in use: 29.6 µs on this lap
 
 **Q5. Where does the 0.9 come from?**
 ZGC starts a cleanup when the heap is about 90% full: we measured 89 to 93% at all limits but one (99% at the tightest limit of the version with twice the data). So the limit has to be about 10% above the need.
+
+**Q6. Your first formula failed its confirmation. Why should we trust the final one?**
+Formula 3 missed its confirmation by less than 1%, and we reported that. We didn't simply adjust it: we ran a third test with all three candidates and their numbers fixed beforehand, on
+four versions none of them had seen. Only the variant with the CPU left free passed. It has passed once, so the held-out mixed app at the end is still its real test.
+
+**Q7. What happens if the app uses all of its CPU?**
+Then the CPU left free goes towards 0 and the formula asks for endless heap. In that case more heap doesn't help, the pod needs more CPU. We still have to write a rule for that case before the dataset.
 
 ### Words to know
 - **Sweet spot:** the smallest heap limit at which the app is as fast as with a very large one. Below it latency suffers, above it memory is wasted.

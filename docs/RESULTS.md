@@ -117,5 +117,29 @@ A pod keeps 4 CPUs busy. The table shows how much less work it does when other t
 - **Formula 2 passed the rule but can't be used:** its answer grows with the limit in force (594 MiB at a 512 limit, 1,294 at 1536, first version).
 - **Formula 3:** heap need = data in use × (1 + garbage rate × k ÷ (x × CPUs)), with k = 29.6 µs of CPU per MiB of data in use per cleanup (27 to 31 in the four versions) and x = 1.15%.
   The agent sets the limit to need ÷ 0.9, because ZGC starts cleaning at about 90% of it.
-- **What this doesn't show:** that formula 3 works for apps it wasn't fitted on. That needs the confirmation run.
 - **Full results:** [summary](../experiments/results/2026-12-17_java-heap-need/summary.md), [after the run](../experiments/results/2026-12-17_java-heap-need/after_the_run.md)
+
+**Confirmation run, same day: not confirmed, by less than 1%.** k and x fixed before the run, four new versions:
+
+| Version | Real sweet spot | Slow at | Most allowed (sweet spot + 25%) | Formula 3 | Right? |
+|---|---|---|---|---|---|
+| 450 MiB of data | 1024 MiB | 896 MiB | 1280 MiB | 982 MiB | yes |
+| 1.5 MiB of garbage | 640 MiB | 512 MiB | 800 MiB | 805 MiB | no, 0.7% too high |
+| 450 MiB and 1.5 CPUs | 896 MiB | 768 MiB | 1120 MiB | 1127 MiB | no, 0.6% too high |
+| First version again, Firefox closed | 576 MiB | 512 MiB | 720 MiB | 658 MiB | yes |
+
+- Both misses give too much memory, not too little. With x between 1.17 and 1.34% instead of 1.15%, formula 3 is right for all 8 versions of both runs (found afterwards).
+- The first version's sweet spot repeated exactly, so the sweet spots can be measured reliably.
+- **Full results:** [summary](../experiments/results/2026-12-17_java-heap-need-confirm/summary.md), [both runs together](../experiments/results/2026-12-17_java-heap-need-confirm/after_the_run.md)
+
+**Deciding run, same evening: the variant with the CPU left free wins (D-020).** Three candidates, numbers fixed before the run, four new versions. "Steady": its answer changes by at most 25% between heap limits.
+
+| Version | Real sweet spot | Slow at | Formula 2 | Formula 3 | Variant, CPU left free |
+|---|---|---|---|---|---|
+| 375 MiB of data | 704 MiB | 640 | 785, unsteady | 792, right | 794, right |
+| 1.75 MiB of garbage | 640 MiB | 512 | 812, too high, unsteady | 840, too high | 782, right |
+| 1.75 CPUs | 640 MiB | 576 | 703, unsteady | 674, right | 682, right |
+| 400 MiB, 1.25 MiB of garbage, 1.75 CPUs | 1152 MiB | 1024 | 989, too low, unsteady | 998, too low | 1097, right |
+
+- **Heap need = data in use × (1 + garbage rate × 29.6 µs ÷ (3.5% × CPU left free))**; the limit is that ÷ 0.9. CPU left free = the pod's CPU limit minus what the app itself uses.
+- **Full results:** [summary](../experiments/results/2026-12-17_java-heap-need-decide/summary.md)
