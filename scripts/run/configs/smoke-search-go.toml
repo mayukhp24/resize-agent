@@ -1,0 +1,43 @@
+# Smoke test of the search app (the held-out mixed app, D-005) in Go, the normal pod size: about 4 minutes in all, plus the build. Not a study run.
+#   python3 scripts/run/run.py scripts/run/configs/smoke-search-go.toml --try
+# Held out (D-005): the rate is a guess made without looking at this app's numbers; its evaluation rate is set later by the same rule as the
+# training apps. Fields: scripts/run/README.md.
+name = "smoke-search-go"
+runtime = "go"
+warmup_s = 30
+duration_s = 150
+notes = "Smoke test of the held-out search app; only checks that it runs (D-005): one resize up with a knob change, one back down. Not a study run."
+
+[app]
+pod = "scripts/run/apps/go-app.yaml"
+files = ["apps/go/go.mod", "apps/go/main.go", "apps/go/splitmix.go", "apps/go/keywords.go", "apps/go/sessions.go", "apps/go/search.go", "apps/go/rows.go"]
+port = 8080
+path = "/search"
+vars = {APP_ARGS = "app=search items=20000 words=12 vocab=50000 queries=10000 result_kib=64 ttl_s=60"}
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"
+
+[start]
+gomemlimit = "1536Mi"   # 75% of the pod's memory
+gogc = "100"
+
+[load]
+rate = 300
+connections = 30
+
+# Grow: the driver resizes the pod first, waits until the kernel shows the new limits, then sets the knob.
+[[event]]
+at_s = 50
+cpu = "3"
+memory = "3Gi"
+knob_share = 0.75
+
+# Shrink: the driver sets the knob first, then resizes the pod.
+[[event]]
+at_s = 100
+cpu = "2"
+memory = "2Gi"
+knob = "1536Mi"

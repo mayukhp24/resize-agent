@@ -3,6 +3,7 @@
 //
 //	GET /keywords[?doc=N]   the CPU-heavy app
 //	GET /sessions           the memory-heavy app
+//	GET /search[?q=N]       the held-out mixed app (final evaluation only, D-005)
 //	GET /                   "ok"
 //	GET /set                Go's settings; /set?memlimit=<bytes>|off and /set?gogc=<percent>|off change them while it
 //	                        runs. The run driver and the agent set the memory limit through this hook (D-015), because
@@ -27,7 +28,8 @@ import (
 
 const mib = 1 << 20
 
-var appKeys = map[string][]string{"keywords": {"docs", "vocab", "words"}, "sessions": {"reads", "size_kib", "ttl_s"}}
+var appKeys = map[string][]string{"keywords": {"docs", "vocab", "words"}, "sessions": {"reads", "size_kib", "ttl_s"},
+	"search": {"items", "queries", "result_kib", "ttl_s", "vocab", "words"}}
 
 // settings reads APP_ARGS. Every setting must be given and no other (D-011), all whole numbers above 0.
 func settings(text string) (string, map[string]int, error) {
@@ -46,7 +48,7 @@ func settings(text string) (string, map[string]int, error) {
 	delete(values, "app")
 	want, ok := appKeys[app]
 	if !ok {
-		return "", nil, fmt.Errorf("APP_ARGS: app must be keywords or sessions, not %q", app)
+		return "", nil, fmt.Errorf("APP_ARGS: app must be keywords, sessions or search, not %q", app)
 	}
 	got := make([]string, 0, len(values))
 	for k := range values {
@@ -76,12 +78,16 @@ func main() {
 	started := time.Now()
 	var kw *keywords
 	var ss *sessions
-	if app == "keywords" {
+	var se *search
+	switch app {
+	case "keywords":
 		if kw, err = newKeywords(s["docs"], s["words"], s["vocab"]); err != nil {
 			log.Fatal(err)
 		}
-	} else {
+	case "sessions":
 		ss = newSessions(s["size_kib"], s["ttl_s"], s["reads"])
+	default:
+		se = newSearch(s["items"], s["words"], s["vocab"], s["queries"], s["result_kib"], s["ttl_s"])
 	}
 	fmt.Printf("%s ready in %.1f s\n", app, time.Since(started).Seconds())
 
@@ -106,6 +112,21 @@ func main() {
 			return
 		}
 		reply(w, ss.answer())
+	})
+	http.HandleFunc("GET /search", func(w http.ResponseWriter, r *http.Request) {
+		if se == nil {
+			http.Error(w, "this pod runs "+app, http.StatusNotFound)
+			return
+		}
+		q := -1
+		if text := r.URL.Query().Get("q"); text != "" {
+			var err error
+			if q, err = strconv.Atoi(text); err != nil || q < 0 || q >= se.queries {
+				http.Error(w, fmt.Sprintf("q must be 0 to %d", se.queries-1), http.StatusBadRequest)
+				return
+			}
+		}
+		reply(w, se.answer(q))
 	})
 	http.HandleFunc("GET /set", set)
 

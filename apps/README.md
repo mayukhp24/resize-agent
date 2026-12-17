@@ -7,7 +7,10 @@ The apps the study measures (CHECKLIST phase 4, D-005). Two apps, each written t
 | **keywords** (CPU-heavy) | CPU | Takes the next document, splits it into words, counts them, scores each word as count × weight and answers with the 10 best | The documents and the word weights, made at start (`docs` × `words`) | CPU and garbage grow with `words` |
 | **sessions** (memory-heavy) | Memory | Saves a new session of `size_kib` KiB and reads `reads` saved ones picked at random; sessions expire after `ttl_s` seconds | Request rate × `ttl_s` × `size_kib`: it follows the load of the last `ttl_s` seconds | Little CPU |
 
-The third app, a mixed CPU + memory one, is held out for the final evaluation (D-005) and isn't here yet.
+| **search** (mixed, **held out**) | CPU and memory together | Searches for one of `queries` searches (popular ones far more often). A cached answer costs almost nothing; otherwise it scans the whole catalogue, keeps the 10 best products and caches the answer with a `result_kib` KiB page for `ttl_s` seconds | The cached answers: the different searches of the last `ttl_s` seconds × `result_kib` | High on a miss, almost none on a hit |
+
+The search app is held out for the final evaluation only (D-005, D-022): no data, tuning or feature choices may be taken from it. It is only checked to run correctly.
+In it, CPU and memory move together: more load fills the cache (more memory) and makes hits more likely (less CPU per request), which neither training app does.
 
 **Why these two.** Each app has one clear cause: the keyword finder needs CPU and creates garbage at a steady rate, so a CPU resize
 matters; the session store holds data that rises and falls with the load, so a memory resize matters. For the Java ML, the session store's
@@ -21,7 +24,7 @@ They are written the way real services do this work in each language (a ranking 
   `str.split` and `Counter`, Go's `strings.Split` and maps), so they don't cost the same CPU per request: the rate is set per runtime.
 - **Same answers:** all three use the same random numbers (SplitMix64) with the same seeds, so they make the same documents, weights and
   sessions. The same request gets the same answer in every language. `compare.py` checks it:
-  1000 of 1000 requests of each app matched ([check](../experiments/results/2026-12-17_test-apps-same-answers/meta.md)).
+  1000 of 1000 requests of each app matched ([check](../experiments/results/2026-12-17_test-apps-same-answers/meta.md); search: [check](../experiments/results/2026-12-18_search-same-answers/meta.md)).
 - **Settings** come from the environment variable `APP_ARGS` (the configs' `[app] vars`), the same in all three. Every setting must be given
   and no other, so nothing is left to a default (D-011) and a typo stops the app:
 
@@ -29,8 +32,9 @@ They are written the way real services do this work in each language (a ranking 
   |---|---|---|
   | keywords | `app=keywords docs=1000 words=10000 vocab=50000` | documents, words per document (at most 200,000), different words in the vocabulary |
   | sessions | `app=sessions size_kib=16 ttl_s=60 reads=4` | size of a session, its lifetime in seconds, saved sessions read per request |
+  | search | `app=search items=20000 words=12 vocab=50000 queries=10000 result_kib=64 ttl_s=60` | products, words per title, different words, different searches, size of a cached page, how long an answer stays cached |
 
-- **Addresses:** `GET /keywords` (the next document in turn; `?doc=N` for document N), `GET /sessions`, `GET /` ("ok"). Port 8080.
+- **Addresses:** `GET /keywords` (the next document in turn; `?doc=N` for document N), `GET /sessions`, `GET /search` (the next search in turn; `?q=N` for search N), `GET /` ("ok"). Port 8080.
   An app answers only its own address; the other gives 404. Go also has `GET /set` (below).
 
 ## Details per language

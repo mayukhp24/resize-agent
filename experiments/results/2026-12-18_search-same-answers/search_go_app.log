@@ -1,0 +1,7 @@
+f66a7216590014073c111e4346cfbd7743a5bcba379c7d585331fc35caeaf6e8  /app/server
+settings: app=search map[items:20000 queries:10000 result_kib:64 ttl_s:60 vocab:50000 words:12]
+search ready in 0.1 s
+change,1797538246583,cpu.max,,unreadable
+change,1797538246583,memory.max,,unreadable
+change,1797538246583,GOMAXPROCS,,2
+change,1797538246583,GOMEMLIMIT,,1536
