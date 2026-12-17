@@ -1,0 +1,42 @@
+# Smoke test of the keywords app in Java, the normal pod size: about 4 minutes in all, plus the build. Not a study run.
+#   python3 scripts/run/run.py scripts/run/configs/smoke-keywords-java.toml --try
+# The rate is a first guess from the cloud test; calibrated on the laptop at speed 65 (apps/README.md). Fields: scripts/run/README.md.
+name = "smoke-keywords-java"
+runtime = "java"
+warmup_s = 30
+duration_s = 150
+notes = "Smoke test of the keywords test app: one resize up with a knob change, one back down. Not a study run."
+
+[app]
+pod = "scripts/run/apps/java-app.yaml"
+files = ["apps/java/pom.xml", "apps/java/src/main/resources/application.properties", "apps/java/src/main/java/app/TestApp.java", "apps/java/src/main/java/app/Settings.java", "apps/java/src/main/java/app/SplitMix64.java", "apps/java/src/main/java/app/Keywords.java", "apps/java/src/main/java/app/Sessions.java", "apps/java/src/main/java/app/Rows.java"]
+port = 8080
+path = "/keywords"
+vars = {APP_ARGS = "app=keywords docs=1000 words=10000 vocab=50000", UNCOMMIT_DELAY = "10"}   # ZUncommitDelay as in the heap need runs; Java's default is 300 s (CHECKLIST phase 6)
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"
+
+[start]
+xmx = "3Gi"            # the resize ceiling (D-002)
+softmax = "1Gi"
+
+[load]
+rate = 200
+connections = 20
+
+# Grow: the driver resizes the pod first, waits until the kernel shows the new limits, then sets the knob.
+[[event]]
+at_s = 50
+cpu = "3"
+memory = "3Gi"
+knob_share = 0.75
+
+# Shrink: the driver sets the knob first, then resizes the pod.
+[[event]]
+at_s = 100
+cpu = "2"
+memory = "2Gi"
+knob = "1Gi"

@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: mayukhp24 <163581266+mayukhp24@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 23:14:26 +0530
+Subject: [PATCH] Open a new connection only when its request is due, not at
+ once
+
+When the server closes the connection after each answer (Gunicorn's sync
+workers), wrk2 used to connect again at once and then wait until the next
+request was due. A server that takes connections one at a time and waits for
+the request on each then waits on that idle connection while requests that are
+already due queue behind it (LOG 2026-12-17: 133 ms against 8 ms with one
+Gunicorn worker at 30 requests/s). A client, or a proxy in front of the server,
+connects when it has a request to send.
+---
+ src/wrk.c | 24 +++++++++++++++++++++++-
+ 1 file changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/src/wrk.c b/src/wrk.c
+index 60de565..ee81fda 100644
+--- a/src/wrk.c
++++ b/src/wrk.c
+@@ -404,6 +404,23 @@ static int reconnect_socket(thread *thread, connection *c) {
+     return connect_socket(thread, c);
+ }
+ 
++static int connect_when_due(aeEventLoop *loop, long long id, void *data) {
++    connection *c = data;
++    uint64_t now = time_us(), due = c->thread_start + (c->complete / c->throughput);
++    if (due > now) {
++        return round(((due - now) / 1000.0L) + 0.5);   /* not yet: look again then */
++    }
++    connect_socket(c->thread, c);
++    return AE_NOMORE;
++}
++
++static void reconnect_when_due(thread *thread, connection *c) {
++    aeDeleteFileEvent(thread->loop, c->fd, AE_WRITABLE | AE_READABLE);
++    sock.close(c);
++    close(c->fd);
++    aeCreateTimeEvent(thread->loop, 0, connect_when_due, c, NULL);
++}
++
+ static int delayed_initial_connect(aeEventLoop *loop, long long id, void *data) {
+     connection* c = data;
+     connect_socket(c->thread, c);
+@@ -635,7 +652,12 @@ static int response_complete(http_parser *parser) {
+ 
+ 
+     if (!http_should_keep_alive(parser)) {
+-        reconnect_socket(thread, c);
++        // The server closes the connection after each answer (for example Gunicorn's sync workers). Open the next
++        // one only when its request is due, as a client or a proxy in front of the server would. Connecting at once
++        // leaves an open connection with nothing to send for up to connections / rate seconds, and a server that
++        // takes connections one at a time and waits for the request on each (Gunicorn's sync workers) then waits
++        // on it while requests that are already due queue behind it.
++        reconnect_when_due(thread, c);
+         goto done;
+     }
+ 
