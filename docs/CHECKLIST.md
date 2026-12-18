@@ -96,11 +96,11 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] VIVA.md: what each app stresses, and why the mixed app is held out
 
 ## 5. Pilot (second gate, D-006)
-- [x] Short repeated runs per app at one setting: results repeat within ~10%. 69 of 72 checks did; the 3 misses are all in the session store (12.6 to 13.2%), D-024
+- [ ] Short repeated runs per app at one setting: results repeat within ~10%. 69 of 72 checks did; the 3 misses are all in the session store (12.6 to 13.2%), D-024
 - [x] Java: measure D-020's k again on the study's Java apps (they hold many small objects; k was measured on 1 KiB arrays). Outside the 15% allowed; D-020 to be looked at again (phase 8)
-- [x] Fix any noise source found (background load, throttling, core placement) and repeat until they do. The keyword finder repeats within 2% in every language; the session
-      store's misses come from the app after a worker change, not the laptop (D-024)
-- [x] Pilot written up in LOG.md; go / no-go for the full study in DECISIONS (D-024)
+- [ ] Fix any noise source found (background load, throttling, core placement) and repeat until they do. The keyword finder repeats within 2% in every language; the session
+      store's misses come from the app after a worker change, not the laptop. Re-run of the two session store setups with longer stretches (D-024)
+- [ ] Pilot written up in LOG.md; go / no-go for the full study in DECISIONS (D-024; re-run result to add)
 - [x] VIVA.md: what "repeatable" means here and how it was checked
 
 ## 6. Empirical study: do runtimes use resized resources? (deliverable 1)
