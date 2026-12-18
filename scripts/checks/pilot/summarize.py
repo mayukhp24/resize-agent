@@ -10,7 +10,8 @@
    In each stretch: CPU used (mean), memory in use (mean), median and p99 latency (over every request due in the stretch,
    counted from the moment it was due, D-017). A metric repeats if (highest - lowest) / mean of the 3 repeats is at most 10%;
    for the two latencies a difference of at most 1 ms also counts, because wrk2 can't measure finer (D-017).
-   GO for the pilot: every metric repeats in every stretch of every setup, and all 18 runs have status ok.
+   GO for the pilot: every metric repeats in every stretch of every setup, and all 18 runs have status ok. A run that failed before its
+   load started (nothing measured) is kept and replaced by its redo, rNb (added 2026-12-18 after the Python installs failed on DNS).
 2. AWS-size rates (D-011): the keyword finder at 0.4 CPUs should keep about two thirds of its CPUs busy, as at the normal size
    (60 to 64%, LOG 2026-12-18). Passes if CPU used / CPU limit for t in (10, 50] is 55 to 75%; otherwise the rate that would give
    65% is printed (rate x 65% / measured share). The session store's numbers are shown for information.
@@ -70,6 +71,11 @@ def settled(run, t0, after_t):
     return max(v for k, v in seen.items() if k != "resize not applied")
 
 
+def load_started(run):
+    f = run / "raw/run.json"
+    return f.exists() and "t0" in json.loads(f.read_text())
+
+
 def percentile(ordered, p):
     return ordered[max(0, int(-(-len(ordered) * p // 100)) - 1)]
 
@@ -101,7 +107,16 @@ def repeatability(day, lines):
               "| Setup | Stretch | Metric | Repeat 1 | Repeat 2 | Repeat 3 | Spread | Repeats? |", "|---|---|---|---|---|---|---|---|"]
     every, bad_runs, waits = True, [], []
     for app, rt in SETUPS:
-        runs = [REPO / f"experiments/results/{day}_pilot-{app}-{rt}-r{i}" for i in (1, 2, 3)]
+        runs, replaced = [], []
+        for i in (1, 2, 3):
+            # a run that failed before its load started (for example the app couldn't be installed) is kept, and its redo rNb counts instead
+            first, redo = (REPO / f"experiments/results/{day}_pilot-{app}-{rt}-r{i}{x}" for x in ("", "b"))
+            if (redo / "meta.md").exists() and not load_started(first):
+                replaced.append(f"{first.name} ({status(first)})")
+                first = redo
+            runs.append(first)
+        if replaced:
+            lines.append(f"| {app} {rt} | | replaced by their redo (failed before the load started): {'; '.join(replaced)} | | | | | |")
         missing = [r.name for r in runs if not (r / "run.csv").exists()]
         if missing:
             lines.append(f"| {app} {rt} | | missing: {', '.join(missing)} | | | | | **no** |")
