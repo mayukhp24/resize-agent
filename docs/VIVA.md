@@ -613,7 +613,8 @@ where it was slow. So the formula gets another look before we make the Java labe
 **Q1. Your pilot failed its own rule. Why go on?**
 The rule protects us against reading laptop noise as a resize effect. The app most exposed to noise passed easily, and all 24 Java checks passed (Java is what the ML trains on).
 We fixed what we could explain and re-ran it with the rules written down first; Go then passed everywhere. Python's session store still varies by up to about 17% between runs,
-in different checks each time. Running it again until it happened to pass would have been cherry-picking, so we report that spread as a limit of the data.
+in different checks each time. Running it again until it happened to pass would have been cherry-picking, so we report that spread as a limit of the data, and the
+dataset runs each Python session store setup 5 times instead of 3, which makes its averages more trustworthy.
 
 **Q1b. You changed the rule for CPU between the pilot and the re-run. Isn't that moving the goalposts?**
 We added a floor of 0.02 CPUs, like the 1 ms floor latency already had, and wrote it into the script before the re-run, which then had to pass with fresh runs. The reason

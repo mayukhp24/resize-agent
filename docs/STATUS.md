@@ -43,7 +43,7 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
   list before each run (D-023). 6 setups × 3 repeats ran unattended. The keyword finder repeats within 2% in all three languages; 69 of 72 checks within 10%, the 3 misses all in the
   session store (Python memory and p99 after a worker change, Go CPU by 0.011 CPUs). "AWS-size" rates confirmed. D-020's k doesn't hold for the keyword finder: the label formula is
   looked at again before the labels are made. Mayukh chose to fix the 3 misses: the re-run (rules fixed before, D-024) passed for Go (12 of 12); Python's session store still
-  missed 2 other checks (up to 17%), so 70 of 72 in all. Next step after that: D-024.
+  missed 2 other checks (up to 17%), so 70 of 72 in all. **Go for the dataset** (D-024, Mayukh's choice): Python's session store gets 5 repeats per setup.
   Next: the dataset run plan and the full sweep (phase 8).
 - Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring, the load generator, the speed limit, the Java heap limit under load, the run driver, the test apps and the pilot so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).

@@ -408,7 +408,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   twice during the pilot). Campaigns started after a power cut wait for 2 minutes of unbroken mains power.
 - **Status:** active
 
-## D-024: Pilot: the three session store misses are fixed and re-run before the dataset  (2026-12-18)
+## D-024: Pilot: go for the dataset after a re-run; Python's session store gets 5 repeats  (2026-12-18)
 - **Decision:** by the rule fixed before the pilot, 69 of 72 checks repeat within 10% and 3 don't, so its verdict is "not yet". Mayukh chose (19:19 IST) to fix the 3 misses rather
   than skip them or go on with them written down. The two session store setups that missed (Python, Go) run again, 3 repeats each, with two changes fixed before the re-run in
   `scripts/checks/pilot/rerun.py` (configs `pilot2-sessions-*.toml`, list `scripts/run/campaigns/pilot-rerun.txt`):
@@ -421,8 +421,10 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   (one more set aside for the power cut and redone). **Go's session store: 12 of 12 repeat.** **Python's session store: 10 of 12.** Both of its first misses now repeat
   (memory after the increase 6.6%, p99 after the decrease 5.1%), but two other checks missed: p99 before the resize (11.73 to 13.19 ms, 11.7%, 1.46 ms) and CPU after the
   increase (0.250 to 0.298 CPUs, 17.1%, one repeat lower through the whole stretch). The whole pilot: 70 of 72. Because Python's misses moved to other checks when the first
-  ones were fixed, they look like this app's own run-to-run variation rather than one cause; repeating it until it passes is ruled out. _(Next step waiting for Mayukh's
-  choice on a card, 2026-12-18 21:50 IST.)_
+  ones were fixed, they look like this app's own run-to-run variation rather than one cause; repeating it until it passes is ruled out.
+- **Go (Mayukh chose on a card, 2026-12-18 21:58 IST):** go to the dataset (CHECKLIST phase 8) with the setup of D-023 and the re-run's measuring rules. Python's session
+  store spread (up to 17.1% between repeats, in different checks each time) is a limit of the data, and the dataset runs each Python session store setup **5 times instead of 3**,
+  so its averages and confidence intervals are tighter. The alternative, looking for the cause in Python first, could take hours with no fix guaranteed.
 - **What the pilot ran** (15:08 to 19:03 IST, LOG 2026-12-18): keyword finder and session store in Java, Python and Go, 3 repeats each in rotation, 2 → 3 → 2 CPUs and GiB,
   90 s warmup and 300 s measured; the 6 "AWS-size" setups once each; one k run per Java app. All the runs it needed came out ok
   ([summary](../experiments/results/2026-12-18_pilot/summary.md), [looked at afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md)).
@@ -441,5 +443,6 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   in `run.csv` and the full GC log, so the labels are worked out afterwards.
 - **Alternatives considered:** go to the dataset with the 3 misses written down as limits (my recommendation on the card); drop the 3 checks (rejected: removing checks after
   seeing them fail is cherry-picking); look deeper into the session store before any dataset run (puts the 19 to 20 Dec dataset date at risk).
-- **Limits:** three repeats per setup at one load and one pod size. The fix for Python rests on an explanation that fits the numbers but wasn't tested on its own.
-- **Status:** active; next step after the re-run to be added
+- **Limits:** three repeats per setup at one load and one pod size. The fix for Python rests on an explanation that fits the numbers but wasn't tested on its own. In the study,
+  a difference smaller than about 17% in Python's session store (CPU, memory or p99) can be run-to-run variation.
+- **Status:** active

@@ -24,7 +24,7 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 - **Result** ([re-run summary](../experiments/results/2026-12-18_pilot/rerun.md)): all 6 runs ok. Go 12 of 12. Python 10 of 12: its first two misses now repeat (memory after the
   increase 6.6%, p99 after the decrease 5.1%), but p99 before the resize (11.7%, 1.46 ms) and CPU after the increase (17.1%: 0.250, 0.298, 0.281 CPUs) didn't. In r1 the CPU was
   about 15% lower through the whole of that stretch, and its memory fell by about 170 MiB in the middle of it, as if Python handed memory back at that moment.
-- **Next:** Mayukh chooses between going to the dataset with the spread written down (and 5 repeats of Python's session store) and looking for the cause first (D-024).
+- **Next:** Mayukh chose (21:58 IST) to go to the dataset, with the spread written down and 5 repeats of each Python session store setup (D-024).
 
 ## 2026-12-18: Pilot results: the keyword finder repeats within 2%, three session store cells miss  (Claude, for Mayukh)
 - **Goal:** CHECKLIST phase 5: do repeated runs agree within 10%, do the "AWS-size" rates hold, and does D-020's k hold for the study's Java apps. Rules fixed before any pilot run
