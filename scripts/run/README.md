@@ -96,7 +96,7 @@ a request in the second it was *due* (D-017), so its second S becomes row S+1.
 | `mem_current_mib`, `mem_anon_mib`, `mem_file_mib`, `mem_shmem_mib`, `mem_kernel_mib` | MiB | cgroup | Memory in use, and its parts. ZGC's heap is counted in `shmem` |
 | `mem_max_hits`, `mem_oom_kills` | count | cgroup | Times the pod hit its memory limit, and processes killed for it, in this second |
 | `cgroup_late_ms` | ms | cgroup | How late after E the cgroup files were read |
-| `clock_ghz`, `temp_c`, `speed_limit_pct` | GHz, °C, % | laptop | Mean clock of the pod's cores (all performance cores if not held on cores), processor temperature, `max_perf_pct`. For checking runs only, never ML features: they describe this laptop |
+| `clock_ghz`, `temp_c`, `speed_limit_pct`, `on_charger` | GHz, °C, %, 1/0 | laptop | Mean clock of the pod's cores (all performance cores if not held on cores), processor temperature, `max_perf_pct`. For checking runs only, never ML features: they describe this laptop |
 | `gc_cpu_cores`, `jvm_cpu_cores` | CPUs | Java, /proc | CPU of ZGC's threads, and of the whole JVM |
 | `gc_cycles` | count | Java GC log | Cleanups that finished in this second |
 | `gc_live_mib`, `gc_garbage_mib_s` | MiB, MiB/s | Java GC log | Data in use (L) and garbage rate (g) of D-020, from the cleanups finished by E; g is from the latest gap between two cleanups, not smoothed |
@@ -113,6 +113,7 @@ FAIL marks the run failed, NOTE is information.
   may not tick on the full second (the Go check app's doesn't).
 - **cgroup samples at most 500 ms late** (FAIL).
 - **Speed limit 65 in every measured second** (FAIL; a NOTE in tries).
+- **On the charger in every measured second** (FAIL; a NOTE in tries and in runs from before 2026-12-18 17:00 IST, whose sampler didn't record it).
 - Requests answered, failed and unanswered; OOM kills; the list of events (NOTE).
 - The pod must still be the same container at the end, with no restart (FAIL), and every resize must reach the kernel within 90 s (FAIL).
 
