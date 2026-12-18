@@ -1,0 +1,376 @@
+{
+ "apiVersion": "v1",
+ "kind": "Pod",
+ "metadata": {
+  "annotations": {
+   "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"v1\",\"kind\":\"Pod\",\"metadata\":{\"annotations\":{},\"labels\":{\"app\":\"run-python\",\"part-of\":\"run-driver\"},\"name\":\"run-python\",\"namespace\":\"default\"},\"spec\":{\"containers\":[{\"command\":[\"sh\",\"-c\",\"exec taskset -c 0,2,4,6 python -m gunicorn --chdir /src --bind 0.0.0.0:8080 --workers 2 --worker-class sync --timeout 30 --no-control-socket testapp:app\"],\"env\":[{\"name\":\"APP_ARGS\",\"value\":\"app=keywords docs=1000 words=10000 vocab=50000\"},{\"name\":\"PYTHONPATH\",\"value\":\"/deps\"},{\"name\":\"PYTHONDONTWRITEBYTECODE\",\"value\":\"1\"},{\"name\":\"PYTHONUNBUFFERED\",\"value\":\"1\"}],\"image\":\"docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e\",\"name\":\"app\",\"ports\":[{\"containerPort\":8080}],\"resizePolicy\":[{\"resourceName\":\"cpu\",\"restartPolicy\":\"NotRequired\"},{\"resourceName\":\"memory\",\"restartPolicy\":\"NotRequired\"}],\"resources\":{\"limits\":{\"cpu\":\"2\",\"memory\":\"2Gi\"},\"requests\":{\"cpu\":\"2\",\"memory\":\"2Gi\"}},\"volumeMounts\":[{\"mountPath\":\"/src\",\"name\":\"src\"},{\"mountPath\":\"/deps\",\"name\":\"deps\"}]}],\"initContainers\":[{\"command\":[\"sh\",\"-c\",\"pip install --quiet --no-cache-dir --root-user-action=ignore --disable-pip-version-check --require-hashes --only-binary=:all: --target /deps -r /src/requirements.txt \\u0026\\u0026 ls /deps | grep dist-info\"],\"image\":\"docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e\",\"name\":\"install\",\"resources\":{\"limits\":{\"cpu\":\"2\",\"memory\":\"2Gi\"},\"requests\":{\"cpu\":\"2\",\"memory\":\"2Gi\"}},\"volumeMounts\":[{\"mountPath\":\"/src\",\"name\":\"src\"},{\"mountPath\":\"/deps\",\"name\":\"deps\"}]}],\"restartPolicy\":\"Never\",\"terminationGracePeriodSeconds\":0,\"volumes\":[{\"configMap\":{\"name\":\"run-python-src\"},\"name\":\"src\"},{\"emptyDir\":{},\"name\":\"deps\"}]}}\n"
+  },
+  "creationTimestamp": "2026-12-18T10:38:42Z",
+  "generation": 1,
+  "labels": {
+   "app": "run-python",
+   "part-of": "run-driver"
+  },
+  "name": "run-python",
+  "namespace": "default",
+  "resourceVersion": "114681",
+  "uid": "c1aea21f-a1bf-4e04-a4c4-046cc68f7737"
+ },
+ "spec": {
+  "containers": [
+   {
+    "command": [
+     "sh",
+     "-c",
+     "exec taskset -c 0,2,4,6 python -m gunicorn --chdir /src --bind 0.0.0.0:8080 --workers 2 --worker-class sync --timeout 30 --no-control-socket testapp:app"
+    ],
+    "env": [
+     {
+      "name": "APP_ARGS",
+      "value": "app=keywords docs=1000 words=10000 vocab=50000"
+     },
+     {
+      "name": "PYTHONPATH",
+      "value": "/deps"
+     },
+     {
+      "name": "PYTHONDONTWRITEBYTECODE",
+      "value": "1"
+     },
+     {
+      "name": "PYTHONUNBUFFERED",
+      "value": "1"
+     }
+    ],
+    "image": "docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e",
+    "imagePullPolicy": "IfNotPresent",
+    "name": "app",
+    "ports": [
+     {
+      "containerPort": 8080,
+      "protocol": "TCP"
+     }
+    ],
+    "resizePolicy": [
+     {
+      "resourceName": "cpu",
+      "restartPolicy": "NotRequired"
+     },
+     {
+      "resourceName": "memory",
+      "restartPolicy": "NotRequired"
+     }
+    ],
+    "resources": {
+     "limits": {
+      "cpu": "2",
+      "memory": "2Gi"
+     },
+     "requests": {
+      "cpu": "2",
+      "memory": "2Gi"
+     }
+    },
+    "terminationMessagePath": "/dev/termination-log",
+    "terminationMessagePolicy": "File",
+    "volumeMounts": [
+     {
+      "mountPath": "/src",
+      "name": "src"
+     },
+     {
+      "mountPath": "/deps",
+      "name": "deps"
+     },
+     {
+      "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+      "name": "kube-api-access-ffmgw",
+      "readOnly": true
+     }
+    ]
+   }
+  ],
+  "dnsPolicy": "ClusterFirst",
+  "enableServiceLinks": true,
+  "initContainers": [
+   {
+    "command": [
+     "sh",
+     "-c",
+     "pip install --quiet --no-cache-dir --root-user-action=ignore --disable-pip-version-check --require-hashes --only-binary=:all: --target /deps -r /src/requirements.txt && ls /deps | grep dist-info"
+    ],
+    "image": "docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e",
+    "imagePullPolicy": "IfNotPresent",
+    "name": "install",
+    "resources": {
+     "limits": {
+      "cpu": "2",
+      "memory": "2Gi"
+     },
+     "requests": {
+      "cpu": "2",
+      "memory": "2Gi"
+     }
+    },
+    "terminationMessagePath": "/dev/termination-log",
+    "terminationMessagePolicy": "File",
+    "volumeMounts": [
+     {
+      "mountPath": "/src",
+      "name": "src"
+     },
+     {
+      "mountPath": "/deps",
+      "name": "deps"
+     },
+     {
+      "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+      "name": "kube-api-access-ffmgw",
+      "readOnly": true
+     }
+    ]
+   }
+  ],
+  "nodeName": "omen",
+  "preemptionPolicy": "PreemptLowerPriority",
+  "priority": 0,
+  "restartPolicy": "Never",
+  "schedulerName": "default-scheduler",
+  "securityContext": {},
+  "serviceAccount": "default",
+  "serviceAccountName": "default",
+  "terminationGracePeriodSeconds": 0,
+  "tolerations": [
+   {
+    "effect": "NoExecute",
+    "key": "node.kubernetes.io/not-ready",
+    "operator": "Exists",
+    "tolerationSeconds": 300
+   },
+   {
+    "effect": "NoExecute",
+    "key": "node.kubernetes.io/unreachable",
+    "operator": "Exists",
+    "tolerationSeconds": 300
+   }
+  ],
+  "volumes": [
+   {
+    "configMap": {
+     "defaultMode": 420,
+     "name": "run-python-src"
+    },
+    "name": "src"
+   },
+   {
+    "emptyDir": {},
+    "name": "deps"
+   },
+   {
+    "name": "kube-api-access-ffmgw",
+    "projected": {
+     "defaultMode": 420,
+     "sources": [
+      {
+       "serviceAccountToken": {
+        "expirationSeconds": 3607,
+        "path": "token"
+       }
+      },
+      {
+       "configMap": {
+        "items": [
+         {
+          "key": "ca.crt",
+          "path": "ca.crt"
+         }
+        ],
+        "name": "kube-root-ca.crt"
+       }
+      },
+      {
+       "downwardAPI": {
+        "items": [
+         {
+          "fieldRef": {
+           "apiVersion": "v1",
+           "fieldPath": "metadata.namespace"
+          },
+          "path": "namespace"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "status": {
+  "allocatedResources": {
+   "cpu": "2",
+   "memory": "2Gi"
+  },
+  "conditions": [
+   {
+    "lastProbeTime": null,
+    "lastTransitionTime": "2026-12-18T10:39:13Z",
+    "message": "pod sandbox is not ready",
+    "observedGeneration": 1,
+    "reason": "PodSandboxNotReady",
+    "status": "False",
+    "type": "PodReadyToStartContainers"
+   },
+   {
+    "lastProbeTime": null,
+    "lastTransitionTime": "2026-12-18T10:38:42Z",
+    "message": "containers with incomplete status: [install]",
+    "observedGeneration": 1,
+    "reason": "ContainersNotInitialized",
+    "status": "False",
+    "type": "Initialized"
+   },
+   {
+    "lastProbeTime": null,
+    "lastTransitionTime": "2026-12-18T10:38:42Z",
+    "observedGeneration": 1,
+    "reason": "PodFailed",
+    "status": "False",
+    "type": "Ready"
+   },
+   {
+    "lastProbeTime": null,
+    "lastTransitionTime": "2026-12-18T10:38:42Z",
+    "observedGeneration": 1,
+    "reason": "PodFailed",
+    "status": "False",
+    "type": "ContainersReady"
+   },
+   {
+    "lastProbeTime": null,
+    "lastTransitionTime": "2026-12-18T10:38:42Z",
+    "observedGeneration": 1,
+    "status": "True",
+    "type": "PodScheduled"
+   }
+  ],
+  "containerStatuses": [
+   {
+    "image": "docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e",
+    "imageID": "",
+    "lastState": {},
+    "name": "app",
+    "ready": false,
+    "restartCount": 0,
+    "started": false,
+    "state": {
+     "waiting": {
+      "reason": "PodInitializing"
+     }
+    },
+    "volumeMounts": [
+     {
+      "mountPath": "/src",
+      "name": "src"
+     },
+     {
+      "mountPath": "/deps",
+      "name": "deps"
+     },
+     {
+      "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+      "name": "kube-api-access-ffmgw",
+      "readOnly": true,
+      "recursiveReadOnly": "Disabled"
+     }
+    ]
+   }
+  ],
+  "hostIP": "10.250.0.1",
+  "hostIPs": [
+   {
+    "ip": "10.250.0.1"
+   }
+  ],
+  "initContainerStatuses": [
+   {
+    "allocatedResources": {
+     "cpu": "2",
+     "memory": "2Gi"
+    },
+    "containerID": "containerd://f417e120f7d230ff30123b17a2faefcb9fcc6ac9f1f9870796c965cbd3a5278c",
+    "image": "sha256:4b302a36e2e5f3702c265b97b32bcc45fe0647c759ea0805e0a9ae593403cb4f",
+    "imageID": "docker.io/library/python@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e",
+    "lastState": {},
+    "name": "install",
+    "ready": false,
+    "resources": {
+     "limits": {
+      "cpu": "2",
+      "memory": "2Gi"
+     },
+     "requests": {
+      "cpu": "2",
+      "memory": "2Gi"
+     }
+    },
+    "restartCount": 0,
+    "started": false,
+    "state": {
+     "terminated": {
+      "containerID": "containerd://f417e120f7d230ff30123b17a2faefcb9fcc6ac9f1f9870796c965cbd3a5278c",
+      "exitCode": 1,
+      "finishedAt": "2026-12-18T10:39:11Z",
+      "reason": "Error",
+      "startedAt": "2026-12-18T10:38:42Z"
+     }
+    },
+    "user": {
+     "linux": {
+      "gid": 0,
+      "supplementalGroups": [
+       0
+      ],
+      "uid": 0
+     }
+    },
+    "volumeMounts": [
+     {
+      "mountPath": "/src",
+      "name": "src"
+     },
+     {
+      "mountPath": "/deps",
+      "name": "deps"
+     },
+     {
+      "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+      "name": "kube-api-access-ffmgw",
+      "readOnly": true,
+      "recursiveReadOnly": "Disabled"
+     }
+    ]
+   }
+  ],
+  "observedGeneration": 1,
+  "phase": "Failed",
+  "podIP": "10.244.0.155",
+  "podIPs": [
+   {
+    "ip": "10.244.0.155"
+   }
+  ],
+  "qosClass": "Guaranteed",
+  "resources": {
+   "limits": {
+    "cpu": "2",
+    "memory": "2Gi"
+   },
+   "requests": {
+    "cpu": "2",
+    "memory": "2Gi"
+   }
+  },
+  "startTime": "2026-12-18T10:38:42Z"
+ }
+}

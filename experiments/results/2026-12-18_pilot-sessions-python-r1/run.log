@@ -1,0 +1,7 @@
+15:42:15 Run 2026-12-18_pilot-sessions-python-r1: python, 90 s warmup + 300 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot-sessions-python-r1
+15:42:15 Deploying run-python (2 CPUs / 2Gi)
+15:52:16 FAILED: kubectl wait --for=condition=Ready pod/run-python: error: timed out waiting for the condition on pods/run-python. Cleaning up, please wait.
+15:52:16 Collecting the app's log and the pod's state
+15:52:16 Removing the app
+15:52:16 Done. Status: failed: kubectl wait --for=condition=Ready pod/run-python: error: timed out waiting for the condition on pods/run-python; the app did not survive the run: Failed, 0 restarts; merge failed: 't0'
+15:52:16 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot-sessions-python-r1

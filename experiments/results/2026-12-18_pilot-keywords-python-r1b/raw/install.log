@@ -1,0 +1,9 @@
+wheels: downloaded into the laptop's cache
+blinker-1.9.0.dist-info
+click-8.5.1.dist-info
+flask-3.1.3.dist-info
+gunicorn-27.0.1.dist-info
+itsdangerous-2.2.0.dist-info
+jinja2-3.1.6.dist-info
+markupsafe-3.0.4.dist-info
+werkzeug-3.1.9.dist-info

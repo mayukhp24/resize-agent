@@ -1,0 +1,22 @@
+17:29:49 Run 2026-12-18_pilot-keywords-go-r3: go, 90 s warmup + 300 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot-keywords-go-r3
+17:29:49 Deploying run-go (2 CPUs / 2Gi)
+17:29:53 [event] knob at start: 1536
+17:29:55 Load: 535 requests/s, 30 connections, 90 s warmup + 300 s measured; t = 0 at 17:31:26
+17:33:05 Event at t = 100 s: cpu 3, memory 3Gi, knob_share 0.75
+17:33:06 [event] resize asked: 3 CPUs / 3Gi
+17:33:06 [event] cpu limit applied: 3 CPUs
+17:33:06 [event] memory limit applied: 3072 MiB
+17:33:06 [event] knob asked: 2304 MiB
+17:33:06 [event] knob set: 2304
+17:34:45 Event at t = 200 s: cpu 2, memory 2Gi, knob 1536Mi
+17:34:45 [event] knob asked: 1536 MiB
+17:34:45 [event] knob set: 1536
+17:34:46 [event] resize asked: 2 CPUs / 2Gi
+17:34:46 [event] cpu limit applied: 2 CPUs
+17:34:46 [event] memory limit applied: 2048 MiB
+396 rows in cgroup.csv
+396 rows in host.csv
+17:36:30 Collecting the app's log and the pod's state
+17:36:30 Removing the app
+17:36:30 Done. Status: ok
+17:36:30 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot-keywords-go-r3

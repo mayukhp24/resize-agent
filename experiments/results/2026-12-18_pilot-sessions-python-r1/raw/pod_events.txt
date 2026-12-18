@@ -1,0 +1,5 @@
+TIME                   REASON      COUNT    MESSAGE
+<nil>                  Scheduled   <none>   Successfully assigned default/run-python to omen
+2026-12-18T10:12:16Z   Pulled      1        Container image "docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e" already present on machine and can be accessed by the pod
+2026-12-18T10:12:16Z   Created     1        Container created
+2026-12-18T10:12:16Z   Started     1        Container started
