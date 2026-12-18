@@ -21,6 +21,8 @@ Everything else as in summarize.py: CPU used and memory in use (mean), median an
 a metric repeats if (highest - lowest) / mean is at most 10%, for latency a difference of at most 1 ms also counts.
 GO for these two setups: all 24 checks repeat and all 6 runs have status ok. A run that failed before its load started is kept and its
 redo (rNb) counts instead, as in the pilot. The pilot's other four setups passed under the pilot's own rule and are not re-run.
+Added 2026-12-18 20:20 IST, before any redo ran and decided from the laptop's power alone: the mains power went off at about 20:14 IST
+during the re-run. A run whose status says it was on battery (the charger check of D-023 failed) is kept and replaced by its redo too.
 """
 import csv
 import gzip
@@ -76,7 +78,7 @@ def main():
             tries = [t for t in tries if (t / "meta.md").exists()] or tries[:1]
             use = tries[-1]
             for t in tries[:-1]:
-                if load_started(t):
+                if load_started(t) and "charger" not in status(t):
                     use = t
                     break
                 replaced.append(f"{t.name} ({status(t)})")

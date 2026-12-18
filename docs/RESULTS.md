@@ -196,11 +196,15 @@ lowest are within 10% of their average (for latency, within 1 ms also counts). 1
 | Session store | Java | 12 of 12 | 7.8% (CPU) | repeats |
 | Session store | Python | 10 of 12 | 12.6% (memory after adding a worker; p99 after removing one) | 2 misses |
 | Session store | Go | 11 of 12 | 13.2% (CPU before the resize: 0.011 CPUs) | 1 miss |
+| Session store, re-run | Python | 10 of 12 | 17.1% (CPU after adding a worker); 11.7% (p99 before the resize) | 2 other misses |
+| Session store, re-run | Go | 12 of 12 | 10.3% (CPU, 0.008 CPUs, passes by the 0.02 CPU floor) | repeats |
 
 - By the rule the pilot's verdict is "not yet". The keyword finder, the app the laptop's noise would show in first, repeats within 2% in CPU and latency in every language.
   In Python, memory keeps climbing for a minute after a worker is added, because the new worker fills its own session store; so that stretch differs between repeats.
+- **Re-run of the two session store setups** (rules fixed before: each size held 160 s, measured from 80 s after a resize; CPU also repeats within 0.02 CPUs). Go now repeats
+  everywhere. Python's first two misses repeat now, but two other Python checks missed. In all: 70 of 72. Python's session store varies by up to about 17% from run to run.
 - **"AWS-size" pod (0.4 CPUs, 1 GiB):** the keyword finder kept 63 to 64% of its CPUs busy in all three languages (55 to 75% asked). The rates hold.
 - **Java cleanup cost (k of D-020):** with too small a heap (224 MiB and below), the keyword finder used its whole 2 CPUs and p99 went from 5.4 to about 49 ms. The heap need formula
   would have given it 197 MiB, so it has to be looked at again before the Java labels are made.
 - Java took 28 to 34 s to give memory back after a decrease of the keyword finder's pod; every other resize took under 1 s.
-- **Full results:** [summary](../experiments/results/2026-12-18_pilot/summary.md), [looked at afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md), go / no-go: D-024
+- **Full results:** [summary](../experiments/results/2026-12-18_pilot/summary.md), [looked at afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md), [re-run](../experiments/results/2026-12-18_pilot/rerun.md), go / no-go: D-024

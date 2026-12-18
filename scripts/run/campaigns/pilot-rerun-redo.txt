@@ -1,0 +1,7 @@
+# Pilot re-run, redo (2026-12-18): the mains power went off at about 20:14 IST, during the re-run (pilot-rerun.txt).
+# The run measuring then is kept and replaced by its redo (scripts/checks/pilot/rerun.py). A run that hasn't started yet just runs here;
+# a folder that already exists is skipped. Start only after 2 minutes of unbroken mains power.
+# systemd-run --user --unit=pilot-rerun-redo --collect --working-directory=$HOME/resize-agent python3 scripts/run/campaign.py scripts/run/campaigns/pilot-rerun-redo.txt
+scripts/run/configs/pilot2-sessions-python.toml  pilot2-sessions-python-r3
+scripts/run/configs/pilot2-sessions-go.toml      pilot2-sessions-go-r3
+scripts/run/configs/pilot2-sessions-python.toml  pilot2-sessions-python-r3b

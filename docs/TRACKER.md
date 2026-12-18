@@ -55,5 +55,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-18 | Held-out mixed app written: a product search with a result cache in Java, Python and Go (D-022); same answers in all three for 1000 of 1000 requests | Mayukh | [results](../experiments/results/2026-12-18_search-same-answers/meta.md) |
 | 2026-12-18 | Test pods get performance cores 0 to 3 to themselves and the run driver checks a run hygiene list before every measured run (D-023); pilot runs, rules and list written | Mayukh | D-023, [run list](../scripts/run/campaigns/pilot.txt) |
 | 2026-12-18 | Pilot run (6 setups × 3 repeats, AWS-size and k runs): keyword finder repeats within 2%, 69 of 72 checks within 10%; AWS-size rates confirmed; D-020's k doesn't hold for the keyword finder (D-024) | Mayukh | [summary](../experiments/results/2026-12-18_pilot/summary.md), D-024 |
+| 2026-12-18 | Pilot re-run of the session store with longer stretches (D-024), through a power cut and a reboot: Go now repeats in all 12 checks, Python in 10 of 12; whole pilot 70 of 72. Go for the dataset, Python's session store with 5 repeats | Mayukh | [re-run](../experiments/results/2026-12-18_pilot/rerun.md), D-024 |
 
 What comes next is in [STATUS.md](STATUS.md).

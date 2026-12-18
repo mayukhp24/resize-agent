@@ -1,0 +1,44 @@
+# Pilot re-run of the sessions app in go (CHECKLIST phase 5, D-024): pilot-sessions-go.toml with each size held 160 s instead of 100.
+#   scripts/run/campaign.py scripts/run/campaigns/pilot-rerun.txt   (3 repeats in rotation with the other re-run setup)
+# Why: in the pilot, Python's memory and p99 were still changing in the minute after a worker change (sessions live ttl_s = 60 s), so the
+# stretches are longer and measured only from 80 s after each resize (scripts/checks/pilot/rerun.py, rules fixed before these runs).
+# 90 s warmup. Then 160 s at 2 CPUs / 2 GiB, 160 s at 3 / 3 GiB, 160 s back at 2 / 2 GiB. Everything else as pilot-sessions-go.toml.
+name = "pilot2-sessions-go"
+runtime = "go"
+warmup_s = 90
+duration_s = 480
+notes = "Pilot re-run (CHECKLIST phase 5, D-024): repeatability of the sessions test app in go, 3 repeats in rotation, 160 s per size. 2 -> 3 -> 2 CPUs and GiB."
+
+[app]
+pod = "scripts/run/apps/go-app.yaml"
+files = ["apps/go/go.mod", "apps/go/main.go", "apps/go/splitmix.go", "apps/go/keywords.go", "apps/go/sessions.go", "apps/go/search.go", "apps/go/rows.go"]
+port = 8080
+path = "/sessions"
+vars = {APP_ARGS = "app=sessions size_kib=16 ttl_s=60 reads=4"}
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"
+
+[start]
+gomemlimit = "1536Mi"   # 75% of the pod's memory
+gogc = "100"
+
+[load]
+rate = 600
+connections = 50
+
+# Grow: the driver resizes the pod first, waits until the kernel shows the new limits, then sets the knob.
+[[event]]
+at_s = 160
+cpu = "3"
+memory = "3Gi"
+knob_share = 0.75
+
+# Shrink: the driver sets the knob first, then resizes the pod.
+[[event]]
+at_s = 320
+cpu = "2"
+memory = "2Gi"
+knob = "1536Mi"

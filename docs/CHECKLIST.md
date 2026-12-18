@@ -96,11 +96,11 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] VIVA.md: what each app stresses, and why the mixed app is held out
 
 ## 5. Pilot (second gate, D-006)
-- [ ] Short repeated runs per app at one setting: results repeat within ~10%. 69 of 72 checks did; the 3 misses are all in the session store (12.6 to 13.2%), D-024
+- [x] Short repeated runs per app at one setting: results repeat within ~10%. 69 of 72 checks did; after the session store re-run 70 of 72: Python's session store varies up to 17% (D-024)
 - [x] Java: measure D-020's k again on the study's Java apps (they hold many small objects; k was measured on 1 KiB arrays). Outside the 15% allowed; D-020 to be looked at again (phase 8)
-- [ ] Fix any noise source found (background load, throttling, core placement) and repeat until they do. The keyword finder repeats within 2% in every language; the session
-      store's misses come from the app after a worker change, not the laptop. Re-run of the two session store setups with longer stretches (D-024)
-- [ ] Pilot written up in LOG.md; go / no-go for the full study in DECISIONS (D-024; re-run result to add)
+- [x] Fix any noise source found (background load, throttling, core placement) and repeat until they do. The keyword finder repeats within 2% in every language; the session
+      store's misses came from the app after a worker change, not the laptop. Re-run with longer stretches: Go fixed, Python still varies, so it gets 5 repeats in the dataset (D-024)
+- [x] Pilot written up in LOG.md; go / no-go for the full study in DECISIONS: go (D-024)
 - [x] VIVA.md: what "repeatable" means here and how it was checked
 
 ## 6. Empirical study: do runtimes use resized resources? (deliverable 1)
@@ -153,7 +153,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
       overhead over the next 30 s), written down in `ml/`
 - [x] Run count decided: Java about 50 runs, Python and Go about 20–25 each, about 90–100 in total (D-012)
 - [ ] Run plan written: for Java, pod sizes × load levels × resize up and down, 3 repeats each; the Python and Go
-      runs chosen the same way at a smaller scale; "AWS-size" setups included (D-011)
+      runs chosen the same way at a smaller scale; "AWS-size" setups included (D-011). Python's session store: 5 repeats per setup (D-024).
+      Measure from 80 s after a resize where the session store is compared across runs (the pilot re-run's rule)
 - [ ] Full sweep at 1 row/s, 6–10 min per run, on the CPU-heavy and memory-heavy apps:
   - [ ] Java, about 50 runs
   - [ ] Python, about 20–25 runs

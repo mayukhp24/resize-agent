@@ -14,6 +14,18 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-18: Pilot re-run of the session store: Go fixed, Python still misses 2 checks  (Claude, for Mayukh)
+- **Goal:** fix the pilot's 3 misses (Mayukh, 19:19 IST: fix them rather than skip them), D-024. Two changes fixed before the re-run in `scripts/checks/pilot/rerun.py` (`f367d9a`):
+  each size held 160 s and measured from 80 s after a resize; CPU also repeats within 0.02 CPUs.
+- **What we ran:** `scripts/run/campaigns/pilot-rerun.txt` from 19:22 IST, unattended. **Power cut at 20:14 IST** during pilot2-sessions-python-r3 (36 of 480 measured seconds on
+  battery: the new charger check failed it, and the next run refused to start). Mayukh shut the laptop down at about 20:48 and booted it at 21:20, ran `08-measured-runs.sh` and
+  restarted Remote Control. Checked after the boot: node Ready, all system pods running, pods resolve pypi.org. `pilot-rerun-redo.txt` ran go-r3 and python-r3b, 21:23 to 21:44.
+  `rerun.py` replaces a run made on battery by its redo, added at 20:20 before any redo ran (`1b94be0`). Results pushed in `1f952f7`.
+- **Result** ([re-run summary](../experiments/results/2026-12-18_pilot/rerun.md)): all 6 runs ok. Go 12 of 12. Python 10 of 12: its first two misses now repeat (memory after the
+  increase 6.6%, p99 after the decrease 5.1%), but p99 before the resize (11.7%, 1.46 ms) and CPU after the increase (17.1%: 0.250, 0.298, 0.281 CPUs) didn't. In r1 the CPU was
+  about 15% lower through the whole of that stretch, and its memory fell by about 170 MiB in the middle of it, as if Python handed memory back at that moment.
+- **Next:** Mayukh chose (21:58 IST) to go to the dataset, with the spread written down and 5 repeats of each Python session store setup (D-024).
+
 ## 2026-12-18: Pilot results: the keyword finder repeats within 2%, three session store cells miss  (Claude, for Mayukh)
 - **Goal:** CHECKLIST phase 5: do repeated runs agree within 10%, do the "AWS-size" rates hold, and does D-020's k hold for the study's Java apps. Rules fixed before any pilot run
   (`scripts/checks/pilot/summarize.py`, at `39e526f`).
