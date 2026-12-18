@@ -483,7 +483,11 @@ def hygiene(cfg):
     names = set()
     for p in Path("/proc").glob("[0-9]*/comm"):
         try:
-            names.add(p.read_text().strip())
+            name = p.read_text().strip()
+            # Ubuntu's unattended-upgrade-shutdown waits from boot to shutdown and has the same short name as a real update; it isn't one
+            if name == "unattended-upgr" and b"unattended-upgrade-shutdown" in (p.parent / "cmdline").read_bytes():
+                continue
+            names.add(name)
         except OSError:
             pass
     if names & BROWSERS:
