@@ -9,10 +9,15 @@ python3 scripts/run/run.py scripts/run/configs/driver-test-java.toml --try    # 
 python3 scripts/run/merge.py <run folder>                                     # make run.csv and checks.md again from raw/
 ```
 
-**Before a measured run:** processor speed limit at 65 (D-018, the command is in docs/SETUP.md), power profile `performance`,
-browser and other apps closed, no other pod in the `default` namespace, laptop left alone. The driver refuses to start if
-the speed limit, the power profile or the pods are wrong. `--try` allows them and writes "try run, not a measured run"
-into meta.md. Keep Grafana and the browser closed during measured runs: drawing a live graph takes CPU on the same laptop.
+**Before a measured run:** once after each boot, `sudo bash scripts/cluster/08-measured-runs.sh` (speed limit 65, everything except the test pods
+held on CPUs 8 to 23, updates paused; D-018, D-023). Then close the browser and other apps and leave the laptop alone. The driver refuses to start a
+measured run unless all of this holds (the run hygiene list, D-023): speed limit 65, power profile `performance`, on the charger, the app's cores and their
+twin threads free of everything else, no browser, no software update running or due, no automatic suspend on the charger, no other pod in the `default`
+namespace. `--try` allows them and writes "try run, not a measured run" into meta.md. meta.md records what was checked. Keep Grafana and the browser closed during
+measured runs: drawing a live graph takes CPU on the same laptop.
+
+**Many runs in a row:** `scripts/run/campaign.py <list>` runs a list of configs unattended, 60 s apart, and goes on where it stopped if started again
+(list format and how to keep it running after the terminal closes: the script's docstring; the pilot's list: `scripts/run/campaigns/pilot.txt`).
 
 **What one run does**
 1. Deploys the app from its pod template, waits until it answers, and reads the knob's starting value.

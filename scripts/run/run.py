@@ -4,9 +4,11 @@
     python3 scripts/run/run.py CONFIG.toml            a measured run, into experiments/results/<date>_<name>/
     python3 scripts/run/run.py CONFIG.toml --try      a quick try of the scripts, into ~/resize-agent-logs/tries/
 
-Before a measured run: set the processor speed limit to 65 (D-018, docs/SETUP.md), close the browser and other apps, leave the laptop alone.
-A measured run refuses to start if the speed limit isn't 65, the power profile isn't "performance", or other pods run in the default namespace.
---try allows all three, and its meta.md says it is not a measured run.
+Before a measured run: sudo bash scripts/cluster/08-measured-runs.sh once after each boot (speed limit 65, cores set aside, updates paused;
+D-018, D-023), close the browser and other apps, leave the laptop alone. A measured run refuses to start unless the run hygiene of D-023 holds:
+speed limit 65, power profile "performance", on the charger, the app's cores and their twin threads free of everything else, no browser,
+no software update running or due, no automatic suspend, no other pods in the default namespace. --try allows all of it, and its meta.md
+says it is not a measured run.
 
 What one run does:
   1. checks the laptop, deploys the app from its pod template, and waits until it answers
@@ -433,6 +435,81 @@ class Run:
         self.kubectl("delete", "configmap", f"{self.pod}-src", "--ignore-not-found", check=False)
 
 
+# ---------- run hygiene (D-023): the laptop as a measured run needs it ----------
+
+# Where everything except the test pods runs: these cgroups must leave the app's cores and their twin threads free (D-023).
+# Guaranteed pods (the test pods) sit directly under kubepods.slice and are not limited; the app holds itself on its cores with taskset.
+OTHERS = {"system services": "system.slice", "desktop and our own programs": "user.slice", "init": "init.scope",
+          "burstable pods (monitoring, Kubernetes)": "kubepods.slice/kubepods-burstable.slice",
+          "best-effort pods": "kubepods.slice/kubepods-besteffort.slice"}
+BROWSERS = {"firefox", "firefox-bin", "Web Content", "Isolated Web Co", "chrome", "chromium", "chromium-browse"}
+UPDATERS = {"apt", "apt-get", "dpkg", "unattended-upgr", "packagekitd"}
+
+
+def keep_free(cores):
+    """The app's cores and their twin threads (hyper-threading siblings)."""
+    out = set()
+    for c in core_list(cores):
+        out |= set(core_list((CPU / f"cpu{c}/topology/thread_siblings_list").read_text().strip()))
+    return out
+
+
+def hygiene(cfg):
+    """Returns (reasons to refuse, notes, one line for meta.md). Speed limit, power profile and other pods are checked in main()."""
+    refuse, notes, shown = [], [], []
+    # on the charger
+    mains = [p for p in Path("/sys/class/power_supply").glob("*") if (p / "type").exists() and (p / "type").read_text().strip() == "Mains"]
+    if not mains:
+        notes.append("no charger found in /sys/class/power_supply")
+    elif not any((p / "online").read_text().strip() == "1" for p in mains):
+        refuse.append("the charger is not plugged in")
+    shown.append("charger " + ("plugged in" if any((p / "online").read_text().strip() == "1" for p in mains) else "not plugged in"))
+    # the app's cores and their twins free of everything else
+    if "cores" in cfg["pod"]:
+        free = keep_free(cfg["pod"]["cores"])
+        busy = []
+        for what, cg in OTHERS.items():
+            f = Path("/sys/fs/cgroup") / cg / "cpuset.cpus.effective"
+            if not f.parent.exists():
+                continue
+            allowed = set(core_list(f.read_text().strip())) if f.exists() and f.read_text().strip() else set(range(os.cpu_count()))
+            if allowed & free:
+                busy.append(what)
+        if busy:
+            refuse.append(f"CPUs {','.join(map(str, sorted(free)))} are not set aside: {', '.join(busy)} may still run there "
+                          "(D-023; sudo bash scripts/cluster/08-measured-runs.sh)")
+        shown.append(f"CPUs {','.join(map(str, sorted(free)))} " + ("shared with " + ", ".join(busy) if busy else "set aside for the app"))
+    # browser and updates
+    names = set()
+    for p in Path("/proc").glob("[0-9]*/comm"):
+        try:
+            names.add(p.read_text().strip())
+        except OSError:
+            pass
+    if names & BROWSERS:
+        refuse.append(f"a browser is open ({', '.join(sorted(names & BROWSERS))}); close it for measured runs")
+    if names & UPDATERS:
+        refuse.append(f"software is being updated ({', '.join(sorted(names & UPDATERS))}); wait until it ends")
+    timers = sh("systemctl", "is-active", "apt-daily.timer", "apt-daily-upgrade.timer").split()
+    if "active" in timers:
+        refuse.append("Ubuntu's automatic updates are on (apt-daily timers; sudo bash scripts/cluster/08-measured-runs.sh)")
+    if shutil.which("snap"):
+        if "hold:" not in sh("snap", "refresh", "--time"):
+            refuse.append("snap updates are not held (sudo bash scripts/cluster/08-measured-runs.sh)")
+    shown.append("browser closed" if not names & BROWSERS else "browser open")
+    shown.append("updates paused" if "active" not in timers else "updates on")
+    # automatic suspend while on the charger
+    r = subprocess.run(["gsettings", "get", "org.gnome.settings-daemon.plugins.power", "sleep-inactive-ac-type"], capture_output=True, text=True) \
+        if shutil.which("gsettings") else None
+    if r is None or r.returncode:
+        notes.append("could not read the automatic suspend setting")
+    elif r.stdout.strip() != "'nothing'":
+        refuse.append("automatic suspend on the charger is on (gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type 'nothing')")
+    else:
+        shown.append("automatic suspend off")
+    return refuse, notes, "; ".join(shown)
+
+
 # ---------- meta.md ----------
 
 def sh(*cmd):
@@ -462,6 +539,7 @@ def meta(run, status, checks):
         f"max_perf_pct {info.get('speed_start')} at the start and {SPEED_LIMIT.read_text().strip()} at the end",
         f"- Versions: {', '.join(images)}; Kubernetes {info.get('k8s')}; kernel {os.uname().release}",
         f"- Monitoring pods running: {info.get('monitoring') or 'none'}",
+        f"- Run hygiene at the start (D-023): {info.get('hygiene', '-')}",
         f"- Times: load started {local(info.get('load_start'))}, t = 0 at {local(info.get('t0'))} (Unix {info.get('t0')}), pod at the end: {info.get('pod_end', '-')}",
         "- Files: run.csv (one row per second, columns in scripts/run/README.md), events.csv, checks.md, config.toml, run.log, raw/",
         f"- Notes: {cfg.get('notes', '')}",
@@ -498,6 +576,8 @@ def main():
                                    (profile != "performance", f"the power profile is {profile}, not performance (D-018)"),
                                    (bool(others), f"other pods run in the default namespace: {' '.join(others)}"),
                                    (not WRK2.exists(), f"{WRK2} is missing; run scripts/loadgen/build.sh")) if bad]
+    more, notes, hygiene_line = hygiene(cfg)
+    refuse += more
     if not WRK2.exists() or (refuse and not a.trial):
         raise SystemExit("Not starting: " + "; ".join(refuse))
 
@@ -506,7 +586,9 @@ def main():
     run = Run(cfg, out, a.trial)
     for why in refuse:
         run.say(f"Note (allowed with --try): {why}")
-    run.info |= {"speed_start": speed, "profile": profile,
+    for why in notes:
+        run.say(f"Note: {why}")
+    run.info |= {"speed_start": speed, "profile": profile, "hygiene": hygiene_line,
                  "k8s": json.loads(sh("kubectl", "version", "-o", "json")).get("serverVersion", {}).get("gitVersion"),
                  "monitoring": " ".join(sorted(sh("kubectl", "get", "pods", "-n", "monitoring", "--field-selector=status.phase=Running",
                                                   "-o", "jsonpath={.items[*].metadata.labels.app}").split()))}

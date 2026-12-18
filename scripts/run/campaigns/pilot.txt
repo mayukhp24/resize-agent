@@ -1,0 +1,34 @@
+# Pilot (CHECKLIST phase 5, D-023), about 3.5 hours: python3 scripts/run/campaign.py scripts/run/campaigns/pilot.txt
+# Each line: <config> <folder name under experiments/results/<date>_>. Lines run in this order, 60 s apart.
+
+# 1. Repeatability: the 6 setups 3 times each, in rotation, so that a slow drift affects every setup alike (~2.5 h).
+scripts/run/configs/pilot-keywords-java.toml    pilot-keywords-java-r1
+scripts/run/configs/pilot-keywords-python.toml  pilot-keywords-python-r1
+scripts/run/configs/pilot-keywords-go.toml      pilot-keywords-go-r1
+scripts/run/configs/pilot-sessions-java.toml    pilot-sessions-java-r1
+scripts/run/configs/pilot-sessions-python.toml  pilot-sessions-python-r1
+scripts/run/configs/pilot-sessions-go.toml      pilot-sessions-go-r1
+scripts/run/configs/pilot-keywords-java.toml    pilot-keywords-java-r2
+scripts/run/configs/pilot-keywords-python.toml  pilot-keywords-python-r2
+scripts/run/configs/pilot-keywords-go.toml      pilot-keywords-go-r2
+scripts/run/configs/pilot-sessions-java.toml    pilot-sessions-java-r2
+scripts/run/configs/pilot-sessions-python.toml  pilot-sessions-python-r2
+scripts/run/configs/pilot-sessions-go.toml      pilot-sessions-go-r2
+scripts/run/configs/pilot-keywords-java.toml    pilot-keywords-java-r3
+scripts/run/configs/pilot-keywords-python.toml  pilot-keywords-python-r3
+scripts/run/configs/pilot-keywords-go.toml      pilot-keywords-go-r3
+scripts/run/configs/pilot-sessions-java.toml    pilot-sessions-java-r3
+scripts/run/configs/pilot-sessions-python.toml  pilot-sessions-python-r3
+scripts/run/configs/pilot-sessions-go.toml      pilot-sessions-go-r3
+
+# 2. AWS-size rates (D-011): the AWS-size smoke configs once each, as measured runs (~30 min).
+scripts/run/configs/smoke-keywords-java-aws-size.toml    pilot-aws-keywords-java
+scripts/run/configs/smoke-keywords-python-aws-size.toml  pilot-aws-keywords-python
+scripts/run/configs/smoke-keywords-go-aws-size.toml      pilot-aws-keywords-go
+scripts/run/configs/smoke-sessions-java-aws-size.toml    pilot-aws-sessions-java
+scripts/run/configs/smoke-sessions-python-aws-size.toml  pilot-aws-sessions-python
+scripts/run/configs/smoke-sessions-go-aws-size.toml      pilot-aws-sessions-go
+
+# 3. D-020's k on the study's Java apps (~25 min).
+scripts/run/configs/pilot-k-keywords-java.toml  pilot-k-keywords-java
+scripts/run/configs/pilot-k-sessions-java.toml  pilot-k-sessions-java

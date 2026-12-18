@@ -1,0 +1,69 @@
+# Pilot: measure D-020's k (cleanup CPU per MiB of data in use, per cleanup) on the keywords app in Java (CHECKLIST phase 5).
+#   Fitted by scripts/checks/pilot/k_fit.py: cleanup CPU = a + k x data in use x cleanups per second, as in D-020.
+# No resize. The heap limit (SoftMaxHeapSize) steps down and back up in the same steps, 45 s each, so a slow drift affects both halves alike.
+# Steps chosen from the measured smoke run (data in use about 87 MiB and about 734 MiB/s of garbage), so these limits give about 1 to 13 cleanups a second.
+name = "pilot-k-keywords-java"
+runtime = "java"
+warmup_s = 90
+duration_s = 495
+notes = "Pilot (CHECKLIST phase 5): k of D-020 on the keywords app. No resize; the heap limit steps down and back up, 45 s each: 1024, 512, 320, 224, 176, 144, 176, 224, 320, 512, 1024 MiB."
+
+[app]
+pod = "scripts/run/apps/java-app.yaml"
+files = ["apps/java/pom.xml", "apps/java/src/main/resources/application.properties", "apps/java/src/main/java/app/TestApp.java", "apps/java/src/main/java/app/Settings.java", "apps/java/src/main/java/app/SplitMix64.java", "apps/java/src/main/java/app/Keywords.java", "apps/java/src/main/java/app/Sessions.java", "apps/java/src/main/java/app/Search.java", "apps/java/src/main/java/app/Rows.java"]
+port = 8080
+path = "/keywords"
+vars = {APP_ARGS = "app=keywords docs=1000 words=10000 vocab=50000", UNCOMMIT_DELAY = "10"}   # ZUncommitDelay as in the heap need runs; Java's default is 300 s (CHECKLIST phase 6)
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"
+
+[start]
+xmx = "3Gi"            # the resize ceiling (D-002)
+softmax = "1Gi"
+
+[load]
+rate = 335
+connections = 20
+
+[[event]]
+at_s = 45
+knob = "512Mi"
+
+[[event]]
+at_s = 90
+knob = "320Mi"
+
+[[event]]
+at_s = 135
+knob = "224Mi"
+
+[[event]]
+at_s = 180
+knob = "176Mi"
+
+[[event]]
+at_s = 225
+knob = "144Mi"
+
+[[event]]
+at_s = 270
+knob = "176Mi"
+
+[[event]]
+at_s = 315
+knob = "224Mi"
+
+[[event]]
+at_s = 360
+knob = "320Mi"
+
+[[event]]
+at_s = 405
+knob = "512Mi"
+
+[[event]]
+at_s = 450
+knob = "1024Mi"
