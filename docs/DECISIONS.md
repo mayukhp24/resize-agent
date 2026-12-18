@@ -417,6 +417,12 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   2. CPU used also repeats if the repeats differ by at most 0.02 CPUs, as latency already does within 1 ms. Reason: 0.02 CPUs is 1% of the pod's 2 CPUs and a twentieth of the
      smallest CPU change any run makes (0.4 CPUs at AWS size); a percentage alone is too strict for an app that uses 0.08 CPUs.
   The other four setups passed under the pilot's own rule and are not re-run. The pilot is GO if all 24 re-run checks repeat and all 6 runs are ok.
+- **Re-run result** (19:22 to 21:44 IST, with a power cut and a reboot in between; [re-run summary](../experiments/results/2026-12-18_pilot/rerun.md)): all 6 runs ok
+  (one more set aside for the power cut and redone). **Go's session store: 12 of 12 repeat.** **Python's session store: 10 of 12.** Both of its first misses now repeat
+  (memory after the increase 6.6%, p99 after the decrease 5.1%), but two other checks missed: p99 before the resize (11.73 to 13.19 ms, 11.7%, 1.46 ms) and CPU after the
+  increase (0.250 to 0.298 CPUs, 17.1%, one repeat lower through the whole stretch). The whole pilot: 70 of 72. Because Python's misses moved to other checks when the first
+  ones were fixed, they look like this app's own run-to-run variation rather than one cause; repeating it until it passes is ruled out. _(Next step waiting for Mayukh's
+  choice on a card, 2026-12-18 21:50 IST.)_
 - **What the pilot ran** (15:08 to 19:03 IST, LOG 2026-12-18): keyword finder and session store in Java, Python and Go, 3 repeats each in rotation, 2 → 3 → 2 CPUs and GiB,
   90 s warmup and 300 s measured; the 6 "AWS-size" setups once each; one k run per Java app. All the runs it needed came out ok
   ([summary](../experiments/results/2026-12-18_pilot/summary.md), [looked at afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md)).
@@ -436,4 +442,4 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Alternatives considered:** go to the dataset with the 3 misses written down as limits (my recommendation on the card); drop the 3 checks (rejected: removing checks after
   seeing them fail is cherry-picking); look deeper into the session store before any dataset run (puts the 19 to 20 Dec dataset date at risk).
 - **Limits:** three repeats per setup at one load and one pod size. The fix for Python rests on an explanation that fits the numbers but wasn't tested on its own.
-- **Status:** active; re-run result to be added
+- **Status:** active; next step after the re-run to be added
