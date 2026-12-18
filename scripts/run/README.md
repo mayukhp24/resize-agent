@@ -9,10 +9,15 @@ python3 scripts/run/run.py scripts/run/configs/driver-test-java.toml --try    # 
 python3 scripts/run/merge.py <run folder>                                     # make run.csv and checks.md again from raw/
 ```
 
-**Before a measured run:** processor speed limit at 65 (D-018, the command is in docs/SETUP.md), power profile `performance`,
-browser and other apps closed, no other pod in the `default` namespace, laptop left alone. The driver refuses to start if
-the speed limit, the power profile or the pods are wrong. `--try` allows them and writes "try run, not a measured run"
-into meta.md. Keep Grafana and the browser closed during measured runs: drawing a live graph takes CPU on the same laptop.
+**Before a measured run:** once after each boot, `sudo bash scripts/cluster/08-measured-runs.sh` (speed limit 65, everything except the test pods
+held on CPUs 8 to 23, updates paused; D-018, D-023). Then close the browser and other apps and leave the laptop alone. The driver refuses to start a
+measured run unless all of this holds (the run hygiene list, D-023): speed limit 65, power profile `performance`, on the charger, the app's cores and their
+twin threads free of everything else, no browser, no software update running or due, no automatic suspend on the charger, no other pod in the `default`
+namespace. `--try` allows them and writes "try run, not a measured run" into meta.md. meta.md records what was checked. Keep Grafana and the browser closed during
+measured runs: drawing a live graph takes CPU on the same laptop.
+
+**Many runs in a row:** `scripts/run/campaign.py <list>` runs a list of configs unattended, 60 s apart, and goes on where it stopped if started again
+(list format and how to keep it running after the terminal closes: the script's docstring; the pilot's list: `scripts/run/campaigns/pilot.txt`).
 
 **What one run does**
 1. Deploys the app from its pod template, waits until it answers, and reads the knob's starting value.
@@ -91,7 +96,7 @@ a request in the second it was *due* (D-017), so its second S becomes row S+1.
 | `mem_current_mib`, `mem_anon_mib`, `mem_file_mib`, `mem_shmem_mib`, `mem_kernel_mib` | MiB | cgroup | Memory in use, and its parts. ZGC's heap is counted in `shmem` |
 | `mem_max_hits`, `mem_oom_kills` | count | cgroup | Times the pod hit its memory limit, and processes killed for it, in this second |
 | `cgroup_late_ms` | ms | cgroup | How late after E the cgroup files were read |
-| `clock_ghz`, `temp_c`, `speed_limit_pct` | GHz, °C, % | laptop | Mean clock of the pod's cores (all performance cores if not held on cores), processor temperature, `max_perf_pct`. For checking runs only, never ML features: they describe this laptop |
+| `clock_ghz`, `temp_c`, `speed_limit_pct`, `on_charger` | GHz, °C, %, 1/0 | laptop | Mean clock of the pod's cores (all performance cores if not held on cores), processor temperature, `max_perf_pct`. For checking runs only, never ML features: they describe this laptop |
 | `gc_cpu_cores`, `jvm_cpu_cores` | CPUs | Java, /proc | CPU of ZGC's threads, and of the whole JVM |
 | `gc_cycles` | count | Java GC log | Cleanups that finished in this second |
 | `gc_live_mib`, `gc_garbage_mib_s` | MiB, MiB/s | Java GC log | Data in use (L) and garbage rate (g) of D-020, from the cleanups finished by E; g is from the latest gap between two cleanups, not smoothed |
@@ -108,6 +113,7 @@ FAIL marks the run failed, NOTE is information.
   may not tick on the full second (the Go check app's doesn't).
 - **cgroup samples at most 500 ms late** (FAIL).
 - **Speed limit 65 in every measured second** (FAIL; a NOTE in tries).
+- **On the charger in every measured second** (FAIL; a NOTE in tries and in runs from before 2026-12-18 17:00 IST, whose sampler didn't record it).
 - Requests answered, failed and unanswered; OOM kills; the list of events (NOTE).
 - The pod must still be the same container at the end, with no restart (FAIL), and every resize must reach the kernel within 90 s (FAIL).
 

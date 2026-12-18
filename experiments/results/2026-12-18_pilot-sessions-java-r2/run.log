@@ -1,0 +1,22 @@
+16:27:23 Run 2026-12-18_pilot-sessions-java-r2: java, 90 s warmup + 300 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot-sessions-java-r2
+16:27:23 Deploying run-java (2 CPUs / 2Gi)
+16:27:30 [event] knob at start: 1024
+16:27:32 Load: 600 requests/s, 50 connections, 90 s warmup + 300 s measured; t = 0 at 16:29:03
+16:30:42 Event at t = 100 s: cpu 3, memory 3Gi, knob_share 0.75
+16:30:43 [event] resize asked: 3 CPUs / 3Gi
+16:30:43 [event] cpu limit applied: 3 CPUs
+16:30:43 [event] memory limit applied: 3072 MiB
+16:30:43 [event] knob asked: 2304 MiB
+16:30:43 [event] knob set: 2304
+16:32:22 Event at t = 200 s: cpu 2, memory 2Gi, knob 1Gi
+16:32:22 [event] knob asked: 1024 MiB
+16:32:23 [event] knob set: 1024
+16:32:23 [event] resize asked: 2 CPUs / 2Gi
+16:32:23 [event] cpu limit applied: 2 CPUs
+16:32:23 [event] memory limit applied: 2048 MiB
+396 rows in cgroup.csv
+396 rows in host.csv
+16:34:07 Collecting the app's log and the pod's state
+16:34:07 Removing the app
+16:34:07 Done. Status: ok
+16:34:07 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot-sessions-java-r2

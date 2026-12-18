@@ -1,0 +1,23 @@
+18:05:13 Run 2026-12-18_pilot-aws-keywords-python: python, 30 s warmup + 150 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot-aws-keywords-python
+18:05:13 Deploying run-python (400m CPUs / 1Gi)
+18:05:27 [event] knob at start: 1
+18:05:29 Load: 35 requests/s, 4 connections, 30 s warmup + 150 s measured; t = 0 at 18:06:00
+18:06:49 Event at t = 50 s: cpu 800m, memory 2Gi, knob 2
+18:06:50 [event] resize asked: 800m CPUs / 2Gi
+18:06:50 [event] cpu limit applied: 0.8 CPUs
+18:06:50 [event] memory limit applied: 2048 MiB
+18:06:50 [event] knob asked: 2
+18:06:50 [event] knob set: 2
+18:07:39 Event at t = 100 s: cpu 400m, memory 1Gi, knob 1
+18:07:39 [event] knob asked: 1
+18:07:40 [event] knob set: 1
+18:07:40 [event] resize asked: 400m CPUs / 1Gi
+18:07:40 [event] cpu limit applied: 0.4 CPUs
+18:07:40 [event] memory limit applied: 1024 MiB
+185 rows in cgroup.csv
+185 rows in host.csv
+186 rows in workers.csv
+18:08:34 Collecting the app's log and the pod's state
+18:08:34 Removing the app
+18:08:34 Done. Status: ok
+18:08:34 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot-aws-keywords-python

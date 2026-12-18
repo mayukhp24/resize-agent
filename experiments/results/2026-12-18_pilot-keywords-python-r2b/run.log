@@ -1,0 +1,23 @@
+17:13:15 Run 2026-12-18_pilot-keywords-python-r2b: python, 90 s warmup + 300 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot-keywords-python-r2b
+17:13:15 Deploying run-python (2 CPUs / 2Gi)
+17:13:21 [event] knob at start: 2
+17:13:23 Load: 165 requests/s, 10 connections, 90 s warmup + 300 s measured; t = 0 at 17:14:54
+17:16:33 Event at t = 100 s: cpu 3, memory 3Gi, knob 3
+17:16:34 [event] resize asked: 3 CPUs / 3Gi
+17:16:34 [event] cpu limit applied: 3 CPUs
+17:16:34 [event] memory limit applied: 3072 MiB
+17:16:34 [event] knob asked: 3
+17:16:34 [event] knob set: 3
+17:18:13 Event at t = 200 s: cpu 2, memory 2Gi, knob 2
+17:18:13 [event] knob asked: 2
+17:18:14 [event] knob set: 2
+17:18:14 [event] resize asked: 2 CPUs / 2Gi
+17:18:14 [event] cpu limit applied: 2 CPUs
+17:18:14 [event] memory limit applied: 2048 MiB
+396 rows in cgroup.csv
+396 rows in host.csv
+397 rows in workers.csv
+17:19:59 Collecting the app's log and the pod's state
+17:19:59 Removing the app
+17:19:59 Done. Status: ok
+17:19:59 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot-keywords-python-r2b

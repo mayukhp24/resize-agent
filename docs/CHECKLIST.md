@@ -54,14 +54,15 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 ## 3. Measurement pipeline
 - [ ] In-runtime metrics at 1 s. Java: heap used and committed, GC cycles and pauses, non-heap memory (Native Memory
       Tracking). Python: worker count, memory per worker. Go: `runtime/metrics` (heap, GC, `GOMAXPROCS`, `GOMEMLIMIT`)
-- [ ] Decide where test pods and monitoring run across the 8 performance and 8 efficiency cores (D-009 "later"). The load generator is
-      decided: on the laptop itself, CPUs 16 to 19 (D-017). CPUs 8 to 11 are about 4% faster than the other performance cores, so compared pods need the same cores (D-018)
+- [x] Decide where test pods and monitoring run across the 8 performance and 8 efficiency cores (D-009 "later"). The load generator is
+      decided: on the laptop itself, CPUs 16 to 19 (D-017). CPUs 8 to 11 are about 4% faster than the other performance cores, so compared pods need the same cores (D-018).
+      Done 2026-12-18 (D-023): the app on 0, 2, 4, 6; everything else, monitoring included, on 8 to 23
 - [x] Choose the processor speed limit for measured runs: 65%, the highest that keeps a busy pod steady whatever else runs (D-018)
 - [x] Log CPU frequency and temperature during runs, and let the run driver refuse to start unless the speed limit is 65 and the power profile is `performance`
       (`scripts/monitoring/host_sampler.py`, `scripts/run/run.py`)
 - [ ] Decide where the raw request logs of long runs are kept (zipped, about 6 MB for 10 minutes at 1,000 requests/s): git gets the per-second files either way
-- [ ] Run hygiene list, checked before every measured run: browser and other apps closed, on the charger, same power
-      profile, no other test pods, Remote Control idle
+- [x] Run hygiene list, checked before every measured run: browser and other apps closed, on the charger, same power
+      profile, no other test pods, Remote Control idle. Done 2026-12-18 (D-023): the run driver checks it and refuses to start otherwise
 - [x] Run driver: one config file deploys the app, starts load and sampling, resizes at a set time, applies the policy, collects, tears down (`scripts/run/`).
       Policy for now: knob values, or a share of the new memory limit, at set times; the agent plugs in later (phase 7)
 - [x] Each run writes `experiments/results/<date>_<name>/` with `meta.md` naming the commit, and one merged 1 s CSV (`run.csv`)
@@ -90,16 +91,17 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Image and app versions recorded in SETUP.md
 - [x] Request rate and connections for each app and runtime, normal size, set at speed 65 so that about two thirds of the pod's CPUs are busy: confirmed in measured runs
       (keyword finder 60 to 64%; LOG 2026-12-18)
-- [ ] The same for the "AWS-size" pod: rates worked out from the laptop tries, still to confirm in measured runs
+- [x] The same for the "AWS-size" pod: confirmed in the pilot's measured runs (keyword finder 63 to 64%; D-024)
 - [x] Rebuild wrk2 from the merged commit before measured runs: `wrk2 -v` shows `resize-agent.3`
 - [x] VIVA.md: what each app stresses, and why the mixed app is held out
 
 ## 5. Pilot (second gate, D-006)
-- [ ] Short repeated runs per app at one setting: results repeat within ~10%
-- [ ] Java: measure D-020's k again on the study's Java apps (they hold many small objects; k was measured on 1 KiB arrays)
-- [ ] Fix any noise source found (background load, throttling, core placement) and repeat until they do
-- [ ] Pilot written up in LOG.md; go / no-go for the full study in DECISIONS
-- [ ] VIVA.md: what "repeatable" means here and how it was checked
+- [ ] Short repeated runs per app at one setting: results repeat within ~10%. 69 of 72 checks did; the 3 misses are all in the session store (12.6 to 13.2%), D-024
+- [x] Java: measure D-020's k again on the study's Java apps (they hold many small objects; k was measured on 1 KiB arrays). Outside the 15% allowed; D-020 to be looked at again (phase 8)
+- [ ] Fix any noise source found (background load, throttling, core placement) and repeat until they do. The keyword finder repeats within 2% in every language; the session
+      store's misses come from the app after a worker change, not the laptop. Re-run of the two session store setups with longer stretches (D-024)
+- [ ] Pilot written up in LOG.md; go / no-go for the full study in DECISIONS (D-024; re-run result to add)
+- [x] VIVA.md: what "repeatable" means here and how it was checked
 
 ## 6. Empirical study: do runtimes use resized resources? (deliverable 1)
 - [ ] Study plan: runtime × app × resize (CPU up/down, memory up/down, both) × load level, repeats per cell, metrics; includes the "AWS-size" setup (D-011).
@@ -142,6 +144,9 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
       460 MiB under a 512 MiB limit and about 1,440 MiB under 1536 MiB, because ZGC fills what it is allowed (D-019). DECISIONS entry.
       Done 2026-12-17 in three runs (LOG.md): data in use × (1 + garbage rate × k ÷ (x × CPU left free)), D-020
 - [ ] Rule for the heap need when the app leaves almost no CPU free: D-020's formula grows without end as that CPU goes towards 0
+- [ ] Look at D-020 again before the labels are made (D-024): on the keyword finder its k came out outside the 15% allowed, and it gave a heap limit (197 MiB) at which the app was slow
+      (224 MiB already was). A cleanup cost 53 µs per MiB of data in use there and 22 µs in the session store; possibly a fixed part per cleanup
+      ([pilot, afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md)). Check any new formula on sweet spots of the study's apps, fixed before, as in D-020
 - [ ] Dataset loads that change over time (rising, falling, spikes, repeating patterns): with a steady load the next 30 s look like the last 30 s, and the ML has nothing to predict
 - [ ] Measure k (cleanup CPU per MiB of data in use) again on AWS before using the heap need formula (D-020) there: it depends on the processor
 - [ ] Schema: columns, units, run id, per-runtime columns, and the Java labels (peak heap need and peak non-heap

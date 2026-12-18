@@ -1,0 +1,9 @@
+# Pilot re-run (2026-12-18, D-024): the two session store setups that missed the 10% rule, 3 repeats in rotation, 160 s per size.
+# Rules fixed before these runs: scripts/checks/pilot/rerun.py. About 70 minutes.
+# systemd-run --user --unit=pilot-rerun --collect --same-dir python3 scripts/run/campaign.py scripts/run/campaigns/pilot-rerun.txt
+scripts/run/configs/pilot2-sessions-python.toml  pilot2-sessions-python-r1
+scripts/run/configs/pilot2-sessions-go.toml      pilot2-sessions-go-r1
+scripts/run/configs/pilot2-sessions-python.toml  pilot2-sessions-python-r2
+scripts/run/configs/pilot2-sessions-go.toml      pilot2-sessions-go-r2
+scripts/run/configs/pilot2-sessions-python.toml  pilot2-sessions-python-r3
+scripts/run/configs/pilot2-sessions-go.toml      pilot2-sessions-go-r3

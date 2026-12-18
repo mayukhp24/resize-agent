@@ -14,6 +14,50 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-18: Pilot results: the keyword finder repeats within 2%, three session store cells miss  (Claude, for Mayukh)
+- **Goal:** CHECKLIST phase 5: do repeated runs agree within 10%, do the "AWS-size" rates hold, and does D-020's k hold for the study's Java apps. Rules fixed before any pilot run
+  (`scripts/checks/pilot/summarize.py`, at `39e526f`).
+- **What we ran:** the pilot campaign on the laptop, 15:08 to 19:03 IST (`scripts/run/campaigns/pilot.txt`, then `pilot-redo.txt`), unattended; runs pushed in `e88dbfd`.
+  Summary made in the cloud machine: `python3 scripts/checks/pilot/summarize.py 2026-12-18`.
+- **Result** ([summary](../experiments/results/2026-12-18_pilot/summary.md), [looked at afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md)):
+  - Repeatability: **"not yet" by the rule**, 69 of 72 checks within 10%. Every keyword finder cell within 2% in all three languages; Java's session store within 7.8%. Misses, all in
+    the session store: Python memory after the increase (12.6%), Python p99 after the decrease (12.6%, 1.57 ms), Go CPU before the resize (13.2%, 0.011 CPUs). In Python the
+    memory climbs through the whole stretch after a worker is added, while the new worker fills its own store. No run that was needed failed.
+  - "AWS-size" rates: **confirmed**, keyword finder 63% (Java), 64% (Python), 64% (Go) of its CPUs busy.
+  - k: **outside the 15% allowed** (fit 138.4 µs against 29.6). The fit is decided by the keyword finder's steps at 224 MiB and below, where ZGC ran nonstop, the pod used its whole
+    2 CPUs and p99 went from 5.4 to about 49 ms. At the other steps, 53 µs per MiB (keyword finder) and 22 µs (session store). D-020 would give the keyword finder a 197 MiB limit,
+    where it is slow.
+  - Seen too: Java's memory decrease in the keyword finder took 28 to 34 s to be applied; every other resize 0.2 to 0.6 s.
+- **Next:** go / no-go in D-024 (proposed: go to the dataset, the three spreads written down as limits); D-020 looked at again before the labels are made (CHECKLIST phase 8).
+
+## 2026-12-18: Cores set aside for test pods; run hygiene checked by the driver; pilot armed  (Claude, for Mayukh)
+- **Goal:** the two decisions before the pilot (CHECKLIST phases 3 and 5): which cores the test pods use, and a run hygiene list. Plan agreed with Mayukh on a card (15:00 IST).
+- **What we ran:** read-only checks through Remote Control before and after Mayukh ran the root commands of `scripts/cluster/08-measured-runs.sh` by hand (15:00 IST).
+- **Result:** CPUs n and n+1 are twin threads for n = 0, 2, ..., 14 (8 and 10 allow 5.2 GHz, the rest 5.0); 16 to 23 are single efficiency cores (3.7 GHz). After the commands: speed limit 65;
+  `system.slice`, `user.slice`, `init.scope` and the burstable and best-effort pod groups on CPUs 8-23 (Firefox too); apt timers inactive; snaps held for 24 h. CPUs 0 to 7 were 99.4 to 100% idle
+  over 5 s. All 12 cluster pods running; their restarts were from the laptop's boot at 14:52 IST. Charger on, power profile `performance`, no automatic suspend on the charger.
+- **Built:** the run driver's hygiene checks (D-023), `scripts/run/campaign.py` with `scripts/run/campaigns/pilot.txt`, the pilot and k configs, and `scripts/checks/pilot/summarize.py`
+  with the pilot's three rules fixed before any pilot run (at `39e526f`).
+- **Seen while testing the summary script on the smoke runs** (not pilot data, 3 points per app): the Java cleanup threads' CPU rose more steeply with data in use × cleanups per second than
+  D-020's k suggests, possibly because part of a cleanup's cost doesn't grow with the data in use. The k runs, with 11 steps per app, are there to measure it properly.
+- **Next:** the pilot campaign (about 3.5 h), started by itself once Firefox is closed.
+
+## 2026-12-18: Pilot day: DNS after a network switch, power cuts, and a driver bug  (Claude, for Mayukh)
+- **Goal:** keep the pilot campaign (started 15:08 IST, `scripts/run/campaigns/pilot.txt`) running unattended and its data clean.
+- **Problem 1, DNS:** the home Wi-Fi went down and the laptop moved to a phone hotspot after it booted. CoreDNS kept the old router (192.168.29.1) as its upstream, so the Python pods'
+  `pip install` couldn't resolve pypi.org: keywords-python-r1, sessions-python-r1 and keywords-python-r2 failed before their load started (each waited out the 10-minute Ready timeout).
+  Java and Go download nothing, so they ran normally. **Fix:** `kubectl -n kube-system rollout restart deployment coredns` in the 60 s rest between two runs (Mayukh approved on a card,
+  16:27 IST); then the Python pod template keeps its wheels in `/var/cache/resize-agent/python-wheels` (`dd226b5`): only the first run downloads, later runs install with no internet, the
+  hashes are checked either way (tested in the real image: download, cache, and no network at all). The three runs are redone (`pilot-redo.txt`, `r1b`, `r2b`).
+- **Problem 2, power cuts:** the mains power went off at about 16:54 IST and again at 16:59, each time for a minute or two. The driver refused to start a run on battery, as D-023 asks, so the
+  campaign stopped by itself. But keywords-java-r3 was measuring at the first cut: its last minutes ran on battery (status ok, clock and temperature unchanged). It is kept and set aside in
+  `scripts/checks/pilot/summarize.py`, decided from the power alone, and redone as `r3b`. **Fix:** the laptop sampler now records `on_charger` every second, and a run with any measured
+  second on battery fails its checks (`c8b416d`). The rest of the list waits for 2 minutes of unbroken mains power before it starts again.
+- **Problem 3, a driver bug:** keywords-python-r1b crashed at t = 213 s with "sleep length must be non-negative". The wait before an event computed `min(0.05, event time - now)`, which goes
+  negative if the event's time passes between the loop check and that line. **Fix:** `max(0, ...)` (`6c63a78`). The run is kept, set aside, and redone as `r1c`.
+- **Next:** the pilot summary once every run is in.
+
+
 ## 2026-12-18: Held-out mixed app written: a product search with a result cache  (Claude, for Mayukh)
 - **Goal:** the mixed CPU + memory app of D-005 (CHECKLIST phase 4): written and checked to run, nothing more.
 - **What we ran:** the app in Java, Python and Go (`apps/`, D-022) at `c54f362`, through the pod templates with Docker on the pinned images, in the cloud machine; `apps/compare.py search 1000`.

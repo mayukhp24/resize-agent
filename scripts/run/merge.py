@@ -123,7 +123,7 @@ def build(out):
                 "lat_mean_ms", "lat_p50_ms", "lat_p90_ms", "lat_p99_ms", "lat_max_ms",
                 "cpu_used_cores", "cpu_user_cores", "cpu_system_cores", "cpu_throttled_ms", "cpu_throttled_periods", "cpu_pressure_ms",
                 "mem_current_mib", "mem_anon_mib", "mem_file_mib", "mem_shmem_mib", "mem_kernel_mib", "mem_max_hits", "mem_oom_kills",
-                "mem_pressure_some_ms", "mem_pressure_full_ms", "cgroup_late_ms", "clock_ghz", "temp_c", "speed_limit_pct"]
+                "mem_pressure_some_ms", "mem_pressure_full_ms", "cgroup_late_ms", "clock_ghz", "temp_c", "speed_limit_pct", "on_charger"]
                + extra + [f"app_{h}" for h in app_header])
     rows = []
     for e in seconds:
@@ -151,7 +151,7 @@ def build(out):
              "mem_pressure_some_ms": num(per_s(cg, e, "memory_pressure_some_us_total", 1e-3), 1),
              "mem_pressure_full_ms": num(per_s(cg, e, "memory_pressure_full_us_total", 1e-3), 1),
              "cgroup_late_ms": c.get("late_ms", ""), "clock_ghz": h.get("clock_ghz", ""), "temp_c": h.get("temp_c", ""),
-             "speed_limit_pct": h.get("speed_limit_pct", "")}
+             "speed_limit_pct": h.get("speed_limit_pct", ""), "on_charger": h.get("on_charger", "")}
         if rt == "java":
             g = gc.get(e, {})
             r |= {"gc_cpu_cores": num(per_s(gcc, e, "gc_cpu_s_total"), 3), "jvm_cpu_cores": num(per_s(gcc, e, "java_cpu_s_total"), 3),
@@ -187,6 +187,10 @@ def check(out, info, rows, sources, app, has_app_rows, events):
         f"latest {max(late):.1f} ms, median {sorted(late)[len(late) // 2]:.1f} ms" if late else "no samples")
     speeds = sorted({r["speed_limit_pct"] for r in measured})
     add("speed limit 65 in every measured second (D-018)", None if info.get("trial") else speeds == ["65"], f"seen: {', '.join(speeds) or 'none'}")
+    power = sorted({r["on_charger"] for r in measured})
+    add("on the charger in every measured second (D-023)", None if info.get("trial") or power in ([], [""]) else power == ["1"],
+        "yes" if power == ["1"] else "not recorded (older sampler)" if power in ([], [""]) else
+        f"on battery in {sum(r['on_charger'] == '0' for r in measured)} of {n} seconds")
     total = lambda key: sum(int(r[key]) for r in measured if r[key] != "")
     add("requests answered", None, f"{total('req_answered')} answered of {total('req_due')} due, {total('req_sent')} sent; "
         f"{total('req_failed')} failed, {total('req_unanswered')} unanswered")

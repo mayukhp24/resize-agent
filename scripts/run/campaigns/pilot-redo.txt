@@ -1,0 +1,10 @@
+# Pilot redo (2026-12-18): the three Python runs that failed before their load started, because the pods couldn't look up pypi.org
+# (CoreDNS still used the DNS server of the network the laptop booted on; LOG 2026-12-18). Kept as they are; these replace them.
+# python3 scripts/run/campaign.py scripts/run/campaigns/pilot-redo.txt
+scripts/run/configs/pilot-keywords-python.toml  pilot-keywords-python-r1b
+scripts/run/configs/pilot-sessions-python.toml  pilot-sessions-python-r1b
+scripts/run/configs/pilot-keywords-python.toml  pilot-keywords-python-r2b
+# Added 16:58 IST: the mains power went off during the measured part of pilot-keywords-java-r3 (kept, set aside in summarize.py).
+scripts/run/configs/pilot-keywords-java.toml    pilot-keywords-java-r3b
+# Added 17:45 IST: pilot-keywords-python-r1b crashed in the driver (negative sleep, fixed in run.py); kept, set aside in summarize.py.
+scripts/run/configs/pilot-keywords-python.toml  pilot-keywords-python-r1c

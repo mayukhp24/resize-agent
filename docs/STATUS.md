@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-18 by Mayukh (test apps written and tried on the laptop for all three runtimes; Gunicorn's slow first worker fixed)
+**Last updated:** 2026-12-18 by Mayukh (pilot run and written up: go / no-go in D-024)
 
 ## Where we are
 - Zeroth review: done.
@@ -39,8 +39,12 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
   connections early; wrk2 patch 0004 fixes it (132 → 9 ms, [check](../experiments/results/2026-12-17_gunicorn-wait/summary.md)). All twelve smoke tries ran on the laptop with status ok ([LOG.md](LOG.md)).
   Measured smoke runs at speed 65 confirmed the normal-size rates (keyword finder 60 to 64% of its CPUs busy; [LOG.md](LOG.md)). The held-out mixed app is written too: a product search with a result cache (D-022), same answers in all three languages.
  Its laptop tries passed (pass/fail checks only).
-  Next: the pilot (phase 5), after deciding the test pods' cores and the run hygiene list.
-- Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring, the load generator, the speed limit, the Java heap limit under load, the run driver and the test apps so far.
+- **Pilot** (2026-12-18, phase 5, [summary](../experiments/results/2026-12-18_pilot/summary.md), D-023, D-024): test pods get performance cores to themselves and the run driver checks a hygiene
+  list before each run (D-023). 6 setups × 3 repeats ran unattended. The keyword finder repeats within 2% in all three languages; 69 of 72 checks within 10%, the 3 misses all in the
+  session store (Python memory and p99 after a worker change, Go CPU by 0.011 CPUs). "AWS-size" rates confirmed. D-020's k doesn't hold for the keyword finder: the label formula is
+  looked at again before the labels are made. Go / no-go: D-024 (proposed: go to the dataset).
+  Next: the dataset run plan and the full sweep (phase 8).
+- Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring, the load generator, the speed limit, the Java heap limit under load, the run driver, the test apps and the pilot so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 
 ## This week's goal

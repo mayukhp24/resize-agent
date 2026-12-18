@@ -1,0 +1,42 @@
+# Pilot run of the sessions app in python (CHECKLIST phase 5, D-023): the smoke config's settings with a longer warmup and run.
+#   scripts/run/campaign.py scripts/run/campaigns/pilot.txt   (runs it 3 times in rotation with the other setups)
+# 90 s warmup, because the session store takes ttl_s = 60 s to fill. Then 100 s at 2 CPUs / 2 GiB, 100 s at 3 / 3 GiB, 100 s back at 2 / 2 GiB.
+# Same rate, connections, cores and knob changes as smoke-sessions-python.toml. Fields: scripts/run/README.md.
+name = "pilot-sessions-python"
+runtime = "python"
+warmup_s = 90
+duration_s = 300
+notes = "Pilot (CHECKLIST phase 5, D-023): repeatability of the sessions test app in python, 3 repeats in rotation. 2 -> 3 -> 2 CPUs and GiB."
+
+[app]
+pod = "scripts/run/apps/python-app.yaml"
+files = ["apps/python/requirements.txt", "apps/python/testapp.py", "apps/python/common.py", "apps/python/keywords.py", "apps/python/sessions.py", "apps/python/search.py"]
+port = 8080
+path = "/sessions"
+vars = {APP_ARGS = "app=sessions size_kib=16 ttl_s=60 reads=4"}
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"
+
+[start]
+workers = 2
+
+[load]
+rate = 600
+connections = 50
+
+# Grow: the driver resizes the pod first, waits until the kernel shows the new limits, then sets the knob.
+[[event]]
+at_s = 100
+cpu = "3"
+memory = "3Gi"
+knob = 3
+
+# Shrink: the driver sets the knob first, then resizes the pod.
+[[event]]
+at_s = 200
+cpu = "2"
+memory = "2Gi"
+knob = 2

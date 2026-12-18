@@ -1,0 +1,43 @@
+# Pilot run of the sessions app in java (CHECKLIST phase 5, D-023): the smoke config's settings with a longer warmup and run.
+#   scripts/run/campaign.py scripts/run/campaigns/pilot.txt   (runs it 3 times in rotation with the other setups)
+# 90 s warmup, because the session store takes ttl_s = 60 s to fill. Then 100 s at 2 CPUs / 2 GiB, 100 s at 3 / 3 GiB, 100 s back at 2 / 2 GiB.
+# Same rate, connections, cores and knob changes as smoke-sessions-java.toml. Fields: scripts/run/README.md.
+name = "pilot-sessions-java"
+runtime = "java"
+warmup_s = 90
+duration_s = 300
+notes = "Pilot (CHECKLIST phase 5, D-023): repeatability of the sessions test app in java, 3 repeats in rotation. 2 -> 3 -> 2 CPUs and GiB."
+
+[app]
+pod = "scripts/run/apps/java-app.yaml"
+files = ["apps/java/pom.xml", "apps/java/src/main/resources/application.properties", "apps/java/src/main/java/app/TestApp.java", "apps/java/src/main/java/app/Settings.java", "apps/java/src/main/java/app/SplitMix64.java", "apps/java/src/main/java/app/Keywords.java", "apps/java/src/main/java/app/Sessions.java", "apps/java/src/main/java/app/Search.java", "apps/java/src/main/java/app/Rows.java"]
+port = 8080
+path = "/sessions"
+vars = {APP_ARGS = "app=sessions size_kib=16 ttl_s=60 reads=4", UNCOMMIT_DELAY = "10"}   # ZUncommitDelay as in the heap need runs; Java's default is 300 s (CHECKLIST phase 6)
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"
+
+[start]
+xmx = "3Gi"            # the resize ceiling (D-002)
+softmax = "1Gi"
+
+[load]
+rate = 600
+connections = 50
+
+# Grow: the driver resizes the pod first, waits until the kernel shows the new limits, then sets the knob.
+[[event]]
+at_s = 100
+cpu = "3"
+memory = "3Gi"
+knob_share = 0.75
+
+# Shrink: the driver sets the knob first, then resizes the pod.
+[[event]]
+at_s = 200
+cpu = "2"
+memory = "2Gi"
+knob = "1Gi"

@@ -1,0 +1,32 @@
+- Commit: 150b10cbe9a0
+- Who / where: laptop
+- Status: ok
+- Runtime + app: java, apps/java/pom.xml, apps/java/src/main/resources/application.properties, apps/java/src/main/java/app/TestApp.java, apps/java/src/main/java/app/Settings.java, apps/java/src/main/java/app/SplitMix64.java, apps/java/src/main/java/app/Keywords.java, apps/java/src/main/java/app/Sessions.java, apps/java/src/main/java/app/Search.java, apps/java/src/main/java/app/Rows.java; pod template scripts/run/apps/java-app.yaml; vars APP_ARGS=app=sessions size_kib=16 ttl_s=60 reads=4, UNCOMMIT_DELAY=10
+- Pod at start: 2 CPUs / 2Gi, held on cores 0,2,4,6
+- Start settings: xmx 3Gi, softmax 1Gi
+- Resize: at 100 s: cpu 3, memory 3Gi, knob_share 0.75; at 200 s: cpu 2, memory 2Gi, knob 1Gi (in place)
+- Load: wrk 4.0.0-44a94c1+resize-agent.3, 600 requests/s, 50 connections, path /sessions; 90 s warmup, then 300 s measured
+- Knob setting / policy: SoftMaxHeapSize; at 100 s: knob_share 0.75; at 200 s: knob 1Gi
+- Clock: governor powersave, power profile performance, max_perf_pct 65 at the start and 65 at the end
+- Versions: docker.io/library/eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210, docker.io/library/maven:3.9.16-eclipse-temurin-25-noble@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976; Kubernetes v1.37.4; kernel 7.0.0-48-generic
+- Monitoring pods running: cadvisor grafana node-exporter prometheus
+- Run hygiene at the start (D-023): charger plugged in; CPUs 0,1,2,3,4,5,6,7 set aside for the app; browser closed; updates paused; automatic suspend off
+- Times: load started 2026-12-18 15:34:40 IST, t = 0 at 2026-12-18 15:36:11 IST (Unix 1797588371), pod at the end: Running, 0 restarts
+- Files: run.csv (one row per second, columns in scripts/run/README.md), events.csv, checks.md, config.toml, run.log, raw/
+- Notes: Pilot (CHECKLIST phase 5, D-023): repeatability of the sessions test app in java, 3 repeats in rotation. 2 -> 3 -> 2 CPUs and GiB.
+
+## Checks
+
+| Check | Result | Details |
+|---|---|---|
+| measured seconds | PASS | 300 of 300 |
+| no second missing: kernel cgroup files | PASS | 300 of 300 |
+| no second missing: wrk2 | PASS | 300 of 300 |
+| no second missing: laptop clock | PASS | 300 of 300 |
+| no second missing: Java GC CPU | PASS | 300 of 300 |
+| no second missing: the app's own rows | PASS | 300 of 300 |
+| cgroup samples at most 500 ms late | PASS | latest 0.3 ms, median 0.2 ms |
+| speed limit 65 in every measured second (D-018) | PASS | seen: 65 |
+| requests answered | NOTE | 179999 answered of 180000 due, 180000 sent; 0 failed, 0 unanswered |
+| OOM kills | NOTE | 0 |
+| events | NOTE | t = -93.0 s knob at start; t = 100.1 s resize asked: 3 CPUs / 3Gi; t = 100.2 s cpu limit applied: 3 CPUs; t = 100.2 s memory limit applied: 3072 MiB; t = 100.3 s knob asked: 2304 MiB; t = 100.6 s knob set; t = 101.0 s kubelet ResizeStarted; t = 101.0 s kubelet ResizeCompleted; t = 200.0 s knob asked: 1024 MiB; t = 200.3 s knob set; t = 200.4 s resize asked: 2 CPUs / 2Gi; t = 200.5 s cpu limit applied: 2 CPUs; t = 200.5 s memory limit applied: 2048 MiB; t = 201.0 s kubelet ResizeStarted; t = 201.0 s kubelet ResizeCompleted |

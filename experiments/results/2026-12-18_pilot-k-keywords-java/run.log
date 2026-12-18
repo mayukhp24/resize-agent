@@ -1,0 +1,40 @@
+18:26:41 Run 2026-12-18_pilot-k-keywords-java: java, 90 s warmup + 495 s, 10 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot-k-keywords-java
+18:26:41 Deploying run-java (2 CPUs / 2Gi)
+18:26:49 [event] knob at start: 1024
+18:26:51 Load: 335 requests/s, 20 connections, 90 s warmup + 495 s measured; t = 0 at 18:28:22
+18:29:06 Event at t = 45 s: knob 512Mi
+18:29:06 [event] knob asked: 512 MiB
+18:29:07 [event] knob set: 512
+18:29:51 Event at t = 90 s: knob 320Mi
+18:29:51 [event] knob asked: 320 MiB
+18:29:52 [event] knob set: 320
+18:30:36 Event at t = 135 s: knob 224Mi
+18:30:36 [event] knob asked: 224 MiB
+18:30:37 [event] knob set: 224
+18:31:21 Event at t = 180 s: knob 176Mi
+18:31:21 [event] knob asked: 176 MiB
+18:31:22 [event] knob set: 176
+18:32:06 Event at t = 225 s: knob 144Mi
+18:32:06 [event] knob asked: 144 MiB
+18:32:07 [event] knob set: 144
+18:32:51 Event at t = 270 s: knob 176Mi
+18:32:51 [event] knob asked: 176 MiB
+18:32:52 [event] knob set: 176
+18:33:36 Event at t = 315 s: knob 224Mi
+18:33:36 [event] knob asked: 224 MiB
+18:33:37 [event] knob set: 224
+18:34:21 Event at t = 360 s: knob 320Mi
+18:34:21 [event] knob asked: 320 MiB
+18:34:22 [event] knob set: 320
+18:35:06 Event at t = 405 s: knob 512Mi
+18:35:06 [event] knob asked: 512 MiB
+18:35:07 [event] knob set: 512
+18:35:51 Event at t = 450 s: knob 1024Mi
+18:35:51 [event] knob asked: 1024 MiB
+18:35:52 [event] knob set: 1024
+591 rows in cgroup.csv
+591 rows in host.csv
+18:36:41 Collecting the app's log and the pod's state
+18:36:43 Removing the app
+18:36:45 Done. Status: ok
+18:36:45 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot-k-keywords-java
