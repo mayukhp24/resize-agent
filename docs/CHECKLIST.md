@@ -54,14 +54,15 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 ## 3. Measurement pipeline
 - [ ] In-runtime metrics at 1 s. Java: heap used and committed, GC cycles and pauses, non-heap memory (Native Memory
       Tracking). Python: worker count, memory per worker. Go: `runtime/metrics` (heap, GC, `GOMAXPROCS`, `GOMEMLIMIT`)
-- [ ] Decide where test pods and monitoring run across the 8 performance and 8 efficiency cores (D-009 "later"). The load generator is
-      decided: on the laptop itself, CPUs 16 to 19 (D-017). CPUs 8 to 11 are about 4% faster than the other performance cores, so compared pods need the same cores (D-018)
+- [x] Decide where test pods and monitoring run across the 8 performance and 8 efficiency cores (D-009 "later"). The load generator is
+      decided: on the laptop itself, CPUs 16 to 19 (D-017). CPUs 8 to 11 are about 4% faster than the other performance cores, so compared pods need the same cores (D-018).
+      Done 2026-12-18 (D-023): the app on 0, 2, 4, 6; everything else, monitoring included, on 8 to 23
 - [x] Choose the processor speed limit for measured runs: 65%, the highest that keeps a busy pod steady whatever else runs (D-018)
 - [x] Log CPU frequency and temperature during runs, and let the run driver refuse to start unless the speed limit is 65 and the power profile is `performance`
       (`scripts/monitoring/host_sampler.py`, `scripts/run/run.py`)
 - [ ] Decide where the raw request logs of long runs are kept (zipped, about 6 MB for 10 minutes at 1,000 requests/s): git gets the per-second files either way
-- [ ] Run hygiene list, checked before every measured run: browser and other apps closed, on the charger, same power
-      profile, no other test pods, Remote Control idle
+- [x] Run hygiene list, checked before every measured run: browser and other apps closed, on the charger, same power
+      profile, no other test pods, Remote Control idle. Done 2026-12-18 (D-023): the run driver checks it and refuses to start otherwise
 - [x] Run driver: one config file deploys the app, starts load and sampling, resizes at a set time, applies the policy, collects, tears down (`scripts/run/`).
       Policy for now: knob values, or a share of the new memory limit, at set times; the agent plugs in later (phase 7)
 - [x] Each run writes `experiments/results/<date>_<name>/` with `meta.md` naming the commit, and one merged 1 s CSV (`run.csv`)

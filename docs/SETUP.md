@@ -157,8 +157,13 @@ No sudo needed.
   `bash scripts/loadgen/load.sh http://<pod IP>:8080/ 1000 600 50 <run folder>/load`. It writes wrk2's report, one line per request (zipped) and one row per second.
 - wrk2's own report leaves out the first 10 s. The other two files contain everything.
 
+### Before measured runs, after each boot (D-018, D-023)
+`sudo bash scripts/cluster/08-measured-runs.sh` sets the speed limit to 65, keeps everything except the test pods on CPUs 8 to 23, and pauses
+Ubuntu's automatic updates (apt timers stopped, snaps held for 24 h). All of it lasts until the next reboot; `sudo bash scripts/cluster/08-measured-runs.sh undo`
+puts it back earlier. The run driver refuses a measured run if any of it is missing, and also if a browser is open or the charger is out.
+
 ### Processor speed limit for measured runs
-Needs sudo and is lost at every reboot. With turbo free, a busy pod does about 5% less work as soon as other cores wake up (LOG 2026-12-16).
+Needs sudo and is lost at every reboot. Part of `08-measured-runs.sh` above. With turbo free, a busy pod does about 5% less work as soon as other cores wake up (LOG 2026-12-16).
 - Cap: `echo 65 | sudo tee /sys/devices/system/cpu/intel_pstate/max_perf_pct` (performance cores then stay at 3.3 GHz)
 - Back to normal: `echo 100 | sudo tee /sys/devices/system/cpu/intel_pstate/max_perf_pct`
 - See the current value: `cat /sys/devices/system/cpu/intel_pstate/max_perf_pct`

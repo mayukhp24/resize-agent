@@ -383,3 +383,23 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Checked** in the cloud on 2026-12-18: [1000 of 1000 same answers](../experiments/results/2026-12-18_search-same-answers/meta.md) in Java, Python and Go, and cached answers expire after `ttl_s`.
 - **Alternatives considered:** the two training apps' work in one request (both effects, but simply added up); a service that keeps a growing list of results (memory only grows).
 - **Status:** active
+
+## D-023: Test pods get performance cores to themselves; a run hygiene list the driver enforces  (2026-12-18)
+- **Decision (cores):** the app is held with `taskset` on CPUs 0, 2, 4 and 6, one thread of each of performance cores 0 to 3 (0 and 2 for "AWS-size" pods). Everything
+  else is kept off those four cores, their twin threads 1, 3, 5 and 7 included: system services, the desktop and our own programs (Claude, the samplers, wrk2), and the
+  burstable and best-effort pods (monitoring, Kubernetes' own pods) may only use CPUs 8 to 23 (`systemctl set-property --runtime <slice> AllowedCPUs=8-23`).
+  Test pods are Guaranteed pods, which sit directly under `kubepods.slice` and are not limited. wrk2 stays on 16 to 19 (D-017). Nothing of ours runs on 8 to 11
+  on purpose: they are about 4% faster (D-018), and compared runs use the same cores.
+- **Decision (run hygiene):** before every measured run the driver checks, and refuses to start otherwise: speed limit 65 and power profile `performance` (D-018), on the charger,
+  the app's cores and their twins set aside as above, no browser open, no software update running and the apt timers stopped and snaps held, no automatic suspend on the
+  charger, no other pod in `default`. meta.md records what was checked. Runs in a row go through `scripts/run/campaign.py` with 60 s between them. The Remote Control
+  session that starts a campaign stays idle while it runs. The root steps are `scripts/cluster/08-measured-runs.sh`, once after each boot; they last until the next reboot.
+- **Why:** Linux puts a waking task on a free performance core first. A task on the twin thread of the app's core shares that core with the app and slows it, so without
+  this the app's speed would depend on whatever else happened to run, which a resize experiment would read as an effect. Moving the rest off is cheaper than reserving
+  cores in Kubernetes: the kubelet's static CPU manager can't be used with in-place resize (D-009). The others need about 0.3 CPUs when idle (LOG 2026-12-16), and they keep 16.
+- **Checked** on 2026-12-18 (read-only, through Remote Control): CPUs n and n+1 are twins for n = 0, 2, ..., 14; 16 to 23 are single efficiency cores. After the commands, the
+  five groups above show `cpuset.cpus.effective` 8-23, Firefox too, and CPUs 0 to 7 were 99.4 to 100% idle over 5 s.
+- **Alternatives considered:** `taskset` alone, as in the smoke runs (other tasks can still land on the app's cores and twins); `isolcpus` at boot (needs a kernel option and a
+  reboot, and the kernel then stops balancing the app's own threads across its cores); the static CPU manager (no in-place resize).
+- **Limits:** the kernel's own per-CPU work and interrupts still run on CPUs 0 to 7. The pilot (CHECKLIST phase 5) shows whether what is left is small enough.
+- **Status:** active

@@ -14,6 +14,18 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-18: Cores set aside for test pods; run hygiene checked by the driver; pilot armed  (Claude, for Mayukh)
+- **Goal:** the two decisions before the pilot (CHECKLIST phases 3 and 5): which cores the test pods use, and a run hygiene list. Plan agreed with Mayukh on a card (15:00 IST).
+- **What we ran:** read-only checks through Remote Control before and after Mayukh ran the root commands of `scripts/cluster/08-measured-runs.sh` by hand (15:00 IST).
+- **Result:** CPUs n and n+1 are twin threads for n = 0, 2, ..., 14 (8 and 10 allow 5.2 GHz, the rest 5.0); 16 to 23 are single efficiency cores (3.7 GHz). After the commands: speed limit 65;
+  `system.slice`, `user.slice`, `init.scope` and the burstable and best-effort pod groups on CPUs 8-23 (Firefox too); apt timers inactive; snaps held for 24 h. CPUs 0 to 7 were 99.4 to 100% idle
+  over 5 s. All 12 cluster pods running; their restarts were from the laptop's boot at 14:52 IST. Charger on, power profile `performance`, no automatic suspend on the charger.
+- **Built:** the run driver's hygiene checks (D-023), `scripts/run/campaign.py` with `scripts/run/campaigns/pilot.txt`, the pilot and k configs, and `scripts/checks/pilot/summarize.py`
+  with the pilot's three rules fixed before any pilot run (at `39e526f`).
+- **Seen while testing the summary script on the smoke runs** (not pilot data, 3 points per app): the Java cleanup threads' CPU rose more steeply with data in use × cleanups per second than
+  D-020's k suggests, possibly because part of a cleanup's cost doesn't grow with the data in use. The k runs, with 11 steps per app, are there to measure it properly.
+- **Next:** the pilot campaign (about 3.5 h), started by itself once Firefox is closed.
+
 ## 2026-12-18: Held-out mixed app written: a product search with a result cache  (Claude, for Mayukh)
 - **Goal:** the mixed CPU + memory app of D-005 (CHECKLIST phase 4): written and checked to run, nothing more.
 - **What we ran:** the app in Java, Python and Go (`apps/`, D-022) at `c54f362`, through the pod templates with Docker on the pinned images, in the cloud machine; `apps/compare.py search 1000`.
