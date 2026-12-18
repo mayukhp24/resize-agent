@@ -26,6 +26,22 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
   D-020's k suggests, possibly because part of a cleanup's cost doesn't grow with the data in use. The k runs, with 11 steps per app, are there to measure it properly.
 - **Next:** the pilot campaign (about 3.5 h), started by itself once Firefox is closed.
 
+## 2026-12-18: Pilot day: DNS after a network switch, power cuts, and a driver bug  (Claude, for Mayukh)
+- **Goal:** keep the pilot campaign (started 15:08 IST, `scripts/run/campaigns/pilot.txt`) running unattended and its data clean.
+- **Problem 1, DNS:** the home Wi-Fi went down and the laptop moved to a phone hotspot after it booted. CoreDNS kept the old router (192.168.29.1) as its upstream, so the Python pods'
+  `pip install` couldn't resolve pypi.org: keywords-python-r1, sessions-python-r1 and keywords-python-r2 failed before their load started (each waited out the 10-minute Ready timeout).
+  Java and Go download nothing, so they ran normally. **Fix:** `kubectl -n kube-system rollout restart deployment coredns` in the 60 s rest between two runs (Mayukh approved on a card,
+  16:27 IST); then the Python pod template keeps its wheels in `/var/cache/resize-agent/python-wheels` (`dd226b5`): only the first run downloads, later runs install with no internet, the
+  hashes are checked either way (tested in the real image: download, cache, and no network at all). The three runs are redone (`pilot-redo.txt`, `r1b`, `r2b`).
+- **Problem 2, power cuts:** the mains power went off at about 16:54 IST and again at 16:59, each time for a minute or two. The driver refused to start a run on battery, as D-023 asks, so the
+  campaign stopped by itself. But keywords-java-r3 was measuring at the first cut: its last minutes ran on battery (status ok, clock and temperature unchanged). It is kept and set aside in
+  `scripts/checks/pilot/summarize.py`, decided from the power alone, and redone as `r3b`. **Fix:** the laptop sampler now records `on_charger` every second, and a run with any measured
+  second on battery fails its checks (`c8b416d`). The rest of the list waits for 2 minutes of unbroken mains power before it starts again.
+- **Problem 3, a driver bug:** keywords-python-r1b crashed at t = 213 s with "sleep length must be non-negative". The wait before an event computed `min(0.05, event time - now)`, which goes
+  negative if the event's time passes between the loop check and that line. **Fix:** `max(0, ...)` (`6c63a78`). The run is kept, set aside, and redone as `r1c`.
+- **Next:** the pilot summary once every run is in.
+
+
 ## 2026-12-18: Held-out mixed app written: a product search with a result cache  (Claude, for Mayukh)
 - **Goal:** the mixed CPU + memory app of D-005 (CHECKLIST phase 4): written and checked to run, nothing more.
 - **What we ran:** the app in Java, Python and Go (`apps/`, D-022) at `c54f362`, through the pod templates with Docker on the pinned images, in the cloud machine; `apps/compare.py search 1000`.

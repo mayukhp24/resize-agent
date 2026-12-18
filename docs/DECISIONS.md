@@ -351,7 +351,8 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   - **No images of our own:** the pod gets the source through a ConfigMap and an init container builds it before the app starts, from pinned official images
     (by digest): `maven:3.9.16-eclipse-temurin-25-noble` for Java, the Python image with `pip install --require-hashes --only-binary=:all:`, the Go image with
     `go build -trimpath`. The app itself runs on the image of D-013, D-014 or D-015. Maven's downloads and Go's build cache are kept on the laptop in
-    `/var/cache/resize-agent` (a `hostPath` volume), so only the first build downloads. The build prints the SHA-256 of the jar or binary, and the driver saves the build log with the run.
+    `/var/cache/resize-agent` (a `hostPath` volume), so only the first build downloads. Python's wheels too, since 2026-12-18, after a Wi-Fi switch broke the pods'
+    DNS during the pilot (LOG 2026-12-18): runs then need no internet at all. The build prints the SHA-256 of the jar or binary, and the driver saves the build log with the run.
 - **Why these apps:** each has one clear cause (CPU for one, memory for the other), so a resize of that resource should matter. The session store's data in use
   changes over the next 30 s whenever the load changes, which gives the Java ML something real to predict (D-003, D-020). They do the kind of work real services do
   (a ranking endpoint, an in-process session cache), not loops that only burn CPU.
@@ -402,4 +403,6 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Alternatives considered:** `taskset` alone, as in the smoke runs (other tasks can still land on the app's cores and twins); `isolcpus` at boot (needs a kernel option and a
   reboot, and the kernel then stops balancing the app's own threads across its cores); the static CPU manager (no in-place resize).
 - **Limits:** the kernel's own per-CPU work and interrupts still run on CPUs 0 to 7. The pilot (CHECKLIST phase 5) shows whether what is left is small enough.
+- **Added on the pilot day** (LOG 2026-12-18): the laptop sampler records the charger every second, and a run with any measured second on battery fails its checks (the power went off
+  twice during the pilot). Campaigns started after a power cut wait for 2 minutes of unbroken mains power.
 - **Status:** active
