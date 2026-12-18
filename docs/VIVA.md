@@ -577,3 +577,50 @@ front of it, the usual setup. We changed the load generator to behave like that.
 **Q6. How did you choose the held-out app's settings without looking at it?**
 From arithmetic, not from runs. How often a search repeats follows from how the searches are drawn, so we could work out the expected share of cache hits for each number of
 different searches. With 10,000 searches it goes from about 17% at a low load to 72% at a high one, so the cache matters at every load we use. No run of the app was needed for that.
+
+## Phase 5: pilot
+
+### The pilot: do repeated runs give the same numbers? (2026-12-18)
+
+**What "repeatable" means here.** If we run the same setup again, the numbers must come out about the same. Otherwise a difference we see after a resize could just be chance.
+We ran each setup (2 apps × 3 languages) 3 times, taking turns, so a slow drift of the laptop would hit every setup alike. For each run we took four numbers (CPU used, memory in use,
+median and p99 latency) in three stretches (before the resize, after the increase, after the decrease): 12 checks per setup, 72 in all. A check passes if the highest and lowest
+of the 3 repeats are within 10% of their average, or within 1 ms for latency (wrk2 times in whole milliseconds). **We wrote the rule into the summary script before the first pilot
+run**, so we couldn't pick a rule that suited the results.
+
+**How we kept the laptop quiet (D-023).** The app runs on four performance cores that nothing else may use, not even their twin threads. Everything else, including Kubernetes'
+own pods and our measuring tools, is moved to the other cores. Before each run the driver checks a list and refuses to start otherwise: speed limit 65, on the charger, no browser,
+no software updates, no sleep mode, no other test pod. The laptop's power went off twice during the pilot; since then the charger is also recorded every second, and a run with any
+second on battery fails.
+
+**What came out** ([summary](../experiments/results/2026-12-18_pilot/summary.md)). 69 of 72 checks passed. The keyword finder, which keeps two thirds of its CPUs busy and so would show
+the laptop's noise first, repeated within 2% in every language. The 3 misses are all in the session store: Python's memory after a worker is added (12.6%) and its p99 after one is
+removed (12.6%), and Go's CPU before the resize (13.2%, but only 0.011 CPUs). In Python each worker keeps its own sessions, so after a worker is added the memory keeps climbing for
+about a minute, and how far it gets depends on how the requests happened to spread. By our own rule the verdict was "not yet"; we kept the rule, wrote the misses down with their
+causes (D-024), and went on to the dataset.
+
+**The second thing the pilot checked: D-020's k.** It is the Java cleanup CPU per MiB of data in use, which the heap need formula uses. It came out far from 29.6 µs on the keyword finder.
+The reason: with too small a heap, Java's collector ran nonstop, the app used its whole 2 CPUs and p99 went from 5.4 to about 49 ms. The formula would have given that app 197 MiB,
+where it was slow. So the formula gets another look before we make the Java labels. The data we collect doesn't depend on it, because the formula's inputs are recorded every second.
+
+### Likely questions (pilot)
+
+**Q1. Your pilot failed its own rule. Why go on?**
+The rule protects us against reading laptop noise as a resize effect. The app most exposed to noise passed easily, and all 24 Java checks passed (Java is what the ML trains on).
+The misses come from the session store's own behaviour after a worker change, which is part of what we want to record. Loosening the rule after seeing the results would have been
+the dishonest option, so we kept it and report the misses as limits: for those cells a difference under about 13% can be noise.
+
+**Q2. Why only 3 repeats?**
+Three is the smallest number that shows a spread, and the pilot had to fit in one afternoon. The dataset has more runs per setup, and the study's tables give confidence intervals.
+
+**Q3. Why did you take turns between setups instead of running each setup 3 times in a row?**
+If the laptop slowly changes (it warms up, a background job starts), runs in a row would all be hit together and look repeatable, or one setup would be hit and another not.
+Taking turns spreads any drift over all the setups.
+
+**Q4. Why not compare every second instead of averages over a stretch?**
+The load is random from second to second, so single seconds never match. The question is whether the same setup behaves the same overall, and an average (and p99) over 80 seconds or
+more answers that.
+
+**Q5. What did the power cut do to your data?**
+One run had its last minutes on battery. We set it aside because of the power alone, before looking at its numbers, and ran it again. Runs are never deleted: the set-aside
+run is still in `experiments/results/` with the reason.

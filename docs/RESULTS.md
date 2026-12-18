@@ -183,3 +183,24 @@ Six measured runs on the laptop, one per app and runtime, at the normal pod size
 - The rates hold. The session store needs little CPU by design: it is the memory-heavy app.
 - Java's memory shrink waited 39 s, because Kubernetes won't lower the limit while Java still uses more; the other runs shrank at once.
 - **Full results:** [keyword finder in Java](../experiments/results/2026-12-18_smoke-keywords-java/meta.md) (the others are next to it in `experiments/results/2026-12-18_smoke-*`)
+
+## Pilot: do repeated runs give the same numbers? (2026-12-18)
+Each app ran 3 times in each language, at 2 → 3 → 2 CPUs and GiB, with speed 65 and the app's cores kept to itself (D-023). Rule fixed before: the 3 repeats agree if the highest and
+lowest are within 10% of their average (for latency, within 1 ms also counts). 12 checks per setup: CPU, memory, median and p99 latency, before and after each resize.
+
+| App | Runtime | Checks that agree | Biggest spread | Result |
+|---|---|---|---|---|
+| Keyword finder | Java | 12 of 12 | 6.8% (memory) | repeats |
+| Keyword finder | Python | 12 of 12 | 1.6% | repeats |
+| Keyword finder | Go | 12 of 12 | 2.0% | repeats |
+| Session store | Java | 12 of 12 | 7.8% (CPU) | repeats |
+| Session store | Python | 10 of 12 | 12.6% (memory after adding a worker; p99 after removing one) | 2 misses |
+| Session store | Go | 11 of 12 | 13.2% (CPU before the resize: 0.011 CPUs) | 1 miss |
+
+- By the rule the pilot's verdict is "not yet". The keyword finder, the app the laptop's noise would show in first, repeats within 2% in CPU and latency in every language.
+  In Python, memory keeps climbing for a minute after a worker is added, because the new worker fills its own session store; so that stretch differs between repeats.
+- **"AWS-size" pod (0.4 CPUs, 1 GiB):** the keyword finder kept 63 to 64% of its CPUs busy in all three languages (55 to 75% asked). The rates hold.
+- **Java cleanup cost (k of D-020):** with too small a heap (224 MiB and below), the keyword finder used its whole 2 CPUs and p99 went from 5.4 to about 49 ms. The heap need formula
+  would have given it 197 MiB, so it has to be looked at again before the Java labels are made.
+- Java took 28 to 34 s to give memory back after a decrease of the keyword finder's pod; every other resize took under 1 s.
+- **Full results:** [summary](../experiments/results/2026-12-18_pilot/summary.md), [looked at afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md), go / no-go: D-024

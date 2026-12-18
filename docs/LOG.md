@@ -14,6 +14,22 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-18: Pilot results: the keyword finder repeats within 2%, three session store cells miss  (Claude, for Mayukh)
+- **Goal:** CHECKLIST phase 5: do repeated runs agree within 10%, do the "AWS-size" rates hold, and does D-020's k hold for the study's Java apps. Rules fixed before any pilot run
+  (`scripts/checks/pilot/summarize.py`, at `39e526f`).
+- **What we ran:** the pilot campaign on the laptop, 15:08 to 19:03 IST (`scripts/run/campaigns/pilot.txt`, then `pilot-redo.txt`), unattended; runs pushed in `e88dbfd`.
+  Summary made in the cloud machine: `python3 scripts/checks/pilot/summarize.py 2026-12-18`.
+- **Result** ([summary](../experiments/results/2026-12-18_pilot/summary.md), [looked at afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md)):
+  - Repeatability: **"not yet" by the rule**, 69 of 72 checks within 10%. Every keyword finder cell within 2% in all three languages; Java's session store within 7.8%. Misses, all in
+    the session store: Python memory after the increase (12.6%), Python p99 after the decrease (12.6%, 1.57 ms), Go CPU before the resize (13.2%, 0.011 CPUs). In Python the
+    memory climbs through the whole stretch after a worker is added, while the new worker fills its own store. No run that was needed failed.
+  - "AWS-size" rates: **confirmed**, keyword finder 63% (Java), 64% (Python), 64% (Go) of its CPUs busy.
+  - k: **outside the 15% allowed** (fit 138.4 µs against 29.6). The fit is decided by the keyword finder's steps at 224 MiB and below, where ZGC ran nonstop, the pod used its whole
+    2 CPUs and p99 went from 5.4 to about 49 ms. At the other steps, 53 µs per MiB (keyword finder) and 22 µs (session store). D-020 would give the keyword finder a 197 MiB limit,
+    where it is slow.
+  - Seen too: Java's memory decrease in the keyword finder took 28 to 34 s to be applied; every other resize 0.2 to 0.6 s.
+- **Next:** go / no-go in D-024 (proposed: go to the dataset, the three spreads written down as limits); D-020 looked at again before the labels are made (CHECKLIST phase 8).
+
 ## 2026-12-18: Cores set aside for test pods; run hygiene checked by the driver; pilot armed  (Claude, for Mayukh)
 - **Goal:** the two decisions before the pilot (CHECKLIST phases 3 and 5): which cores the test pods use, and a run hygiene list. Plan agreed with Mayukh on a card (15:00 IST).
 - **What we ran:** read-only checks through Remote Control before and after Mayukh ran the root commands of `scripts/cluster/08-measured-runs.sh` by hand (15:00 IST).

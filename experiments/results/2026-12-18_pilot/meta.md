@@ -1,0 +1,7 @@
+- Commit: 6c63a78 (`scripts/checks/pilot/summarize.py`, rules fixed at 39e526f; later commits only follow the redos and name the runs set aside)
+- Who / where: summary made in the cloud machine from the runs pushed in e88dbfd; the runs were made on the laptop
+- Runs: `experiments/results/2026-12-18_pilot-*` (31 folders), from `scripts/run/campaigns/pilot.txt` and `pilot-redo.txt` through `scripts/run/campaign.py`, 15:08 to 19:03 IST
+- Runtime + app: keyword finder and session store in Java, Python and Go (`apps/`, D-021)
+- Setup: speed limit 65, cores of D-023 (app on CPUs 0, 2, 4, 6; 0, 2 at AWS size), wrk2 resize-agent.3 on CPUs 16 to 19, 60 s between runs
+- Command: `python3 scripts/checks/pilot/summarize.py 2026-12-18` writes `summary.md`
+- Notes: `after_the_run.md` is what was looked at after the summary, so it is not a test. Runs set aside (status of the run, not its numbers): keywords-java-r3 (power cut), keywords-python-r1b (driver crash); the three Python runs that failed on DNS have no data.
