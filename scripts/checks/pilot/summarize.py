@@ -35,7 +35,8 @@ LIMIT, LAT_MS = 0.10, 1.0
 AWS_BAND, AWS_TARGET = (0.55, 0.75), 0.65
 K_OLD, K_BAND, X_D020 = 29.6e-6, 0.15, 0.035
 # Runs set aside although their status is ok, decided from the laptop's state alone (never from their numbers); their redo rNb counts instead.
-SET_ASIDE = {"pilot-keywords-java-r3": "the mains power went off during its measured part, about 16:54 to 16:58 IST; its sampler didn't yet record the charger"}
+SET_ASIDE = {"pilot-keywords-java-r3": "the mains power went off during its measured part, about 16:54 to 16:58 IST; its sampler didn't yet record the charger",
+             "pilot-keywords-python-r1b": "the run driver crashed at t = 213 s on a negative sleep, a bug in run.py, fixed after it"}
 SETUPS = [(a, r) for a in ("keywords", "sessions") for r in ("java", "python", "go")]
 METRICS = [("CPU used", "CPUs", False), ("memory in use", "MiB", False), ("median latency", "ms", True), ("p99 latency", "ms", True)]
 
@@ -112,13 +113,17 @@ def repeatability(day, lines):
     for app, rt in SETUPS:
         runs, replaced = [], []
         for i in (1, 2, 3):
-            # a run that failed before its load started (for example the app couldn't be installed) is kept, and its redo rNb counts instead
-            first, redo = (REPO / f"experiments/results/{day}_pilot-{app}-{rt}-r{i}{x}" for x in ("", "b"))
-            why = SET_ASIDE.get(f"pilot-{app}-{rt}-r{i}") or (None if load_started(first) else status(first))
-            if (redo / "meta.md").exists() and why:
-                replaced.append(f"{first.name} ({why})")
-                first = redo
-            runs.append(first)
+            # a run that failed before its load started, or is set aside, is kept, and its redo (rNb, then rNc, ...) counts instead
+            tries = [REPO / f"experiments/results/{day}_pilot-{app}-{rt}-r{i}{x}" for x in ("", "b", "c", "d")]
+            tries = [t for t in tries if (t / "meta.md").exists()] or tries[:1]
+            use = tries[-1]
+            for t in tries[:-1]:
+                why = SET_ASIDE.get(t.name[len(day) + 1:]) or (None if load_started(t) else status(t))
+                if not why:
+                    use = t
+                    break
+                replaced.append(f"{t.name} ({why})")
+            runs.append(use)
         if replaced:
             lines.append(f"| {app} {rt} | | replaced by their redo: {'; '.join(replaced)} | | | | | |")
         missing = [r.name for r in runs if not (r / "run.csv").exists()]

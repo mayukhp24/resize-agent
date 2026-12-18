@@ -6,3 +6,5 @@ scripts/run/configs/pilot-sessions-python.toml  pilot-sessions-python-r1b
 scripts/run/configs/pilot-keywords-python.toml  pilot-keywords-python-r2b
 # Added 16:58 IST: the mains power went off during the measured part of pilot-keywords-java-r3 (kept, set aside in summarize.py).
 scripts/run/configs/pilot-keywords-java.toml    pilot-keywords-java-r3b
+# Added 17:45 IST: pilot-keywords-python-r1b crashed in the driver (negative sleep, fixed in run.py); kept, set aside in summarize.py.
+scripts/run/configs/pilot-keywords-python.toml  pilot-keywords-python-r1c

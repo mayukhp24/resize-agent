@@ -394,7 +394,8 @@ class Run:
             while time.time() < t0 + ev["at_s"]:
                 if self.procs["load"].poll() is not None:
                     raise RunFailed("the load stopped early")
-                time.sleep(min(0.05, t0 + ev["at_s"] - time.time()))
+                # never negative: the event's time can pass between the check above and this line (run keywords-python-r1b crashed on it)
+                time.sleep(max(0.0, min(0.05, t0 + ev["at_s"] - time.time())))
             late = time.time() - (t0 + ev["at_s"])
             self.say(f"Event at t = {ev['at_s']} s{f' ({late:.1f} s late)' if late > 1 else ''}: {', '.join(f'{k} {v}' for k, v in ev.items() if k != 'at_s')}")
             self.apply(ev)
