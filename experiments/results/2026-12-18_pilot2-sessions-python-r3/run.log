@@ -1,0 +1,23 @@
+20:05:24 Run 2026-12-18_pilot2-sessions-python-r3: python, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot2-sessions-python-r3
+20:05:24 Deploying run-python (2 CPUs / 2Gi)
+20:05:29 [event] knob at start: 2
+20:05:31 Load: 600 requests/s, 50 connections, 90 s warmup + 480 s measured; t = 0 at 20:07:02
+20:09:41 Event at t = 160 s: cpu 3, memory 3Gi, knob 3
+20:09:42 [event] resize asked: 3 CPUs / 3Gi
+20:09:42 [event] cpu limit applied: 3 CPUs
+20:09:42 [event] memory limit applied: 3072 MiB
+20:09:42 [event] knob asked: 3
+20:09:42 [event] knob set: 3
+20:12:21 Event at t = 320 s: cpu 2, memory 2Gi, knob 2
+20:12:21 [event] knob asked: 2
+20:12:22 [event] knob set: 2
+20:12:22 [event] resize asked: 2 CPUs / 2Gi
+20:12:22 [event] cpu limit applied: 2 CPUs
+20:12:22 [event] memory limit applied: 2048 MiB
+576 rows in cgroup.csv
+576 rows in host.csv
+577 rows in workers.csv
+20:15:07 Collecting the app's log and the pod's state
+20:15:07 Removing the app
+20:15:07 Done. Status: failed: check failed: on the charger in every measured second (D-023) (on battery in 36 of 480 seconds)
+20:15:07 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-18_pilot2-sessions-python-r3
