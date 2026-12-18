@@ -2,7 +2,9 @@
 # The driver fills in every placeholder from the run's config:
 #   POD, CPU, MEMORY, PORT, PIN (taskset prefix, or nothing), WORKERS, and the config's [app] vars: APP_ARGS (which app and its settings).
 # No image of our own (D-021): the init container installs Flask and Gunicorn, every file pinned by hash
-# (apps/python/requirements.txt), into a folder the app container reads. It needs internet (a few MB, every run).
+# (apps/python/requirements.txt), into a folder the app container reads. The wheels are kept on the laptop in
+# /var/cache/resize-agent/python-wheels, as Maven's downloads are for Java: only the first run downloads (a few MB), later runs
+# install without the internet, so a Wi-Fi drop or switch can't stop them (LOG 2026-12-18). The hashes are checked either way.
 apiVersion: v1
 kind: Pod
 metadata:
@@ -18,11 +20,16 @@ spec:
         - sh
         - -c
         - >-
-          pip install --quiet --no-cache-dir --root-user-action=ignore --disable-pip-version-check --require-hashes
-          --only-binary=:all: --target /deps -r /src/requirements.txt && ls /deps | grep dist-info
+          w=/cache/python-wheels;
+          pins="--quiet --no-cache-dir --disable-pip-version-check --require-hashes --only-binary=:all: -r /src/requirements.txt";
+          get() { pip install $pins --root-user-action=ignore --no-index --find-links $w --target /deps; };
+          if get 2>/dev/null; then echo "wheels: from the laptop's cache"; else
+          mkdir -p $w && pip download $pins --dest $w && get && echo "wheels: downloaded into the laptop's cache"; fi &&
+          ls /deps | grep dist-info
       volumeMounts:
         - {name: src, mountPath: /src}
         - {name: deps, mountPath: /deps}
+        - {name: cache, mountPath: /cache}
       resources:
         requests: {cpu: "@CPU@", memory: "@MEMORY@"}
         limits: {cpu: "@CPU@", memory: "@MEMORY@"}
@@ -60,3 +67,5 @@ spec:
         name: "@POD@-src"
     - name: deps
       emptyDir: {}
+    - name: cache
+      hostPath: {path: /var/cache/resize-agent, type: DirectoryOrCreate}
