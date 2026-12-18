@@ -11,7 +11,8 @@
    counted from the moment it was due, D-017). A metric repeats if (highest - lowest) / mean of the 3 repeats is at most 10%;
    for the two latencies a difference of at most 1 ms also counts, because wrk2 can't measure finer (D-017).
    GO for the pilot: every metric repeats in every stretch of every setup, and all 18 runs have status ok. A run that failed before its
-   load started (nothing measured) is kept and replaced by its redo, rNb (added 2026-12-18 after the Python installs failed on DNS).
+   load started (nothing measured), or that ran partly on battery (SET_ASIDE below), is kept and replaced by its redo, rNb
+   (added 2026-12-18 after the Python installs failed on DNS and the mains power went off; decided without looking at the runs' numbers).
 2. AWS-size rates (D-011): the keyword finder at 0.4 CPUs should keep about two thirds of its CPUs busy, as at the normal size
    (60 to 64%, LOG 2026-12-18). Passes if CPU used / CPU limit for t in (10, 50] is 55 to 75%; otherwise the rate that would give
    65% is printed (rate x 65% / measured share). The session store's numbers are shown for information.
@@ -33,6 +34,8 @@ REPO = Path(__file__).resolve().parents[3]
 LIMIT, LAT_MS = 0.10, 1.0
 AWS_BAND, AWS_TARGET = (0.55, 0.75), 0.65
 K_OLD, K_BAND, X_D020 = 29.6e-6, 0.15, 0.035
+# Runs set aside although their status is ok, decided from the laptop's state alone (never from their numbers); their redo rNb counts instead.
+SET_ASIDE = {"pilot-keywords-java-r3": "the mains power went off during its measured part, about 16:54 to 16:58 IST; its sampler didn't yet record the charger"}
 SETUPS = [(a, r) for a in ("keywords", "sessions") for r in ("java", "python", "go")]
 METRICS = [("CPU used", "CPUs", False), ("memory in use", "MiB", False), ("median latency", "ms", True), ("p99 latency", "ms", True)]
 
@@ -111,12 +114,13 @@ def repeatability(day, lines):
         for i in (1, 2, 3):
             # a run that failed before its load started (for example the app couldn't be installed) is kept, and its redo rNb counts instead
             first, redo = (REPO / f"experiments/results/{day}_pilot-{app}-{rt}-r{i}{x}" for x in ("", "b"))
-            if (redo / "meta.md").exists() and not load_started(first):
-                replaced.append(f"{first.name} ({status(first)})")
+            why = SET_ASIDE.get(f"pilot-{app}-{rt}-r{i}") or (None if load_started(first) else status(first))
+            if (redo / "meta.md").exists() and why:
+                replaced.append(f"{first.name} ({why})")
                 first = redo
             runs.append(first)
         if replaced:
-            lines.append(f"| {app} {rt} | | replaced by their redo (failed before the load started): {'; '.join(replaced)} | | | | | |")
+            lines.append(f"| {app} {rt} | | replaced by their redo: {'; '.join(replaced)} | | | | | |")
         missing = [r.name for r in runs if not (r / "run.csv").exists()]
         if missing:
             lines.append(f"| {app} {rt} | | missing: {', '.join(missing)} | | | | | **no** |")
