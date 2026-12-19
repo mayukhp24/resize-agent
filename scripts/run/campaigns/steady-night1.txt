@@ -1,0 +1,77 @@
+# Steady loads, night 1 (study, CHECKLIST phase 6, and the public dataset, D-012): Java, Python and Go, 60 runs, about 11 hours.
+#   bash scripts/run/unattended.sh scripts/run/campaigns/steady-night1.txt   (waits for the browser to close and for mains power; see the script)
+# Each line: <config> <folder name under experiments/results/<date>_>. Lines run in this order, 60 s apart.
+# Per runtime and app: normal size at the pilot's load, normal size at half of it, AWS size (D-011); 2 -> 3 -> 2 CPUs and GiB (AWS size
+# 400m -> 800m -> 400m, 1 -> 2 -> 1 GiB) at 160 and 320 s, 480 s measured. The knob follows each resize as in the pilot.
+# Setups in rotation with the runtimes interleaved, so a slow drift affects every setup alike; rounds 1 to 3 hold every setup, so they come first.
+# Rounds 4 and 5 are Python's session store only (5 repeats, D-024).
+
+# Round 1
+scripts/run/configs/steady-keywords-java-normal.toml st-keywords-java-normal-r1
+scripts/run/configs/steady-keywords-python-normal.toml st-keywords-python-normal-r1
+scripts/run/configs/steady-keywords-go-normal.toml   st-keywords-go-normal-r1
+scripts/run/configs/steady-sessions-java-normal.toml st-sessions-java-normal-r1
+scripts/run/configs/steady-sessions-python-normal.toml st-sessions-python-normal-r1
+scripts/run/configs/steady-sessions-go-normal.toml   st-sessions-go-normal-r1
+scripts/run/configs/steady-keywords-java-half.toml   st-keywords-java-half-r1
+scripts/run/configs/steady-keywords-python-half.toml st-keywords-python-half-r1
+scripts/run/configs/steady-keywords-go-half.toml     st-keywords-go-half-r1
+scripts/run/configs/steady-sessions-java-half.toml   st-sessions-java-half-r1
+scripts/run/configs/steady-sessions-python-half.toml st-sessions-python-half-r1
+scripts/run/configs/steady-sessions-go-half.toml     st-sessions-go-half-r1
+scripts/run/configs/steady-keywords-java-aws.toml    st-keywords-java-aws-r1
+scripts/run/configs/steady-keywords-python-aws.toml  st-keywords-python-aws-r1
+scripts/run/configs/steady-keywords-go-aws.toml      st-keywords-go-aws-r1
+scripts/run/configs/steady-sessions-java-aws.toml    st-sessions-java-aws-r1
+scripts/run/configs/steady-sessions-python-aws.toml  st-sessions-python-aws-r1
+scripts/run/configs/steady-sessions-go-aws.toml      st-sessions-go-aws-r1
+
+# Round 2
+scripts/run/configs/steady-keywords-java-normal.toml st-keywords-java-normal-r2
+scripts/run/configs/steady-keywords-python-normal.toml st-keywords-python-normal-r2
+scripts/run/configs/steady-keywords-go-normal.toml   st-keywords-go-normal-r2
+scripts/run/configs/steady-sessions-java-normal.toml st-sessions-java-normal-r2
+scripts/run/configs/steady-sessions-python-normal.toml st-sessions-python-normal-r2
+scripts/run/configs/steady-sessions-go-normal.toml   st-sessions-go-normal-r2
+scripts/run/configs/steady-keywords-java-half.toml   st-keywords-java-half-r2
+scripts/run/configs/steady-keywords-python-half.toml st-keywords-python-half-r2
+scripts/run/configs/steady-keywords-go-half.toml     st-keywords-go-half-r2
+scripts/run/configs/steady-sessions-java-half.toml   st-sessions-java-half-r2
+scripts/run/configs/steady-sessions-python-half.toml st-sessions-python-half-r2
+scripts/run/configs/steady-sessions-go-half.toml     st-sessions-go-half-r2
+scripts/run/configs/steady-keywords-java-aws.toml    st-keywords-java-aws-r2
+scripts/run/configs/steady-keywords-python-aws.toml  st-keywords-python-aws-r2
+scripts/run/configs/steady-keywords-go-aws.toml      st-keywords-go-aws-r2
+scripts/run/configs/steady-sessions-java-aws.toml    st-sessions-java-aws-r2
+scripts/run/configs/steady-sessions-python-aws.toml  st-sessions-python-aws-r2
+scripts/run/configs/steady-sessions-go-aws.toml      st-sessions-go-aws-r2
+
+# Round 3
+scripts/run/configs/steady-keywords-java-normal.toml st-keywords-java-normal-r3
+scripts/run/configs/steady-keywords-python-normal.toml st-keywords-python-normal-r3
+scripts/run/configs/steady-keywords-go-normal.toml   st-keywords-go-normal-r3
+scripts/run/configs/steady-sessions-java-normal.toml st-sessions-java-normal-r3
+scripts/run/configs/steady-sessions-python-normal.toml st-sessions-python-normal-r3
+scripts/run/configs/steady-sessions-go-normal.toml   st-sessions-go-normal-r3
+scripts/run/configs/steady-keywords-java-half.toml   st-keywords-java-half-r3
+scripts/run/configs/steady-keywords-python-half.toml st-keywords-python-half-r3
+scripts/run/configs/steady-keywords-go-half.toml     st-keywords-go-half-r3
+scripts/run/configs/steady-sessions-java-half.toml   st-sessions-java-half-r3
+scripts/run/configs/steady-sessions-python-half.toml st-sessions-python-half-r3
+scripts/run/configs/steady-sessions-go-half.toml     st-sessions-go-half-r3
+scripts/run/configs/steady-keywords-java-aws.toml    st-keywords-java-aws-r3
+scripts/run/configs/steady-keywords-python-aws.toml  st-keywords-python-aws-r3
+scripts/run/configs/steady-keywords-go-aws.toml      st-keywords-go-aws-r3
+scripts/run/configs/steady-sessions-java-aws.toml    st-sessions-java-aws-r3
+scripts/run/configs/steady-sessions-python-aws.toml  st-sessions-python-aws-r3
+scripts/run/configs/steady-sessions-go-aws.toml      st-sessions-go-aws-r3
+
+# Round 4
+scripts/run/configs/steady-sessions-python-normal.toml st-sessions-python-normal-r4
+scripts/run/configs/steady-sessions-python-half.toml st-sessions-python-half-r4
+scripts/run/configs/steady-sessions-python-aws.toml  st-sessions-python-aws-r4
+
+# Round 5
+scripts/run/configs/steady-sessions-python-normal.toml st-sessions-python-normal-r5
+scripts/run/configs/steady-sessions-python-half.toml st-sessions-python-half-r5
+scripts/run/configs/steady-sessions-python-aws.toml  st-sessions-python-aws-r5

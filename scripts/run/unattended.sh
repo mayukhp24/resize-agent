@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run a campaign through the night with nobody at the laptop (D-023). No sudo.
-#   systemd-run --user --unit=dataset --collect --same-dir bash scripts/run/unattended.sh scripts/run/campaigns/dataset-night1.txt
+#   systemd-run --user --unit=dataset --collect --same-dir bash scripts/run/unattended.sh scripts/run/campaigns/steady-night1.txt
 #   journalctl --user -u dataset -f        follow it;   systemctl --user stop dataset    stop it (the current run cleans up and is marked failed)
 #
 # 1. Waits until the browser is closed and the charger has been plugged in for 2 minutes without a break, then starts

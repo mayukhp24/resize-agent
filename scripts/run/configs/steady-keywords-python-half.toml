@@ -1,19 +1,19 @@
-# Dataset run (CHECKLIST phase 8, D-012, D-024), python sessions app, normal size (2 -> 3 -> 2 CPUs and GiB) at the pilot's load.
-#   python3 scripts/run/campaign.py scripts/run/campaigns/dataset-night1.txt   (3 repeats in rotation; Python's session store 5, D-024)
+# Steady-load run (study, CHECKLIST phase 6, and the public dataset, D-012, D-024), python keywords app, normal size (2 -> 3 -> 2 CPUs and GiB) at half the pilot's load.
+#   python3 scripts/run/campaign.py scripts/run/campaigns/steady-night1.txt   (3 repeats in rotation; Python's session store 5, D-024)
 # As the pilot re-run (pilot2-*.toml): 90 s warmup, then 160 s per size, resized at 160 s and back at 320 s, 480 s measured,
 # so each stretch can be measured from 80 s after a resize (D-024). Knob changed with each resize as in the pilot. Fields: scripts/run/README.md.
-name = "dataset-sessions-python-normal"
+name = "steady-keywords-python-half"
 runtime = "python"
 warmup_s = 90
 duration_s = 480
-notes = "Dataset (CHECKLIST phase 8, D-012): python sessions, normal size (2 -> 3 -> 2 CPUs and GiB) at the pilot's load. Steady load (changing loads come with the Java runs)."
+notes = "Steady load (study, CHECKLIST phase 6, and the public dataset, D-012): python keywords, normal size (2 -> 3 -> 2 CPUs and GiB) at half the pilot's load."
 
 [app]
 pod = "scripts/run/apps/python-app.yaml"
 files = ["apps/python/requirements.txt", "apps/python/testapp.py", "apps/python/common.py", "apps/python/keywords.py", "apps/python/sessions.py", "apps/python/search.py"]
 port = 8080
-path = "/sessions"
-vars = {APP_ARGS = "app=sessions size_kib=16 ttl_s=60 reads=4"}
+path = "/keywords"
+vars = {APP_ARGS = "app=keywords docs=1000 words=10000 vocab=50000"}
 
 [pod]
 cpu = "2"
@@ -24,8 +24,8 @@ cores = "0,2,4,6"
 workers = 2
 
 [load]
-rate = 600
-connections = 50
+rate = 82
+connections = 10
 
 [[event]]
 at_s = 160
