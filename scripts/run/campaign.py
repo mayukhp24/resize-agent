@@ -13,6 +13,9 @@ campaign started, so a campaign past midnight stays in one date. A folder that a
 can be started again and goes on where it stopped. A run that fails is kept and marked failed (run.py) and the campaign goes on;
 if run.py refuses to start (the laptop isn't ready: speed limit, cores, browser, ...), the campaign stops, because every later
 run would be refused too. The campaign's own log: ~/resize-agent-logs/campaigns/<date>_<list name>.log.
+
+To stop between two runs, without cutting a run short: `touch ~/resize-agent-logs/campaigns/stop-after-run`. The campaign checks for
+that file before each run and stops if it is there (the run in progress finishes first). Delete the file before starting again.
 """
 import argparse
 import datetime
@@ -63,9 +66,13 @@ def main():
             say(f"  would run {c} -> {o.relative_to(REPO)}")
         return
     results = []
+    stop_file = logdir / "stop-after-run"
     for i, (config, out) in enumerate(todo):
         if i:
             time.sleep(a.gap)
+        if stop_file.exists():
+            say(f"{stop_file} is there, so the campaign stops before {out.name}")
+            break
         say(f"[{i + 1}/{len(todo)}] {config} -> {out.relative_to(REPO)}")
         err = logdir / "last_run_stderr.txt"
         with open(err, "w") as e:   # to a file, not a pipe: a full pipe would stall a long run

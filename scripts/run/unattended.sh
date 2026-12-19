@@ -11,13 +11,15 @@
 #    battery during a power cut) is kept and marked failed by run.py; it is not redone here.
 # 3. Stops when every run of the list has a folder, or after 20 starts (a refusal that doesn't go away, such as the speed limit lost
 #    after a reboot, then costs 20 waits of about 2 minutes, not the whole night of tries).
+# 4. Stops too, between two runs, when ~/resize-agent-logs/campaigns/stop-after-run is there (campaign.py's stop file).
 # Its own lines go to stdout (the journal) and to ~/resize-agent-logs/campaigns/unattended.log.
 set -uo pipefail
-[ $# -eq 1 ] || { sed -n '2,15p' "$0" >&2; exit 2; }
+[ $# -eq 1 ] || { sed -n '2,16p' "$0" >&2; exit 2; }
 list=$1
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 browsers='firefox|firefox-bin|Web Content|Isolated Web Co|chrome|chromium|chromium-browse'   # as run.py's BROWSERS
 logfile=$HOME/resize-agent-logs/campaigns/unattended.log
+stop_file=$HOME/resize-agent-logs/campaigns/stop-after-run
 mkdir -p "$(dirname "$logfile")"
 say() { echo "$(date '+%F %T') $*" | tee -a "$logfile"; }
 
@@ -42,9 +44,11 @@ for start in $(seq 1 20); do
     waited=$((waited + 5))
     [ $((waited % 600)) -eq 0 ] && say "still waiting: $(on_mains && echo 'on mains' || echo 'on battery'), $(pgrep -x "$browsers" > /dev/null && echo 'browser open' || echo 'browser closed')"
   done
+  [ -e "$stop_file" ] && { say "unattended: $stop_file is there; stopping"; exit 0; }
   say "start $start: mains for 2 min and no browser; starting the campaign"
   python3 "$here/campaign.py" "$list"
   n=$(left)
+  [ -e "$stop_file" ] && { say "unattended: $stop_file is there; stopped with $n runs to go"; exit 0; }
   if [ "${n:-1}" = 0 ]; then
     say "unattended: every run of the list has a folder; done"
     exit 0
