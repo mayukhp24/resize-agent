@@ -1,0 +1,33 @@
+# Steady loads, half-load setup (setup 3 of 4; study, CHECKLIST phase 6, and the public dataset, D-012, D-025): Java, Python and Go, 20 runs, about 3 h 40 min.
+#   bash scripts/run/unattended.sh scripts/run/campaigns/steady-half.txt   (after steady-night1.txt has finished)
+# Normal size at half the pilot's load, knob following each resize. 3 repeats, Python's session store 5 (D-024).
+
+# Round 1
+scripts/run/configs/steady-keywords-java-half.toml   st-keywords-java-half-r1
+scripts/run/configs/steady-keywords-python-half.toml st-keywords-python-half-r1
+scripts/run/configs/steady-keywords-go-half.toml     st-keywords-go-half-r1
+scripts/run/configs/steady-sessions-java-half.toml   st-sessions-java-half-r1
+scripts/run/configs/steady-sessions-python-half.toml st-sessions-python-half-r1
+scripts/run/configs/steady-sessions-go-half.toml     st-sessions-go-half-r1
+
+# Round 2
+scripts/run/configs/steady-keywords-java-half.toml   st-keywords-java-half-r2
+scripts/run/configs/steady-keywords-python-half.toml st-keywords-python-half-r2
+scripts/run/configs/steady-keywords-go-half.toml     st-keywords-go-half-r2
+scripts/run/configs/steady-sessions-java-half.toml   st-sessions-java-half-r2
+scripts/run/configs/steady-sessions-python-half.toml st-sessions-python-half-r2
+scripts/run/configs/steady-sessions-go-half.toml     st-sessions-go-half-r2
+
+# Round 3
+scripts/run/configs/steady-keywords-java-half.toml   st-keywords-java-half-r3
+scripts/run/configs/steady-keywords-python-half.toml st-keywords-python-half-r3
+scripts/run/configs/steady-keywords-go-half.toml     st-keywords-go-half-r3
+scripts/run/configs/steady-sessions-java-half.toml   st-sessions-java-half-r3
+scripts/run/configs/steady-sessions-python-half.toml st-sessions-python-half-r3
+scripts/run/configs/steady-sessions-go-half.toml     st-sessions-go-half-r3
+
+# Round 4
+scripts/run/configs/steady-sessions-python-half.toml st-sessions-python-half-r4
+
+# Round 5
+scripts/run/configs/steady-sessions-python-half.toml st-sessions-python-half-r5

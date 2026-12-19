@@ -455,9 +455,11 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
      work (D-012), and others may use Go's.
   The nights are kept to one kind each. **Night 1 (20 Dec) = steady, all three runtimes**, 60 runs, about 11 h (`scripts/run/campaigns/steady-night1.txt`).
   The changing-load runs follow on a later night (`scripts/run/campaigns/changing-night1.txt`, 45 runs, about 8 h).
-- **Steady runs:** per runtime and app, normal size at the pilot's rate, normal size at half of it, and AWS size (D-011); 2 -> 3 -> 2 CPUs and GiB at 160 and 320 s
+- **Steady runs:** per runtime and app, four setups: (1) normal size at the pilot's rate with the knob following each resize, (2) the same with the knob left alone
+  (the "no change" baseline: what the runtime does by itself; the study's main question), (3) normal size at half the pilot's rate, knob following, (4) AWS size
+  (D-011), knob following. Night 1 runs 1, 2 and 4 (Mayukh, 02:26 IST); 3 follows on another day (`steady-half.txt`, 20 runs). 2 -> 3 -> 2 CPUs and GiB at 160 and 320 s
   (AWS size 400m -> 800m -> 400m, 1 -> 2 -> 1 GiB), 90 s warmup and 480 s measured as in the pilot re-run, knob following each resize as in the pilot. 3 repeats,
-  Python's session store 5 (D-024). 18 setups.
+  Python's session store 5 (D-024): 80 runs in all, 60 of them on night 1.
 - **Changing loads:** wrk2 sends one steady rate, so a run has a base wrk2 at R/3 for the whole run and one more wrk2 for each load step on top (`[[load.step]]`,
   `scripts/run/README.md`), giving levels R/3, 2/3 R, R and 1.2 R, where R is the pilot's rate. Three patterns (`scripts/run/make_changing.py`): steps (held 30 to
   50 s), spikes (10 s to 1.2 R, 20 s dips to R/3) and waves (a staircase up and down, 120 s a wave); load changes stay 10 s or more away from the resizes.
