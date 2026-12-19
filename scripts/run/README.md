@@ -137,7 +137,7 @@ wrk2 sends one steady rate, so a changing load is a base wrk2 for the whole run 
 thread of the driver's own (a slow resize can't hold a step up). Their request logs are kept apart (`raw/load_requests.csv.gz`, `raw/load_stepNN_requests.csv.gz`)
 and `raw/load_1s.csv` is made from all of them together; the base load's own rows are kept as `raw/load_base_1s.csv`. events.csv marks each
 `load step on` and `load step off` at its planned time; the rate really sent is `req_due`. A wrk2 takes about 50 ms to start, so in the second a step starts
-`req_due` is a few percent short, and in the second it stops a few percent over (local test, 2026-12-20). `scripts/run/make_changing.py` writes the
+`req_due` is 1 to 4% short, and in the second it stops 4 to 9% over ([local test](../../experiments/results/2026-12-20_load-steps-local/meta.md)). `scripts/run/make_changing.py` writes the
 dataset's changing-load configs.
 
 ## Not in this version

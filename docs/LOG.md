@@ -14,6 +14,17 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-20: Changing loads built; steady-load night 1 set up for all three runtimes  (Claude, for Mayukh)
+- **Goal:** start the dataset (CHECKLIST phase 8) with an unattended night on the laptop (Mayukh, 01:50 IST: untouched until 11 AM or later).
+- **What we ran:** sizing from the pilot re-run (runs started 10 min 41 s apart): one 480 s run is about 11 min, so ~96 runs (steady and changing) need ~18 h, two nights.
+  Built changing loads (`[[load.step]]`, D-025) and tested them locally (cloud container, wrk2 resize-agent.3, test server): 44 of 50 seconds as planned, a step's first
+  second 1 to 4% short and its last 4 to 9% over ([local test](../experiments/results/2026-12-20_load-steps-local/meta.md)). `scripts/run/unattended.sh` waits for the browser to close and 2 min of mains power, restarts the campaign after a
+  refusal (a power cut in the gap between runs), at most 20 times; `~/resize-agent-logs/campaigns/stop-after-run` stops a campaign between two runs.
+- **Result:** Mayukh chose steady loads for all three tonight (60 runs, ~11 h, `steady-night1.txt`); changing loads (45 runs) another night (D-025).
+- **Problem / failure:** -
+- **Workaround / fix:** -
+- **Next:** results of night 1; the study plan (phase 6), which may add CPU-only and memory-only resizes; the Java run plan up to ~50 runs; the changing-load night.
+
 ## 2026-12-18: Pilot re-run of the session store: Go fixed, Python still misses 2 checks  (Claude, for Mayukh)
 - **Goal:** fix the pilot's 3 misses (Mayukh, 19:19 IST: fix them rather than skip them), D-024. Two changes fixed before the re-run in `scripts/checks/pilot/rerun.py` (`f367d9a`):
   each size held 160 s and measured from 80 s after a resize; CPU also repeats within 0.02 CPUs.

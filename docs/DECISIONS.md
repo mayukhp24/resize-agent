@@ -446,3 +446,29 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Limits:** three repeats per setup at one load and one pod size. The fix for Python rests on an explanation that fits the numbers but wasn't tested on its own. In the study,
   a difference smaller than about 17% in Python's session store (CPU, memory or p99) can be run-to-run variation.
 - **Status:** active
+
+## D-025: Dataset runs come in two kinds, steady and changing load; changing loads are extra wrk2 runs on top of a base  (2026-12-20)
+- **Decision (Mayukh, 01:56 to 02:09 IST):** every runtime gets two kinds of runs, and both go into the public dataset (D-012):
+  1. **Steady load + resize** (the study, CHECKLIST phase 6): does the runtime use the new CPUs and memory, and does latency improve? The load stays the same
+     before and after the resize, so a change comes from the resize alone (as in the pilot).
+  2. **Changing load + resize** (the dataset for the ML, phase 8): the Java ML is trained on these. Python and Go get them too: ML for Python is future
+     work (D-012), and others may use Go's.
+  The nights are kept to one kind each. **Night 1 (20 Dec) = steady, all three runtimes**, 60 runs, about 11 h (`scripts/run/campaigns/steady-night1.txt`).
+  The changing-load runs follow on a later night (`scripts/run/campaigns/changing-night1.txt`, 45 runs, about 8 h).
+- **Steady runs:** per runtime and app, normal size at the pilot's rate, normal size at half of it, and AWS size (D-011); 2 -> 3 -> 2 CPUs and GiB at 160 and 320 s
+  (AWS size 400m -> 800m -> 400m, 1 -> 2 -> 1 GiB), 90 s warmup and 480 s measured as in the pilot re-run, knob following each resize as in the pilot. 3 repeats,
+  Python's session store 5 (D-024). 18 setups.
+- **Changing loads:** wrk2 sends one steady rate, so a run has a base wrk2 at R/3 for the whole run and one more wrk2 for each load step on top (`[[load.step]]`,
+  `scripts/run/README.md`), giving levels R/3, 2/3 R, R and 1.2 R, where R is the pilot's rate. Three patterns (`scripts/run/make_changing.py`): steps (held 30 to
+  50 s), spikes (10 s to 1.2 R, 20 s dips to R/3) and waves (a staircase up and down, 120 s a wave); load changes stay 10 s or more away from the resizes.
+  Same resizes as the steady runs, normal size. The same pattern in every repeat, so repeats can be compared.
+- **Why:** with a steady load the next 30 s look like the last 30 s, so the ML would have nothing to predict (CHECKLIST phase 8). Extra wrk2 runs leave wrk2
+  itself as checked in D-017; a patch that changes its rate during a run would need that check again. The highest level, 1.2 R, keeps the keyword finder at
+  about 80% of 2 CPUs (pilot: 1.32 CPUs at R), and the session store's memory well inside 2 GiB (pilot peaks at R: Java 1053 MiB, Python 961, Go 1188).
+- **Checked** (local test in the cloud container, wrk2 resize-agent.3 against a small test server, 2026-12-20): base 100 requests/s with three overlapping steps;
+  44 of 50 seconds matched the plan exactly; a step's first second was 1 to 4% short and its last 4 to 9% over: a wrk2 takes about 50 ms to start
+  ([local test](../experiments/results/2026-12-20_load-steps-local/meta.md)).
+  The real rate is in run.csv (`req_due`) either way.
+- **Limits:** a step's first and last second are a little off, as above. The steady list resizes CPU and memory together; the study plan (phase 6) may add
+  CPU-only and memory-only resizes. Java needs about 50 runs (D-012): the changing-load list has 12 for Java (normal size only), more to be planned.
+- **Status:** active
