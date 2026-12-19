@@ -1,4 +1,5 @@
-# Dataset, changing loads (CHECKLIST phase 8): Java, Python and Go, normal size, 3 load patterns, 2 rounds = 36 runs, about 7 hours.
+# Dataset, changing loads (CHECKLIST phase 8): Java, Python and Go, normal size, 3 load patterns, 2 rounds = 36 runs, plus rounds 3 to 5
+# for Python's session store (5 repeats, D-024) = 45 runs, about 8 h 15 min.
 #   bash scripts/run/unattended.sh scripts/run/campaigns/changing-night1.txt   (waits for the browser to close and for mains power)
 # Configs from scripts/run/make_changing.py: base load R/3 plus steps up to 2/3 R, R and 1.2 R (R = the pilot's rate); 2 -> 3 -> 2 CPUs
 # and GiB at 160 and 320 s, 480 s measured. Setups in rotation, so a slow drift affects every setup alike; runtimes interleaved.
@@ -42,3 +43,14 @@ scripts/run/configs/changing-keywords-go-waves.toml      ch-keywords-go-waves-r2
 scripts/run/configs/changing-sessions-java-waves.toml    ch-sessions-java-waves-r2
 scripts/run/configs/changing-sessions-python-waves.toml  ch-sessions-python-waves-r2
 scripts/run/configs/changing-sessions-go-waves.toml      ch-sessions-go-waves-r2
+
+# Rounds 3 to 5: Python's session store only (5 repeats per setup, D-024)
+scripts/run/configs/changing-sessions-python-steps.toml  ch-sessions-python-steps-r3
+scripts/run/configs/changing-sessions-python-spikes.toml ch-sessions-python-spikes-r3
+scripts/run/configs/changing-sessions-python-waves.toml  ch-sessions-python-waves-r3
+scripts/run/configs/changing-sessions-python-steps.toml  ch-sessions-python-steps-r4
+scripts/run/configs/changing-sessions-python-spikes.toml ch-sessions-python-spikes-r4
+scripts/run/configs/changing-sessions-python-waves.toml  ch-sessions-python-waves-r4
+scripts/run/configs/changing-sessions-python-steps.toml  ch-sessions-python-steps-r5
+scripts/run/configs/changing-sessions-python-spikes.toml ch-sessions-python-spikes-r5
+scripts/run/configs/changing-sessions-python-waves.toml  ch-sessions-python-waves-r5
