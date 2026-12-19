@@ -50,7 +50,8 @@ A run that fails is kept and marked `failed` in meta.md with the reason (CHECKLI
 | `[pod] cpu`, `memory` | Size at the start, written the Kubernetes way (`"2"`, `"1500m"`, `"2Gi"`, `"512Mi"`); requests = limits |
 | `[pod] cores` | Optional: cores the app is held on with `taskset` (open question, CHECKLIST phase 3). Must be at least as many as the largest CPU limit of the run, or the runtime can't use the resize |
 | `[start]` | Java: `xmx` (the resize ceiling, D-002) and `softmax`. Python: `workers`. Go: `gomemlimit` (or `"off"`) and `gogc` |
-| `[load] rate`, `connections` | wrk2's constant rate (requests/s) and connections (at most the rate, D-017) |
+| `[load] rate`, `connections` | wrk2's constant rate (requests/s) and connections (at most the rate, D-017): the base load, for the whole run |
+| `[[load.step]] at_s`, `for_s`, `rate`, `connections` | Optional, for changing loads: one more wrk2 at this steady rate on top of the base, from `at_s` (seconds after `t = 0`, may be negative down to `-warmup_s`) for `for_s` seconds. Steps may overlap; each is its own wrk2, so wrk2 itself is unchanged (D-017) |
 | `[[event]] at_s` | Seconds after `t = 0` |
 | `[[event]] cpu`, `memory` | New size, resized in place |
 | `[[event]] knob` | New knob value: Java and Go a memory amount (`"1536Mi"`; Go also `"off"`), Python a worker count |
@@ -131,8 +132,16 @@ Not here yet: the comparison of the cgroup sampler with Prometheus (CHECKLIST ph
   isn't Guaranteed), caches under the `hostPath` `/var/cache/resize-agent`, and prints the SHA-256 of what it built. The driver saves its log as `raw/<name>.log`
   and waits up to 10 minutes for the pod, so a first build with nothing cached fits.
 
+## Changing loads
+wrk2 sends one steady rate, so a changing load is a base wrk2 for the whole run plus one more wrk2 for each `[[load.step]]`, started at its time by a
+thread of the driver's own (a slow resize can't hold a step up). Their request logs are kept apart (`raw/load_requests.csv.gz`, `raw/load_stepNN_requests.csv.gz`)
+and `raw/load_1s.csv` is made from all of them together; the base load's own rows are kept as `raw/load_base_1s.csv`. events.csv marks each
+`load step on` and `load step off` at its planned time; the rate really sent is `req_due`. A wrk2 takes about 50 ms to start, so in the second a step starts
+`req_due` is a few percent short, and in the second it stops a few percent over (local test, 2026-12-20). `scripts/run/make_changing.py` writes the
+dataset's changing-load configs.
+
 ## Not in this version
-Loads that change during a run (CHECKLIST phase 8), restart-based resize (a baseline, phase 6), the agent (phase 7), and the Prometheus comparison.
+Restart-based resize (a baseline, phase 6), the agent (phase 7), and the Prometheus comparison.
 **Configs.** `driver-test-*.toml` use the apps of the earlier checks (`scripts/checks/`). `smoke-<app>-<runtime>.toml` use the study's test apps (`apps/`):
 150 s, one resize up at 50 s and one back down at 100 s, with a knob change each time; `-aws-size` for the "AWS-size" pod (D-011). The keyword
 finder's rates keep about two thirds of the starting pod's CPUs busy (from the laptop tries at speed 65, to confirm in measured runs, CHECKLIST phase 4).

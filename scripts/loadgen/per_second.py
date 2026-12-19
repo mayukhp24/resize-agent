@@ -1,6 +1,7 @@
 """Turn wrk2's request log into one row per second.
 
     python3 scripts/loadgen/per_second.py RUN_requests.csv.gz RUN_1s.csv
+    python3 scripts/loadgen/per_second.py BASE_requests.csv.gz STEP1_requests.csv.gz ... RUN_1s.csv    (several wrk2 at once: one table)
 
 Latency counts from the moment a request was due, not from when it was sent, so time spent waiting behind a stalled app is
 included. A request belongs to the second it was due in. Columns:
@@ -32,8 +33,8 @@ def percentile(ordered, p):
     return ordered[max(0, int(-(-len(ordered) * p // 100)) - 1)]
 
 
-def main(source, target):
-    log = read_log(source)
+def main(sources, target):
+    log = sorted(r for source in sources for r in read_log(source))
     second = lambda us: us // 1_000_000
     due, sent, answered, failed, unanswered = (Counter() for _ in range(5))
     latency = defaultdict(list)
@@ -56,6 +57,6 @@ def main(source, target):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) < 3:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1:-1], sys.argv[-1])

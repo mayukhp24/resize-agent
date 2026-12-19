@@ -1,0 +1,44 @@
+# Dataset, changing loads (CHECKLIST phase 8): Java, Python and Go, normal size, 3 load patterns, 2 rounds = 36 runs, about 7 hours.
+#   bash scripts/run/unattended.sh scripts/run/campaigns/changing-night1.txt   (waits for the browser to close and for mains power)
+# Configs from scripts/run/make_changing.py: base load R/3 plus steps up to 2/3 R, R and 1.2 R (R = the pilot's rate); 2 -> 3 -> 2 CPUs
+# and GiB at 160 and 320 s, 480 s measured. Setups in rotation, so a slow drift affects every setup alike; runtimes interleaved.
+
+# Round 1
+scripts/run/configs/changing-keywords-java-steps.toml    ch-keywords-java-steps-r1
+scripts/run/configs/changing-keywords-python-steps.toml  ch-keywords-python-steps-r1
+scripts/run/configs/changing-keywords-go-steps.toml      ch-keywords-go-steps-r1
+scripts/run/configs/changing-sessions-java-steps.toml    ch-sessions-java-steps-r1
+scripts/run/configs/changing-sessions-python-steps.toml  ch-sessions-python-steps-r1
+scripts/run/configs/changing-sessions-go-steps.toml      ch-sessions-go-steps-r1
+scripts/run/configs/changing-keywords-java-spikes.toml   ch-keywords-java-spikes-r1
+scripts/run/configs/changing-keywords-python-spikes.toml ch-keywords-python-spikes-r1
+scripts/run/configs/changing-keywords-go-spikes.toml     ch-keywords-go-spikes-r1
+scripts/run/configs/changing-sessions-java-spikes.toml   ch-sessions-java-spikes-r1
+scripts/run/configs/changing-sessions-python-spikes.toml ch-sessions-python-spikes-r1
+scripts/run/configs/changing-sessions-go-spikes.toml     ch-sessions-go-spikes-r1
+scripts/run/configs/changing-keywords-java-waves.toml    ch-keywords-java-waves-r1
+scripts/run/configs/changing-keywords-python-waves.toml  ch-keywords-python-waves-r1
+scripts/run/configs/changing-keywords-go-waves.toml      ch-keywords-go-waves-r1
+scripts/run/configs/changing-sessions-java-waves.toml    ch-sessions-java-waves-r1
+scripts/run/configs/changing-sessions-python-waves.toml  ch-sessions-python-waves-r1
+scripts/run/configs/changing-sessions-go-waves.toml      ch-sessions-go-waves-r1
+
+# Round 2
+scripts/run/configs/changing-keywords-java-steps.toml    ch-keywords-java-steps-r2
+scripts/run/configs/changing-keywords-python-steps.toml  ch-keywords-python-steps-r2
+scripts/run/configs/changing-keywords-go-steps.toml      ch-keywords-go-steps-r2
+scripts/run/configs/changing-sessions-java-steps.toml    ch-sessions-java-steps-r2
+scripts/run/configs/changing-sessions-python-steps.toml  ch-sessions-python-steps-r2
+scripts/run/configs/changing-sessions-go-steps.toml      ch-sessions-go-steps-r2
+scripts/run/configs/changing-keywords-java-spikes.toml   ch-keywords-java-spikes-r2
+scripts/run/configs/changing-keywords-python-spikes.toml ch-keywords-python-spikes-r2
+scripts/run/configs/changing-keywords-go-spikes.toml     ch-keywords-go-spikes-r2
+scripts/run/configs/changing-sessions-java-spikes.toml   ch-sessions-java-spikes-r2
+scripts/run/configs/changing-sessions-python-spikes.toml ch-sessions-python-spikes-r2
+scripts/run/configs/changing-sessions-go-spikes.toml     ch-sessions-go-spikes-r2
+scripts/run/configs/changing-keywords-java-waves.toml    ch-keywords-java-waves-r2
+scripts/run/configs/changing-keywords-python-waves.toml  ch-keywords-python-waves-r2
+scripts/run/configs/changing-keywords-go-waves.toml      ch-keywords-go-waves-r2
+scripts/run/configs/changing-sessions-java-waves.toml    ch-sessions-java-waves-r2
+scripts/run/configs/changing-sessions-python-waves.toml  ch-sessions-python-waves-r2
+scripts/run/configs/changing-sessions-go-waves.toml      ch-sessions-go-waves-r2
