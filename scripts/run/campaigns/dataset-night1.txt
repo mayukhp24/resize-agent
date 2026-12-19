@@ -1,0 +1,59 @@
+# Dataset, night 1 (CHECKLIST phase 8): Python and Go, steady loads, 42 runs, about 8 hours.
+#   bash scripts/run/unattended.sh scripts/run/campaigns/dataset-night1.txt   (waits for the browser to close and for mains power; see the script)
+# Each line: <config> <folder name under experiments/results/<date>_>. Lines run in this order, 60 s apart.
+# Per runtime and app: normal size at the pilot's load, normal size at half of it, AWS size (D-011); 2 -> 3 -> 2 CPUs and GiB (AWS size
+# 400m -> 800m -> 400m, 1 -> 2 -> 1 GiB) at 160 and 320 s, 480 s measured. The knob follows each resize as in the pilot.
+# Repeats in rotation, so that a slow drift affects every setup alike; rounds 1 to 3 hold every setup, so they come first.
+# Rounds 4 and 5 are Python's session store only (5 repeats, D-024).
+
+# Round 1
+scripts/run/configs/dataset-keywords-python-normal.toml ds-keywords-python-normal-r1
+scripts/run/configs/dataset-keywords-go-normal.toml  ds-keywords-go-normal-r1
+scripts/run/configs/dataset-sessions-python-normal.toml ds-sessions-python-normal-r1
+scripts/run/configs/dataset-sessions-go-normal.toml  ds-sessions-go-normal-r1
+scripts/run/configs/dataset-keywords-python-half.toml ds-keywords-python-half-r1
+scripts/run/configs/dataset-keywords-go-half.toml    ds-keywords-go-half-r1
+scripts/run/configs/dataset-sessions-python-half.toml ds-sessions-python-half-r1
+scripts/run/configs/dataset-sessions-go-half.toml    ds-sessions-go-half-r1
+scripts/run/configs/dataset-keywords-python-aws.toml ds-keywords-python-aws-r1
+scripts/run/configs/dataset-keywords-go-aws.toml     ds-keywords-go-aws-r1
+scripts/run/configs/dataset-sessions-python-aws.toml ds-sessions-python-aws-r1
+scripts/run/configs/dataset-sessions-go-aws.toml     ds-sessions-go-aws-r1
+
+# Round 2
+scripts/run/configs/dataset-keywords-python-normal.toml ds-keywords-python-normal-r2
+scripts/run/configs/dataset-keywords-go-normal.toml  ds-keywords-go-normal-r2
+scripts/run/configs/dataset-sessions-python-normal.toml ds-sessions-python-normal-r2
+scripts/run/configs/dataset-sessions-go-normal.toml  ds-sessions-go-normal-r2
+scripts/run/configs/dataset-keywords-python-half.toml ds-keywords-python-half-r2
+scripts/run/configs/dataset-keywords-go-half.toml    ds-keywords-go-half-r2
+scripts/run/configs/dataset-sessions-python-half.toml ds-sessions-python-half-r2
+scripts/run/configs/dataset-sessions-go-half.toml    ds-sessions-go-half-r2
+scripts/run/configs/dataset-keywords-python-aws.toml ds-keywords-python-aws-r2
+scripts/run/configs/dataset-keywords-go-aws.toml     ds-keywords-go-aws-r2
+scripts/run/configs/dataset-sessions-python-aws.toml ds-sessions-python-aws-r2
+scripts/run/configs/dataset-sessions-go-aws.toml     ds-sessions-go-aws-r2
+
+# Round 3
+scripts/run/configs/dataset-keywords-python-normal.toml ds-keywords-python-normal-r3
+scripts/run/configs/dataset-keywords-go-normal.toml  ds-keywords-go-normal-r3
+scripts/run/configs/dataset-sessions-python-normal.toml ds-sessions-python-normal-r3
+scripts/run/configs/dataset-sessions-go-normal.toml  ds-sessions-go-normal-r3
+scripts/run/configs/dataset-keywords-python-half.toml ds-keywords-python-half-r3
+scripts/run/configs/dataset-keywords-go-half.toml    ds-keywords-go-half-r3
+scripts/run/configs/dataset-sessions-python-half.toml ds-sessions-python-half-r3
+scripts/run/configs/dataset-sessions-go-half.toml    ds-sessions-go-half-r3
+scripts/run/configs/dataset-keywords-python-aws.toml ds-keywords-python-aws-r3
+scripts/run/configs/dataset-keywords-go-aws.toml     ds-keywords-go-aws-r3
+scripts/run/configs/dataset-sessions-python-aws.toml ds-sessions-python-aws-r3
+scripts/run/configs/dataset-sessions-go-aws.toml     ds-sessions-go-aws-r3
+
+# Round 4
+scripts/run/configs/dataset-sessions-python-normal.toml ds-sessions-python-normal-r4
+scripts/run/configs/dataset-sessions-python-half.toml ds-sessions-python-half-r4
+scripts/run/configs/dataset-sessions-python-aws.toml ds-sessions-python-aws-r4
+
+# Round 5
+scripts/run/configs/dataset-sessions-python-normal.toml ds-sessions-python-normal-r5
+scripts/run/configs/dataset-sessions-python-half.toml ds-sessions-python-half-r5
+scripts/run/configs/dataset-sessions-python-aws.toml ds-sessions-python-aws-r5
