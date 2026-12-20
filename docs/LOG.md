@@ -14,6 +14,16 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-21: Changing-load night set up, normal and AWS size  (Claude, for Mayukh)
+- **Goal:** the changing-load half of the dataset (D-025), for the Java ML; Python and Go for the public dataset.
+- **What we ran:** `scripts/run/make_changing.py` now also writes the AWS-size configs (`changing-<app>-<runtime>-<pattern>-aws.toml`, 18 more,
+  R = the AWS-size rate of the steady runs); the normal-size configs are unchanged. `scripts/run/campaigns/changing-night1.txt`: 90 runs, about 16 h,
+  2 whole rounds (72 runs) first, then Python's session store rounds 3 to 5. All 36 configs pass the driver's config check.
+- **Result:** (runs to follow)
+- **Problem / failure:** none yet. The changing loads have only run in the local test so far, so the first laptop run is checked by hand.
+- **Workaround / fix:** -
+- **Next:** check the first run (load levels in `raw/load_1s.csv` against the plan, the resizes), then let the list run.
+
 ## 2026-12-20: Steady-load runs: 80 of 80 ok  (Claude, for Mayukh)
 - **Goal:** the study's steady-load runs, also part of the public dataset (D-025), unattended on the laptop.
 - **What we ran:** `scripts/run/campaigns/steady-night1.txt` (setups normal, noknob, aws: 60 runs, 02:31 to 13:16 IST) through `scripts/run/unattended.sh`, then

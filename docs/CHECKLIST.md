@@ -150,7 +150,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
       (224 MiB already was). A cleanup cost 53 µs per MiB of data in use there and 22 µs in the session store; possibly a fixed part per cleanup
       ([pilot, afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md)). Check any new formula on sweet spots of the study's apps, fixed before, as in D-020
 - [ ] Dataset loads that change over time (rising, falling, spikes, repeating patterns): with a steady load the next 30 s look like the last 30 s, and the ML has nothing to predict
-      Built 2026-12-20 (D-025): `[[load.step]]`, extra wrk2 runs on top of a base; 3 patterns, 18 configs (`make_changing.py`); tick once they ran on the laptop
+      Built 2026-12-20 (D-025): `[[load.step]]`, extra wrk2 runs on top of a base; 3 patterns, 18 configs (`make_changing.py`), 36 with the AWS-size ones (2026-12-21), 90-run list; tick once they ran on the laptop
 - [ ] Measure k (cleanup CPU per MiB of data in use) again on AWS before using the heap need formula (D-020) there: it depends on the processor
 - [ ] Schema: columns, units, run id, per-runtime columns, and the Java labels (peak heap need and peak non-heap
       overhead over the next 30 s), written down in `ml/`
