@@ -1,0 +1,23 @@
+15:06:58 Run 2026-12-20_st-sessions-python-half-r2: python, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-sessions-python-half-r2
+15:06:58 Deploying run-python (2 CPUs / 2Gi)
+15:07:03 [event] knob at start: 2
+15:07:05 Load: 300 requests/s, 50 connections, 90 s warmup + 480 s measured; t = 0 at 15:08:36
+15:11:15 Event at t = 160 s: cpu 3, memory 3Gi, knob 3
+15:11:16 [event] resize asked: 3 CPUs / 3Gi
+15:11:16 [event] cpu limit applied: 3 CPUs
+15:11:16 [event] memory limit applied: 3072 MiB
+15:11:16 [event] knob asked: 3
+15:11:16 [event] knob set: 3
+15:13:55 Event at t = 320 s: cpu 2, memory 2Gi, knob 2
+15:13:55 [event] knob asked: 2
+15:13:56 [event] knob set: 2
+15:13:56 [event] resize asked: 2 CPUs / 2Gi
+15:13:56 [event] cpu limit applied: 2 CPUs
+15:13:56 [event] memory limit applied: 2048 MiB
+575 rows in cgroup.csv
+575 rows in host.csv
+576 rows in workers.csv
+15:16:40 Collecting the app's log and the pod's state
+15:16:40 Removing the app
+15:16:40 Done. Status: ok
+15:16:40 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-sessions-python-half-r2

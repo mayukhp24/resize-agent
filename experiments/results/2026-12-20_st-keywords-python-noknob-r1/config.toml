@@ -1,0 +1,38 @@
+# Steady-load run (study, CHECKLIST phase 6, and the public dataset, D-012, D-024), python keywords app, normal size (2 -> 3 -> 2 CPUs and GiB) at the pilot's load, knob left alone (no-change baseline).
+#   python3 scripts/run/campaign.py scripts/run/campaigns/steady-night1.txt   (3 repeats in rotation; Python's session store 5, D-024)
+# As the pilot re-run (pilot2-*.toml): 90 s warmup, then 160 s per size, resized at 160 s and back at 320 s, 480 s measured,
+# so each stretch can be measured from 80 s after a resize (D-024). The knob is left at its start value through both resizes: what the runtime does by itself. Fields: scripts/run/README.md.
+name = "steady-keywords-python-noknob"
+runtime = "python"
+warmup_s = 90
+duration_s = 480
+notes = "Steady load (study, CHECKLIST phase 6, and the public dataset, D-012): python keywords, normal size (2 -> 3 -> 2 CPUs and GiB) at the pilot's load, knob left alone (no-change baseline)."
+
+[app]
+pod = "scripts/run/apps/python-app.yaml"
+files = ["apps/python/requirements.txt", "apps/python/testapp.py", "apps/python/common.py", "apps/python/keywords.py", "apps/python/sessions.py", "apps/python/search.py"]
+port = 8080
+path = "/keywords"
+vars = {APP_ARGS = "app=keywords docs=1000 words=10000 vocab=50000"}
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"
+
+[start]
+workers = 2
+
+[load]
+rate = 165
+connections = 10
+
+[[event]]
+at_s = 160
+cpu = "3"
+memory = "3Gi"
+
+[[event]]
+at_s = 320
+cpu = "2"
+memory = "2Gi"

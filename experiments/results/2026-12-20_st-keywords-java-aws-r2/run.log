@@ -1,0 +1,22 @@
+07:54:06 Run 2026-12-20_st-keywords-java-aws-r2: java, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-keywords-java-aws-r2
+07:54:06 Deploying run-java (400m CPUs / 1Gi)
+07:54:36 [event] knob at start: 512
+07:54:38 Load: 55 requests/s, 8 connections, 90 s warmup + 480 s measured; t = 0 at 07:56:09
+07:58:48 Event at t = 160 s: cpu 800m, memory 2Gi, knob_share 0.75
+07:58:49 [event] resize asked: 800m CPUs / 2Gi
+07:58:49 [event] cpu limit applied: 0.8 CPUs
+07:58:49 [event] memory limit applied: 2048 MiB
+07:58:49 [event] knob asked: 1536 MiB
+07:58:50 [event] knob set: 1536
+08:01:28 Event at t = 320 s: cpu 400m, memory 1Gi, knob 512Mi
+08:01:28 [event] knob asked: 512 MiB
+08:01:29 [event] knob set: 512
+08:01:29 [event] resize asked: 400m CPUs / 1Gi
+08:02:22 [event] memory limit applied: 1024 MiB
+08:02:22 [event] cpu limit applied: 0.4 CPUs
+575 rows in cgroup.csv
+575 rows in host.csv
+08:04:12 Collecting the app's log and the pod's state
+08:04:12 Removing the app
+08:04:12 Done. Status: ok
+08:04:12 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-keywords-java-aws-r2

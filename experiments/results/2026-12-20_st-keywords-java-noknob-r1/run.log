@@ -1,0 +1,18 @@
+03:36:00 Run 2026-12-20_st-keywords-java-noknob-r1: java, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-keywords-java-noknob-r1
+03:36:00 Deploying run-java (2 CPUs / 2Gi)
+03:36:09 [event] knob at start: 1024
+03:36:11 Load: 335 requests/s, 20 connections, 90 s warmup + 480 s measured; t = 0 at 03:37:42
+03:40:21 Event at t = 160 s: cpu 3, memory 3Gi
+03:40:22 [event] resize asked: 3 CPUs / 3Gi
+03:40:22 [event] cpu limit applied: 3 CPUs
+03:40:22 [event] memory limit applied: 3072 MiB
+03:43:01 Event at t = 320 s: cpu 2, memory 2Gi
+03:43:02 [event] resize asked: 2 CPUs / 2Gi
+03:43:02 [event] cpu limit applied: 2 CPUs
+03:43:02 [event] memory limit applied: 2048 MiB
+576 rows in cgroup.csv
+576 rows in host.csv
+03:45:46 Collecting the app's log and the pod's state
+03:45:46 Removing the app
+03:45:46 Done. Status: ok
+03:45:46 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-keywords-java-noknob-r1

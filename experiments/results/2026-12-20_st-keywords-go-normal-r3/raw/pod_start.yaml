@@ -1,0 +1,263 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","kind":"Pod","metadata":{"annotations":{},"labels":{"app":"run-go","part-of":"run-driver"},"name":"run-go","namespace":"default"},"spec":{"containers":[{"command":["sh","-c","sha256sum /app/server \u0026\u0026 exec taskset -c 0,2,4,6 /app/server"],"env":[{"name":"APP_ARGS","value":"app=keywords docs=1000 words=10000 vocab=50000"},{"name":"GOMEMLIMIT","value":"1610612736"},{"name":"GOGC","value":"100"}],"image":"docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c","name":"app","ports":[{"containerPort":8080}],"resizePolicy":[{"resourceName":"cpu","restartPolicy":"NotRequired"},{"resourceName":"memory","restartPolicy":"NotRequired"}],"resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}},"volumeMounts":[{"mountPath":"/app","name":"app"}]}],"initContainers":[{"command":["sh","-c","mkdir /build \u0026\u0026 cp /src/* /build/ \u0026\u0026 cd /build \u0026\u0026 go build -trimpath -o /app/server . \u0026\u0026 go version /app/server \u0026\u0026 sha256sum /app/server"],"env":[{"name":"CGO_ENABLED","value":"0"},{"name":"GOTOOLCHAIN","value":"local"},{"name":"GOCACHE","value":"/cache/go-build"}],"image":"docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c","name":"build","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}},"volumeMounts":[{"mountPath":"/src","name":"src"},{"mountPath":"/app","name":"app"},{"mountPath":"/cache","name":"cache"}]}],"restartPolicy":"Never","terminationGracePeriodSeconds":0,"volumes":[{"configMap":{"name":"run-go-src"},"name":"src"},{"emptyDir":{},"name":"app"},{"hostPath":{"path":"/var/cache/resize-agent","type":"DirectoryOrCreate"},"name":"cache"}]}}
+  creationTimestamp: "2026-12-20T03:50:42Z"
+  generation: 1
+  labels:
+    app: run-go
+    part-of: run-driver
+  name: run-go
+  namespace: default
+  resourceVersion: "185152"
+  uid: 00d27854-cedd-4c90-8fd8-1a2639f0d1ed
+spec:
+  containers:
+  - command:
+    - sh
+    - -c
+    - sha256sum /app/server && exec taskset -c 0,2,4,6 /app/server
+    env:
+    - name: APP_ARGS
+      value: app=keywords docs=1000 words=10000 vocab=50000
+    - name: GOMEMLIMIT
+      value: "1610612736"
+    - name: GOGC
+      value: "100"
+    image: docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
+    imagePullPolicy: IfNotPresent
+    name: app
+    ports:
+    - containerPort: 8080
+      protocol: TCP
+    resizePolicy:
+    - resourceName: cpu
+      restartPolicy: NotRequired
+    - resourceName: memory
+      restartPolicy: NotRequired
+    resources:
+      limits:
+        cpu: "2"
+        memory: 2Gi
+      requests:
+        cpu: "2"
+        memory: 2Gi
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /app
+      name: app
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-zlc5q
+      readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  initContainers:
+  - command:
+    - sh
+    - -c
+    - mkdir /build && cp /src/* /build/ && cd /build && go build -trimpath -o /app/server
+      . && go version /app/server && sha256sum /app/server
+    env:
+    - name: CGO_ENABLED
+      value: "0"
+    - name: GOTOOLCHAIN
+      value: local
+    - name: GOCACHE
+      value: /cache/go-build
+    image: docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
+    imagePullPolicy: IfNotPresent
+    name: build
+    resources:
+      limits:
+        cpu: "2"
+        memory: 2Gi
+      requests:
+        cpu: "2"
+        memory: 2Gi
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /src
+      name: src
+    - mountPath: /app
+      name: app
+    - mountPath: /cache
+      name: cache
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-zlc5q
+      readOnly: true
+  nodeName: omen
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Never
+  schedulerName: default-scheduler
+  securityContext: {}
+  serviceAccount: default
+  serviceAccountName: default
+  terminationGracePeriodSeconds: 0
+  tolerations:
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+    tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+    tolerationSeconds: 300
+  volumes:
+  - configMap:
+      defaultMode: 420
+      name: run-go-src
+    name: src
+  - emptyDir: {}
+    name: app
+  - hostPath:
+      path: /var/cache/resize-agent
+      type: DirectoryOrCreate
+    name: cache
+  - name: kube-api-access-zlc5q
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          expirationSeconds: 3607
+          path: token
+      - configMap:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          name: kube-root-ca.crt
+      - downwardAPI:
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+            path: namespace
+status:
+  allocatedResources:
+    cpu: "2"
+    memory: 2Gi
+  conditions:
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-20T03:50:43Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodReadyToStartContainers
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-20T03:50:44Z"
+    observedGeneration: 1
+    status: "True"
+    type: Initialized
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-20T03:50:44Z"
+    observedGeneration: 1
+    status: "True"
+    type: Ready
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-20T03:50:44Z"
+    observedGeneration: 1
+    status: "True"
+    type: ContainersReady
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-20T03:50:43Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodScheduled
+  containerStatuses:
+  - allocatedResources:
+      cpu: "2"
+      memory: 2Gi
+    containerID: containerd://cc31f74c0886aa47ebf84b378ca1bb08ad5e0cc243374b819ef30f7f7c3c6747
+    image: sha256:6902aa6f9c1ed2f90e85d0ce2d9e5d4f0e50de1d47dc7a3b4f1c2bcb2d5f0f03
+    imageID: docker.io/library/golang@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
+    lastState: {}
+    name: app
+    ready: true
+    resources:
+      limits:
+        cpu: "2"
+        memory: 2Gi
+      requests:
+        cpu: "2"
+        memory: 2Gi
+    restartCount: 0
+    started: true
+    state:
+      running:
+        startedAt: "2026-12-20T03:50:44Z"
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        uid: 0
+    volumeMounts:
+    - mountPath: /app
+      name: app
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-zlc5q
+      readOnly: true
+      recursiveReadOnly: Disabled
+  hostIP: 10.250.0.1
+  hostIPs:
+  - ip: 10.250.0.1
+  initContainerStatuses:
+  - allocatedResources:
+      cpu: "2"
+      memory: 2Gi
+    containerID: containerd://d98e2f847628df6f7b84c66f0d1f9b154db7b27129d23a6cba1785f978f0fd96
+    image: sha256:6902aa6f9c1ed2f90e85d0ce2d9e5d4f0e50de1d47dc7a3b4f1c2bcb2d5f0f03
+    imageID: docker.io/library/golang@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
+    lastState: {}
+    name: build
+    ready: true
+    resources:
+      limits:
+        cpu: "2"
+        memory: 2Gi
+      requests:
+        cpu: "2"
+        memory: 2Gi
+    restartCount: 0
+    started: false
+    state:
+      terminated:
+        containerID: containerd://d98e2f847628df6f7b84c66f0d1f9b154db7b27129d23a6cba1785f978f0fd96
+        exitCode: 0
+        finishedAt: "2026-12-20T03:50:43Z"
+        reason: Completed
+        startedAt: "2026-12-20T03:50:43Z"
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        uid: 0
+    volumeMounts:
+    - mountPath: /src
+      name: src
+    - mountPath: /app
+      name: app
+    - mountPath: /cache
+      name: cache
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-zlc5q
+      readOnly: true
+      recursiveReadOnly: Disabled
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.244.0.240
+  podIPs:
+  - ip: 10.244.0.240
+  qosClass: Guaranteed
+  resources:
+    limits:
+      cpu: "2"
+      memory: 2Gi
+    requests:
+      cpu: "2"
+      memory: 2Gi
+  startTime: "2026-12-20T03:50:43Z"
