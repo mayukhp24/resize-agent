@@ -208,3 +208,22 @@ lowest are within 10% of their average (for latency, within 1 ms also counts). 1
   would have given it 197 MiB, so it has to be looked at again before the Java labels are made.
 - Java took 28 to 34 s to give memory back after a decrease of the keyword finder's pod; every other resize took under 1 s.
 - **Full results:** [summary](../experiments/results/2026-12-18_pilot/summary.md), [looked at afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md), [re-run](../experiments/results/2026-12-18_pilot/rerun.md), go / no-go: D-024
+
+## Steady-load runs: what happens after a resize, with the same traffic before and after? (2026-12-20)
+
+80 runs, all ok: Java, Python and Go, the keyword finder (CPU-heavy) and the session store (memory-heavy). The pod grows from 2 to 3 CPUs and GiB and back
+(the small "AWS size" pod: 0.4 to 0.8 CPUs, 1 to 2 GiB). Either we tell the program about the new room (heap limit, workers, memory limit), or we leave it alone.
+
+| | Java | Python | Go |
+|---|---|---|---|
+| Normal pod, pilot load: p99 before → after growing | 5.43 → 5.43 ms | 9.97 → 10.44 ms | 4.40 → 4.11 ms |
+| Same, program left alone | 5.39 → 5.38 ms | 10.37 → 9.99 ms | 4.43 → 4.11 ms |
+| What the program did by itself | Kept its memory (1131 → 1133 MiB) | Kept 2 workers on 3 CPUs | Used the 3rd CPU (`GOMAXPROCS` 2 → 3) |
+| When told | Grew into the new memory (1153 → 2376 MiB) | Added a worker (+104 MiB) | Memory limit raised (not reached) |
+| Small AWS-size pod, told: p99 before → after | 13.97 → 5.96 ms (keyword finder), 4.60 → 1.97 ms (session store) | No change | No change |
+| Full results | [summary](../experiments/results/2026-12-20_steady/summary.md) | same | same |
+
+- **Main point:** at the pilot's load the pod used about two thirds of its CPUs and was never held back, so an extra CPU hardly mattered. The resize helped
+  where the pod was short of CPU: Java in the small pod, held back up to 36 ms every second before, not at all after.
+- **Next:** the study plan adds a load at which the pod is short of CPU before the resize, to show where a resize pays off.
+- **What this doesn't show:** loads that change over time (the ML's runs, next), CPU-only or memory-only resizes, restart-based resizes.

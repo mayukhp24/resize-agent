@@ -108,6 +108,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
       At least one load that keeps about two thirds of the pod's CPUs busy: at one third, the Java heap limit made no difference to p99 (D-019).
       Record throttling in every run, and choose `ZUncommitDelay` (10 s in the checks, Java's default is 300 s)
       Go needs a resize past 2 CPUs: up to there `GOMAXPROCS` is always 2 (LOG 2026-12-16)
+- [x] Steady-load resize runs, all three runtimes, both apps: knob following, knob left alone (the "no change" baseline), half load, AWS size; 80 runs, all ok
+      ([summary](../experiments/results/2026-12-20_steady/summary.md), D-025). Found: at the pilot's load the pods were never throttled, so the study plan needs a load at which they are
 - [ ] Reference runs: no resize, and restart-based resize (new pod at the new size)
 - [ ] Java: heap, GC, CPU use and latency after each in-place resize
 - [ ] Python: worker count, CPU use and latency after each in-place resize

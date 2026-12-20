@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-18 by Mayukh (pilot run and written up: go / no-go in D-024)
+**Last updated:** 2026-12-20 by Mayukh (steady-load runs done, 80 of 80 ok; changing loads built, D-025)
 
 ## Where we are
 - Zeroth review: done.
@@ -44,7 +44,11 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
   session store (Python memory and p99 after a worker change, Go CPU by 0.011 CPUs). "AWS-size" rates confirmed. D-020's k doesn't hold for the keyword finder: the label formula is
   looked at again before the labels are made. Mayukh chose to fix the 3 misses: the re-run (rules fixed before, D-024) passed for Go (12 of 12); Python's session store still
   missed 2 other checks (up to 17%), so 70 of 72 in all. **Go for the dataset** (D-024, Mayukh's choice): Python's session store gets 5 repeats per setup.
-  Next: the dataset run plan and the full sweep (phase 8).
+- **Steady-load runs** (2026-12-20, D-025, [summary](../experiments/results/2026-12-20_steady/summary.md)): 80 of 80 ok, unattended, no power cut. Java, Python and Go, both apps,
+  with the program told about the resize, left alone, at half load, and in the AWS-size pod. At the pilot's load an extra CPU hardly changed latency (the pods were never held back);
+  left alone, Go used the third CPU by itself, Python kept 2 workers and Java kept its memory. In the small pod Java's p99 fell from 14 to 6 ms after the resize.
+- **Changing loads built** (D-025): a base load plus extra wrk2 runs on top, 3 patterns, 45-run list ready ([local test](../experiments/results/2026-12-20_load-steps-local/meta.md)).
+  Next: the study plan (a load at which the pod is short of CPU), the changing-load night (AWS-size patterns to add) and the Java run plan up to ~50 runs.
 - Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring, the load generator, the speed limit, the Java heap limit under load, the run driver, the test apps and the pilot so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 

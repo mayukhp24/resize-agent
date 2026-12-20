@@ -14,6 +14,18 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-20: Steady-load runs: 80 of 80 ok  (Claude, for Mayukh)
+- **Goal:** the study's steady-load runs, also part of the public dataset (D-025), unattended on the laptop.
+- **What we ran:** `scripts/run/campaigns/steady-night1.txt` (setups normal, noknob, aws: 60 runs, 02:31 to 13:16 IST) through `scripts/run/unattended.sh`, then
+  `steady-half.txt` (20 runs, 13:19 to 16:52 IST), queued at Mayukh's request (12:10 IST) as a second user unit that waited for the first. Commit `c1f015a`/`cc02269` driver and lists.
+- **Result:** 80 of 80 ok, no power cut, one start each ([summary](../experiments/results/2026-12-20_steady/summary.md)). At the pilot's load the resize up hardly changed p99
+  (Go -7%, Java and Python none): the pods were never throttled. Left alone, Go used the third CPU by itself, Python kept 2 workers, Java kept its memory.
+  In the AWS-size pod, Java was throttled before the resize and its p99 fell from 13.97 to 5.96 ms after.
+- **Problem / failure:** none in the runs. The laptop's Remote Control session wouldn't push the results without Mayukh's own yes; asked on a card (pushed 17:30 IST).
+- **Workaround / fix:** -
+- **Next:** the study plan (a load at which the pod is short of CPU, CPU-only and memory-only resizes, no-resize and restart-based runs); the changing-load night
+  (add AWS-size patterns first); the Java run plan up to ~50 runs.
+
 ## 2026-12-20: Changing loads built; steady-load night 1 set up for all three runtimes  (Claude, for Mayukh)
 - **Goal:** start the dataset (CHECKLIST phase 8) with an unattended night on the laptop (Mayukh, 01:50 IST: untouched until 11 AM or later).
 - **What we ran:** sizing from the pilot re-run (runs started 10 min 41 s apart): one 480 s run is about 11 min, so ~96 runs (steady and changing) need ~18 h, two nights.
