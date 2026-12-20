@@ -1,0 +1,71 @@
+# Pod template of the run driver (scripts/run/run.py) for the study's Python test apps (apps/README.md, apps/python/).
+# The driver fills in every placeholder from the run's config:
+#   POD, CPU, MEMORY, PORT, PIN (taskset prefix, or nothing), WORKERS, and the config's [app] vars: APP_ARGS (which app and its settings).
+# No image of our own (D-021): the init container installs Flask and Gunicorn, every file pinned by hash
+# (apps/python/requirements.txt), into a folder the app container reads. The wheels are kept on the laptop in
+# /var/cache/resize-agent/python-wheels, as Maven's downloads are for Java: only the first run downloads (a few MB), later runs
+# install without the internet, so a Wi-Fi drop or switch can't stop them (LOG 2026-12-18). The hashes are checked either way.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "run-python"
+  labels: {app: "run-python", part-of: run-driver}
+spec:
+  terminationGracePeriodSeconds: 0
+  restartPolicy: Never          # if the container dies (OOM kill), the run must show it, not hide it with a restart
+  initContainers:
+    - name: install
+      image: docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+      command:
+        - sh
+        - -c
+        - >-
+          w=/cache/python-wheels;
+          pins="--quiet --no-cache-dir --disable-pip-version-check --require-hashes --only-binary=:all: -r /src/requirements.txt";
+          get() { pip install $pins --root-user-action=ignore --no-index --find-links $w --target /deps; };
+          if get 2>/dev/null; then echo "wheels: from the laptop's cache"; else
+          mkdir -p $w && pip download $pins --dest $w && get && echo "wheels: downloaded into the laptop's cache"; fi &&
+          ls /deps | grep dist-info
+      volumeMounts:
+        - {name: src, mountPath: /src}
+        - {name: deps, mountPath: /deps}
+        - {name: cache, mountPath: /cache}
+      resources:
+        requests: {cpu: "400m", memory: "1Gi"}
+        limits: {cpu: "400m", memory: "1Gi"}
+  containers:
+    - name: app
+      image: docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+      # "exec" makes Gunicorn's main process number 1, so the driver's TTIN / TTOU signals go to pid 1.
+      # sync workers: one request at a time per worker, so a worker can keep at most one CPU busy (the knob, D-014).
+      # No --preload: each worker builds the app, and its memory, for itself.
+      command:
+        - sh
+        - -c
+        - >-
+          exec taskset -c 0,2 python -m gunicorn --chdir /src --bind 0.0.0.0:8080 --workers 1 --worker-class sync
+          --timeout 30 --no-control-socket testapp:app
+      env:
+        - {name: APP_ARGS, value: "app=sessions size_kib=16 ttl_s=60 reads=4"}
+        - {name: PYTHONPATH, value: /deps}
+        - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+        - {name: PYTHONUNBUFFERED, value: "1"}
+      ports:
+        - containerPort: 8080
+      volumeMounts:
+        - {name: src, mountPath: /src}
+        - {name: deps, mountPath: /deps}
+      resizePolicy:
+        - {resourceName: cpu, restartPolicy: NotRequired}
+        - {resourceName: memory, restartPolicy: NotRequired}
+      resources:
+        requests: {cpu: "400m", memory: "1Gi"}
+        limits: {cpu: "400m", memory: "1Gi"}
+  volumes:
+    - name: src
+      configMap:
+        name: "run-python-src"
+    - name: deps
+      emptyDir: {}
+    - name: cache
+      hostPath: {path: /var/cache/resize-agent, type: DirectoryOrCreate}

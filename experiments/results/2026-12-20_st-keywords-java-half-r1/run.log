@@ -1,0 +1,22 @@
+13:19:47 Run 2026-12-20_st-keywords-java-half-r1: java, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-keywords-java-half-r1
+13:19:47 Deploying run-java (2 CPUs / 2Gi)
+13:19:56 [event] knob at start: 1024
+13:19:58 Load: 168 requests/s, 20 connections, 90 s warmup + 480 s measured; t = 0 at 13:21:29
+13:24:08 Event at t = 160 s: cpu 3, memory 3Gi, knob_share 0.75
+13:24:09 [event] resize asked: 3 CPUs / 3Gi
+13:24:09 [event] cpu limit applied: 3 CPUs
+13:24:09 [event] memory limit applied: 3072 MiB
+13:24:09 [event] knob asked: 2304 MiB
+13:24:09 [event] knob set: 2304
+13:26:48 Event at t = 320 s: cpu 2, memory 2Gi, knob 1Gi
+13:26:48 [event] knob asked: 1024 MiB
+13:26:49 [event] knob set: 1024
+13:26:49 [event] resize asked: 2 CPUs / 2Gi
+13:26:49 [event] cpu limit applied: 2 CPUs
+13:26:49 [event] memory limit applied: 2048 MiB
+575 rows in cgroup.csv
+575 rows in host.csv
+13:29:32 Collecting the app's log and the pod's state
+13:29:32 Removing the app
+13:29:32 Done. Status: ok
+13:29:32 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-keywords-java-half-r1

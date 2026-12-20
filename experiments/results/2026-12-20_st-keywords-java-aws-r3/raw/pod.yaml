@@ -1,0 +1,66 @@
+# Pod template of the run driver (scripts/run/run.py) for the study's Java test apps (apps/README.md, apps/java/).
+# The driver fills in every placeholder from the run's config:
+#   POD, CPU, MEMORY, PORT, PIN (taskset prefix, or nothing), XMX and SOFTMAX (bytes), and the config's [app] vars:
+#   APP_ARGS (which app and its settings) and UNCOMMIT_DELAY (seconds).
+# No image of our own (D-021): the init container builds the Spring Boot jar from the source in the ConfigMap with Maven,
+# from pinned official images. Maven's downloads are kept on the laptop in /var/cache/resize-agent/maven, so only the
+# first build downloads anything. The build has the pod's own CPU and memory (requests = limits in every container keep
+# the pod "Guaranteed"). The app container prints the jar's SHA-256 first: the same source gives the same jar.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "run-java"
+  labels: {app: "run-java", part-of: run-driver}
+spec:
+  terminationGracePeriodSeconds: 0
+  restartPolicy: Never          # if the JVM dies (OOM kill), the run must show it, not hide it with a restart
+  initContainers:
+    - name: build
+      image: docker.io/library/maven:3.9.16-eclipse-temurin-25-noble@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+      command:
+        - sh
+        - -c
+        - >-
+          mkdir -p /build/src/main/java/app /build/src/main/resources &&
+          cp /src/pom.xml /build/ && cp /src/*.java /build/src/main/java/app/ && cp /src/application.properties /build/src/main/resources/ &&
+          cd /build && mvn -B -q --no-transfer-progress -Dmaven.repo.local=/cache/maven package &&
+          cp target/app.jar /app/app.jar && sha256sum /app/app.jar
+      volumeMounts:
+        - {name: src, mountPath: /src}
+        - {name: app, mountPath: /app}
+        - {name: cache, mountPath: /cache}
+      resources:
+        requests: {cpu: "400m", memory: "1Gi"}
+        limits: {cpu: "400m", memory: "1Gi"}
+  containers:
+    - name: app
+      image: docker.io/library/eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210
+      # Process 1 is the JVM (exec), so the driver's jcmd 1 reaches it. ZGC with -Xmx at the resize ceiling (D-002).
+      # gc*: the detailed cleanup log (data in use and garbage rate for D-020). timemillis: Unix time, to match it with the other files.
+      command:
+        - sh
+        - -c
+        - >-
+          sha256sum /app/app.jar &&
+          exec taskset -c 0,2 java -XX:+UseZGC -Xmx2147483648 -XX:SoftMaxHeapSize=536870912 -XX:ZUncommitDelay=10
+          -Xlog:gc*:file=/tmp/gc.log:timemillis:filecount=0 -jar /app/app.jar
+      env:
+        - {name: APP_ARGS, value: "app=keywords docs=1000 words=10000 vocab=50000"}
+      ports:
+        - containerPort: 8080
+      volumeMounts:
+        - {name: app, mountPath: /app}
+      resizePolicy:
+        - {resourceName: cpu, restartPolicy: NotRequired}
+        - {resourceName: memory, restartPolicy: NotRequired}
+      resources:
+        requests: {cpu: "400m", memory: "1Gi"}
+        limits: {cpu: "400m", memory: "1Gi"}
+  volumes:
+    - name: src
+      configMap:
+        name: "run-java-src"
+    - name: app
+      emptyDir: {}
+    - name: cache
+      hostPath: {path: /var/cache/resize-agent, type: DirectoryOrCreate}

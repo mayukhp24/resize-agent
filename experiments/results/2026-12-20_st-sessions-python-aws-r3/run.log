@@ -1,0 +1,23 @@
+11:51:32 Run 2026-12-20_st-sessions-python-aws-r3: python, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-sessions-python-aws-r3
+11:51:32 Deploying run-python (400m CPUs / 1Gi)
+11:51:40 [event] knob at start: 1
+11:51:42 Load: 200 requests/s, 20 connections, 90 s warmup + 480 s measured; t = 0 at 11:53:13
+11:55:52 Event at t = 160 s: cpu 800m, memory 2Gi, knob 2
+11:55:53 [event] resize asked: 800m CPUs / 2Gi
+11:55:53 [event] cpu limit applied: 0.8 CPUs
+11:55:53 [event] memory limit applied: 2048 MiB
+11:55:53 [event] knob asked: 2
+11:55:53 [event] knob set: 2
+11:58:32 Event at t = 320 s: cpu 400m, memory 1Gi, knob 1
+11:58:32 [event] knob asked: 1
+11:58:33 [event] knob set: 1
+11:58:33 [event] resize asked: 400m CPUs / 1Gi
+11:58:33 [event] cpu limit applied: 0.4 CPUs
+11:58:33 [event] memory limit applied: 1024 MiB
+575 rows in cgroup.csv
+575 rows in host.csv
+576 rows in workers.csv
+12:01:17 Collecting the app's log and the pod's state
+12:01:17 Removing the app
+12:01:17 Done. Status: ok
+12:01:17 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-sessions-python-aws-r3

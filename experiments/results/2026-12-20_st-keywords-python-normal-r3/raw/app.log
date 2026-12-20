@@ -1,0 +1,12 @@
+[2026-12-20 03:40:02 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-20 03:40:02 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-20 03:40:02 +0000] [1] [INFO] Using worker: sync
+[2026-12-20 03:40:02 +0000] [7] [INFO] Booting worker with pid: 7
+[2026-12-20 03:40:02 +0000] [8] [INFO] Booting worker with pid: 8
+worker 7: settings app=keywords {'docs': 1000, 'words': 10000, 'vocab': 50000}, ready in 2.4 s
+worker 8: settings app=keywords {'docs': 1000, 'words': 10000, 'vocab': 50000}, ready in 2.4 s
+[2026-12-20 03:44:18 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-20 03:44:18 +0000] [15] [INFO] Booting worker with pid: 15
+worker 15: settings app=keywords {'docs': 1000, 'words': 10000, 'vocab': 50000}, ready in 2.4 s
+[2026-12-20 03:46:58 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-20 03:46:58 +0000] [7] [INFO] Worker exiting (pid: 7)

@@ -1,0 +1,19 @@
+07:00:34 Run 2026-12-20_st-keywords-python-noknob-r2: python, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-keywords-python-noknob-r2
+07:00:34 Deploying run-python (2 CPUs / 2Gi)
+07:00:40 [event] knob at start: 2
+07:00:42 Load: 165 requests/s, 10 connections, 90 s warmup + 480 s measured; t = 0 at 07:02:13
+07:04:52 Event at t = 160 s: cpu 3, memory 3Gi
+07:04:53 [event] resize asked: 3 CPUs / 3Gi
+07:04:53 [event] cpu limit applied: 3 CPUs
+07:04:53 [event] memory limit applied: 3072 MiB
+07:07:32 Event at t = 320 s: cpu 2, memory 2Gi
+07:07:33 [event] resize asked: 2 CPUs / 2Gi
+07:07:33 [event] cpu limit applied: 2 CPUs
+07:07:33 [event] memory limit applied: 2048 MiB
+576 rows in cgroup.csv
+576 rows in host.csv
+577 rows in workers.csv
+07:10:18 Collecting the app's log and the pod's state
+07:10:18 Removing the app
+07:10:18 Done. Status: ok
+07:10:18 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-keywords-python-noknob-r2

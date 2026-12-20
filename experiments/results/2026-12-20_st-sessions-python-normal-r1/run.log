@@ -1,0 +1,23 @@
+03:14:37 Run 2026-12-20_st-sessions-python-normal-r1: python, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-sessions-python-normal-r1
+03:14:37 Deploying run-python (2 CPUs / 2Gi)
+03:14:42 [event] knob at start: 2
+03:14:44 Load: 600 requests/s, 50 connections, 90 s warmup + 480 s measured; t = 0 at 03:16:15
+03:18:54 Event at t = 160 s: cpu 3, memory 3Gi, knob 3
+03:18:55 [event] resize asked: 3 CPUs / 3Gi
+03:18:55 [event] cpu limit applied: 3 CPUs
+03:18:55 [event] memory limit applied: 3072 MiB
+03:18:55 [event] knob asked: 3
+03:18:55 [event] knob set: 3
+03:21:34 Event at t = 320 s: cpu 2, memory 2Gi, knob 2
+03:21:34 [event] knob asked: 2
+03:21:35 [event] knob set: 2
+03:21:35 [event] resize asked: 2 CPUs / 2Gi
+03:21:35 [event] cpu limit applied: 2 CPUs
+03:21:35 [event] memory limit applied: 2048 MiB
+577 rows in cgroup.csv
+577 rows in host.csv
+578 rows in workers.csv
+03:24:21 Collecting the app's log and the pod's state
+03:24:21 Removing the app
+03:24:21 Done. Status: ok
+03:24:21 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-sessions-python-normal-r1
