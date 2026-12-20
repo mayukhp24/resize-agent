@@ -1,0 +1,18 @@
+04:29:39 Run 2026-12-20_st-sessions-go-noknob-r1: go, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-sessions-go-noknob-r1
+04:29:39 Deploying run-go (2 CPUs / 2Gi)
+04:29:41 [event] knob at start: 1536
+04:29:43 Load: 600 requests/s, 50 connections, 90 s warmup + 480 s measured; t = 0 at 04:31:14
+04:33:53 Event at t = 160 s: cpu 3, memory 3Gi
+04:33:54 [event] resize asked: 3 CPUs / 3Gi
+04:33:54 [event] cpu limit applied: 3 CPUs
+04:33:54 [event] memory limit applied: 3072 MiB
+04:36:33 Event at t = 320 s: cpu 2, memory 2Gi
+04:36:34 [event] resize asked: 2 CPUs / 2Gi
+04:36:34 [event] cpu limit applied: 2 CPUs
+04:36:34 [event] memory limit applied: 2048 MiB
+577 rows in cgroup.csv
+577 rows in host.csv
+04:39:19 Collecting the app's log and the pod's state
+04:39:19 Removing the app
+04:39:19 Done. Status: ok
+04:39:19 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-sessions-go-noknob-r1

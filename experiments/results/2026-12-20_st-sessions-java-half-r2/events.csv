@@ -1,0 +1,12 @@
+time,event,knob
+1797758782.146,knob at start,1024
+1797759035.059,resize asked: 3 CPUs / 3Gi,
+1797759035.160,cpu limit applied: 3 CPUs,
+1797759035.160,memory limit applied: 3072 MiB,
+1797759035.260,knob asked: 2304 MiB,
+1797759035.576,knob set,2304
+1797759195.000,knob asked: 1024 MiB,
+1797759195.346,knob set,1024
+1797759195.394,resize asked: 2 CPUs / 2Gi,
+1797759195.495,cpu limit applied: 2 CPUs,
+1797759195.495,memory limit applied: 2048 MiB,

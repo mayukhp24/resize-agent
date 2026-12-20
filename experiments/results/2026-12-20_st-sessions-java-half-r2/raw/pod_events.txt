@@ -1,0 +1,12 @@
+TIME                   REASON            COUNT    MESSAGE
+<nil>                  Scheduled         <none>   Successfully assigned default/run-java to omen
+2026-12-20T09:26:16Z   Pulled            1        Container image "docker.io/library/maven:3.9.16-eclipse-temurin-25-noble@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976" already present on machine and can be accessed by the pod
+2026-12-20T09:26:16Z   Created           1        Container created
+2026-12-20T09:26:16Z   Started           1        Container started
+2026-12-20T09:26:19Z   Pulled            1        Container image "docker.io/library/eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210" already present on machine and can be accessed by the pod
+2026-12-20T09:26:19Z   Created           1        Container created
+2026-12-20T09:26:19Z   Started           1        Container started
+2026-12-20T09:30:35Z   ResizeStarted     1        Pod resize started: {"initContainers":[{"name":"build","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}}}],"containers":[{"name":"app","resources":{"limits":{"cpu":"3","memory":"3Gi"},"requests":{"cpu":"3","memory":"3Gi"}}}],"generation":2}
+2026-12-20T09:30:35Z   ResizeCompleted   1        Pod resize completed: {"initContainers":[{"name":"build","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}}}],"containers":[{"name":"app","resources":{"limits":{"cpu":"3","memory":"3Gi"},"requests":{"cpu":"3","memory":"3Gi"}}}],"generation":2}
+2026-12-20T09:33:15Z   ResizeStarted     1        Pod resize started: {"initContainers":[{"name":"build","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}}}],"containers":[{"name":"app","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}}}],"generation":3}
+2026-12-20T09:33:15Z   ResizeCompleted   1        Pod resize completed: {"initContainers":[{"name":"build","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}}}],"containers":[{"name":"app","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}}}],"generation":3}

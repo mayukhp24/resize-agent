@@ -34,6 +34,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 import tomllib
 from pathlib import Path
@@ -55,7 +56,8 @@ FIELDS = {
     "app": {"pod", "files", "port", "path", "vars", "setup"},
     "pod": {"cpu", "memory", "cores"},
     "start": {"java": {"xmx", "softmax"}, "python": {"workers"}, "go": {"gomemlimit", "gogc"}},
-    "load": {"rate", "connections"},
+    "load": {"rate", "connections", "step"},
+    "step": {"at_s", "for_s", "rate", "connections"},
     "event": {"at_s", "cpu", "memory", "knob", "knob_share"},
 }
 
@@ -122,6 +124,19 @@ def load_config(path):
             errors.append(f"file not found: {f}")
     if load["connections"] > load["rate"]:
         errors.append("load.connections: use at most as many connections as requests per second (D-017)")
+    # changing loads (CHECKLIST phase 8): each step is one more wrk2 at a steady rate, on top of the base load, for for_s seconds
+    steps = sorted(load.get("step", []), key=lambda x: x.get("at_s", 0))
+    for i, x in enumerate(steps, 1):
+        unknown(f"load.step {i}", x, FIELDS["step"])
+        missing = [k for k in sorted(FIELDS["step"]) if not isinstance(x.get(k), int)]
+        if missing:
+            errors.append(f"load.step {i}: {', '.join(missing)} must be whole numbers")
+            continue
+        if not (-cfg["warmup_s"] <= x["at_s"] and x["for_s"] >= 1 and x["at_s"] + x["for_s"] <= cfg["duration_s"]):
+            errors.append(f"load.step {i}: it must start at -warmup_s or later and end by duration_s")
+        if not 1 <= x["connections"] <= x["rate"]:
+            errors.append(f"load.step {i}: connections must be 1 or more and at most the rate (D-017)")
+    load["step"] = steps
     if not (cfg["duration_s"] > 0 and cfg["warmup_s"] >= 0):
         errors.append("duration_s must be above 0 and warmup_s at least 0")
 
@@ -194,6 +209,8 @@ class Run:
         self.raw = out / "raw"
         self.cpu, self.memory = cfg["pod"]["cpu"], cfg["pod"]["memory"]
         self.procs, self.problems = {}, []
+        self.lock = threading.Lock()        # the load steps start from their own thread
+        self.halt = threading.Event()       # set when the run stops early: no new load step starts after it
         self.info = {"run_id": out.name, "runtime": self.rt, "knob": KNOBS[self.rt][0], "knob_column": KNOBS[self.rt][1],
                      "warmup_s": cfg["warmup_s"], "duration_s": cfg["duration_s"], "trial": trial}
         self.log = open(out / "run.log", "a", buffering=1)
@@ -204,14 +221,16 @@ class Run:
     # -- small helpers --
     def say(self, text):
         line = f"{time.strftime('%T')} {text}"
-        self.log.write(line + "\n")
+        with self.lock:
+            self.log.write(line + "\n")
         try:
             print(line, flush=True)
         except OSError:
             pass  # the terminal has gone (closed window, broken pipe); run.log still gets every line
 
     def event(self, text, knob=""):
-        self.events.writerow([f"{time.time():.3f}", text, knob])
+        with self.lock:
+            self.events.writerow([f"{time.time():.3f}", text, knob])
         self.say(f"[event] {text}{f': {knob}' if knob != '' else ''}")
 
     def kubectl(self, *args, stdin=None, check=True):
@@ -361,7 +380,25 @@ class Run:
 
     # -- 2. to 4. samplers, load, events --
     def start(self, name, *cmd):
-        self.procs[name] = subprocess.Popen([str(c) for c in cmd], stdout=self.log, stderr=self.log)
+        with self.lock:
+            if not self.halt.is_set():
+                self.procs[name] = subprocess.Popen([str(c) for c in cmd], stdout=self.log, stderr=self.log)
+
+    def load_steps(self, url, t0):
+        """Start each load step at its time, from a thread of its own, so that a slow resize can't hold it up. Its events say when it
+        starts and when it is due to stop; the rate really sent is in run.csv (req_due)."""
+        plan = sorted([(t0 + x["at_s"], "on", n, x) for n, x in enumerate(self.cfg["load"]["step"], 1)]
+                      + [(t0 + x["at_s"] + x["for_s"], "off", n, x) for n, x in enumerate(self.cfg["load"]["step"], 1)], key=lambda p: (p[0], p[1] == "on"))
+        for when, what, n, x in plan:
+            while time.time() < when:
+                if self.halt.wait(max(0.0, min(0.02, when - time.time()))):
+                    return
+            if what == "on":
+                self.start(f"load_step{n:02d}", "bash", REPO / "scripts/loadgen/load.sh", url, str(x["rate"]), str(x["for_s"]),
+                           str(x["connections"]), self.raw / f"load_step{n:02d}")
+                self.event(f"load step on: +{x['rate']} requests/s")
+            else:
+                self.event(f"load step off: -{x['rate']} requests/s")
 
     def stop(self, *names):
         for n in names:
@@ -390,6 +427,11 @@ class Run:
         self.say(f"Load: {load['rate']} requests/s, {load['connections']} connections, {warmup} s warmup + {duration} s measured; t = 0 at {time.strftime('%T', time.localtime(t0))}")
         self.start("load", "bash", REPO / "scripts/loadgen/load.sh", url, str(load["rate"]), str(warmup + duration + 2),
                    str(load["connections"]), self.raw / "load")
+        steps = threading.Thread(target=self.load_steps, args=(url, t0), daemon=True)
+        if load["step"]:
+            self.say(f"Load steps: {len(load['step'])} more wrk2 runs on top of the base load, from {min(x['rate'] for x in load['step'])} to "
+                     f"{max(x['rate'] for x in load['step'])} requests/s each")
+            steps.start()
         for ev in self.cfg["event"]:
             while time.time() < t0 + ev["at_s"]:
                 if self.procs["load"].poll() is not None:
@@ -402,6 +444,16 @@ class Run:
         if self.procs["load"].wait() != 0:
             raise RunFailed("wrk2 failed (see run.log)")
         self.procs.pop("load")
+        if load["step"]:
+            steps.join(30)
+            for n in range(1, len(load["step"]) + 1):
+                p = self.procs.pop(f"load_step{n:02d}", None)
+                if p is None or p.wait(60) != 0:
+                    raise RunFailed(f"load step {n} (wrk2) did not run or failed (see run.log)")
+            # one row per second from every wrk2 together; the base load's own rows are kept as load_base_1s.csv
+            (self.raw / "load_1s.csv").rename(self.raw / "load_base_1s.csv")
+            logs = [self.raw / "load_requests.csv.gz"] + [self.raw / f"load_step{n:02d}_requests.csv.gz" for n in range(1, len(load["step"]) + 1)]
+            subprocess.run([sys.executable, REPO / "scripts/loadgen/per_second.py", *logs, self.raw / "load_1s.csv"], check=True)
         self.stop("cgroup", "host", "gc_cpu", "workers")
 
     # -- 5. collect and remove --
@@ -537,7 +589,9 @@ def meta(run, status, checks):
         f"- Start settings: {', '.join(f'{k} {v}' for k, v in cfg['start'].items())}",
         "- Resize: " + ("; ".join(f"at {e['at_s']} s: {ev(e)}" for e in cfg["event"] if {"cpu", "memory"} & set(e)) or "none") + " (in place)",
         f"- Load: {(re.search(r'wrk \d\S*', sh(str(WRK2), '-v')) or [str(WRK2)])[0]}, {cfg['load']['rate']} requests/s, {cfg['load']['connections']} connections, path {cfg['app']['path']}; "
-        f"{cfg['warmup_s']} s warmup, then {cfg['duration_s']} s measured",
+        f"{cfg['warmup_s']} s warmup, then {cfg['duration_s']} s measured"
+        + (f"; changing load: {len(cfg['load']['step'])} steps on top of the base rate, each its own wrk2 (at s +requests/s for s): "
+           + ", ".join(f"{x['at_s']} +{x['rate']} {x['for_s']}" for x in cfg["load"]["step"]) if cfg["load"]["step"] else ""),
         f"- Knob setting / policy: {KNOBS[run.rt][0]}; " + ("; ".join(f"at {e['at_s']} s: {ev({k: v for k, v in e.items() if k.startswith('knob')})}"
                                                              for e in cfg["event"] if {"knob", "knob_share"} & set(e)) or "no change during the run"),
         f"- Clock: governor {(CPU / 'cpu0/cpufreq/scaling_governor').read_text().strip()}, power profile {info.get('profile')}, "
@@ -613,12 +667,14 @@ def main():
         signal.signal(s, signal.SIG_IGN)
     if failed:
         run.say(f"FAILED: {failed}. Cleaning up, please wait.")
+        run.halt.set()
         run.stop(*list(run.procs))
         if not (run.raw / "app.log").exists():
             try:
                 run.collect()
             except Exception as e:  # noqa: BLE001
                 run.say(f"could not collect everything: {e}")
+    run.halt.set()
     run.stop(*list(run.procs))
     run.say("Removing the app")
     run.remove()

@@ -1,0 +1,22 @@
+11:29:48 Run 2026-12-20_st-keywords-go-aws-r3: go, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-keywords-go-aws-r3
+11:29:48 Deploying run-go (400m CPUs / 1Gi)
+11:29:55 [event] knob at start: 768
+11:29:57 Load: 100 requests/s, 12 connections, 90 s warmup + 480 s measured; t = 0 at 11:31:28
+11:34:07 Event at t = 160 s: cpu 800m, memory 2Gi, knob_share 0.75
+11:34:08 [event] resize asked: 800m CPUs / 2Gi
+11:34:08 [event] cpu limit applied: 0.8 CPUs
+11:34:08 [event] memory limit applied: 2048 MiB
+11:34:08 [event] knob asked: 1536 MiB
+11:34:08 [event] knob set: 1536
+11:36:47 Event at t = 320 s: cpu 400m, memory 1Gi, knob 768Mi
+11:36:47 [event] knob asked: 768 MiB
+11:36:47 [event] knob set: 768
+11:36:48 [event] resize asked: 400m CPUs / 1Gi
+11:36:48 [event] cpu limit applied: 0.4 CPUs
+11:36:48 [event] memory limit applied: 1024 MiB
+575 rows in cgroup.csv
+575 rows in host.csv
+11:39:31 Collecting the app's log and the pod's state
+11:39:31 Removing the app
+11:39:31 Done. Status: ok
+11:39:31 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-20_st-keywords-go-aws-r3

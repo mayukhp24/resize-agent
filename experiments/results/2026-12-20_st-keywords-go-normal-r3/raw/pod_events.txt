@@ -1,0 +1,12 @@
+TIME                   REASON            COUNT    MESSAGE
+<nil>                  Scheduled         <none>   Successfully assigned default/run-go to omen
+2026-12-20T03:50:43Z   Pulled            1        Container image "docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c" already present on machine and can be accessed by the pod
+2026-12-20T03:50:43Z   Created           1        Container created
+2026-12-20T03:50:43Z   Started           1        Container started
+2026-12-20T03:50:44Z   Pulled            1        Container image "docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c" already present on machine and can be accessed by the pod
+2026-12-20T03:50:44Z   Created           1        Container created
+2026-12-20T03:50:44Z   Started           1        Container started
+2026-12-20T03:54:59Z   ResizeStarted     1        Pod resize started: {"initContainers":[{"name":"build","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}}}],"containers":[{"name":"app","resources":{"limits":{"cpu":"3","memory":"3Gi"},"requests":{"cpu":"3","memory":"3Gi"}}}],"generation":2}
+2026-12-20T03:54:59Z   ResizeCompleted   1        Pod resize completed: {"initContainers":[{"name":"build","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}}}],"containers":[{"name":"app","resources":{"limits":{"cpu":"3","memory":"3Gi"},"requests":{"cpu":"3","memory":"3Gi"}}}],"generation":2}
+2026-12-20T03:57:39Z   ResizeStarted     1        Pod resize started: {"initContainers":[{"name":"build","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}}}],"containers":[{"name":"app","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}}}],"generation":3}
+2026-12-20T03:57:39Z   ResizeCompleted   1        Pod resize completed: {"initContainers":[{"name":"build","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}}}],"containers":[{"name":"app","resources":{"limits":{"cpu":"2","memory":"2Gi"},"requests":{"cpu":"2","memory":"2Gi"}}}],"generation":3}
