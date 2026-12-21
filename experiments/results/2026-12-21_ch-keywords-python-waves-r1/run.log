@@ -1,0 +1,52 @@
+07:27:20 Run 2026-12-21_ch-keywords-python-waves-r1: python, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-keywords-python-waves-r1
+07:27:20 Deploying run-python (2 CPUs / 2Gi)
+07:27:26 [event] knob at start: 2
+07:27:28 Load: 55 requests/s, 3 connections, 90 s warmup + 480 s measured; t = 0 at 07:28:59
+07:27:28 Load steps: 14 more wrk2 runs on top of the base load, from 33 to 55 requests/s each
+07:27:29 [event] load step on: +55 requests/s
+07:27:29 [event] load step on: +55 requests/s
+07:28:58 [event] load step off: -55 requests/s
+07:29:08 [event] load step off: -55 requests/s
+07:29:28 [event] load step on: +55 requests/s
+07:29:49 [event] load step on: +55 requests/s
+07:30:08 [event] load step on: +33 requests/s
+07:30:28 [event] load step off: -33 requests/s
+07:30:48 [event] load step off: -55 requests/s
+07:31:08 [event] load step off: -55 requests/s
+07:31:28 [event] load step on: +55 requests/s
+07:31:38 Event at t = 160 s: cpu 3, memory 3Gi, knob 3
+07:31:39 [event] resize asked: 3 CPUs / 3Gi
+07:31:39 [event] cpu limit applied: 3 CPUs
+07:31:39 [event] memory limit applied: 3072 MiB
+07:31:39 [event] knob asked: 3
+07:31:39 [event] knob set: 3
+07:31:48 [event] load step on: +55 requests/s
+07:32:09 [event] load step on: +33 requests/s
+07:32:28 [event] load step off: -33 requests/s
+07:32:48 [event] load step off: -55 requests/s
+07:33:08 [event] load step off: -55 requests/s
+07:33:29 [event] load step on: +55 requests/s
+07:33:48 [event] load step on: +55 requests/s
+07:34:08 [event] load step on: +33 requests/s
+07:34:18 Event at t = 320 s: cpu 2, memory 2Gi, knob 2
+07:34:18 [event] knob asked: 2
+07:34:19 [event] knob set: 2
+07:34:19 [event] resize asked: 2 CPUs / 2Gi
+07:34:19 [event] cpu limit applied: 2 CPUs
+07:34:19 [event] memory limit applied: 2048 MiB
+07:34:28 [event] load step off: -33 requests/s
+07:34:48 [event] load step off: -55 requests/s
+07:35:08 [event] load step off: -55 requests/s
+07:35:28 [event] load step on: +55 requests/s
+07:35:49 [event] load step on: +55 requests/s
+07:36:08 [event] load step on: +33 requests/s
+07:36:28 [event] load step off: -33 requests/s
+07:36:48 [event] load step off: -55 requests/s
+07:36:58 [event] load step off: -55 requests/s
+575 rows in cgroup.csv
+575 rows in host.csv
+576 rows in workers.csv
+07:37:03 Collecting the app's log and the pod's state
+07:37:03 Removing the app
+07:37:03 Done. Status: ok
+07:37:03 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-keywords-python-waves-r1

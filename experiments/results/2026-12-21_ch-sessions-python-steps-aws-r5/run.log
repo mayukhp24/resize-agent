@@ -1,0 +1,50 @@
+18:38:13 Run 2026-12-21_ch-sessions-python-steps-aws-r5: python, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-sessions-python-steps-aws-r5
+18:38:13 Deploying run-python (400m CPUs / 1Gi)
+18:38:21 [event] knob at start: 1
+18:38:23 Load: 67 requests/s, 7 connections, 90 s warmup + 480 s measured; t = 0 at 18:39:54
+18:38:23 Load steps: 13 more wrk2 runs on top of the base load, from 40 to 67 requests/s each
+18:38:24 [event] load step on: +67 requests/s
+18:38:24 [event] load step on: +67 requests/s
+18:39:53 [event] load step off: -67 requests/s
+18:40:39 [event] load step on: +40 requests/s
+18:40:39 [event] load step on: +67 requests/s
+18:41:18 [event] load step off: -67 requests/s
+18:41:18 [event] load step off: -40 requests/s
+18:41:18 [event] load step off: -67 requests/s
+18:41:59 [event] load step on: +67 requests/s
+18:41:59 [event] load step on: +67 requests/s
+18:42:33 Event at t = 160 s: cpu 800m, memory 2Gi, knob 2
+18:42:34 [event] resize asked: 800m CPUs / 2Gi
+18:42:34 [event] cpu limit applied: 0.8 CPUs
+18:42:34 [event] memory limit applied: 2048 MiB
+18:42:34 [event] knob asked: 2
+18:42:34 [event] knob set: 2
+18:42:48 [event] load step on: +40 requests/s
+18:43:28 [event] load step off: -67 requests/s
+18:43:28 [event] load step off: -40 requests/s
+18:44:08 [event] load step off: -67 requests/s
+18:44:43 [event] load step on: +67 requests/s
+18:44:43 [event] load step on: +67 requests/s
+18:45:13 Event at t = 320 s: cpu 400m, memory 1Gi, knob 1
+18:45:13 [event] knob asked: 1
+18:45:14 [event] knob set: 1
+18:45:14 [event] resize asked: 400m CPUs / 1Gi
+18:45:14 [event] cpu limit applied: 0.4 CPUs
+18:45:14 [event] memory limit applied: 1024 MiB
+18:45:33 [event] load step off: -67 requests/s
+18:45:33 [event] load step off: -67 requests/s
+18:46:13 [event] load step on: +40 requests/s
+18:46:13 [event] load step on: +67 requests/s
+18:46:14 [event] load step on: +67 requests/s
+18:46:53 [event] load step off: -40 requests/s
+18:46:53 [event] load step off: -67 requests/s
+18:47:23 [event] load step on: +67 requests/s
+18:47:53 [event] load step off: -67 requests/s
+18:47:53 [event] load step off: -67 requests/s
+575 rows in cgroup.csv
+575 rows in host.csv
+576 rows in workers.csv
+18:47:58 Collecting the app's log and the pod's state
+18:47:58 Removing the app
+18:47:58 Done. Status: ok
+18:47:58 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-sessions-python-steps-aws-r5

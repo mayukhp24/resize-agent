@@ -1,0 +1,70 @@
+05:17:55 Run 2026-12-21_ch-keywords-python-spikes-r1: python, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-keywords-python-spikes-r1
+05:17:55 Deploying run-python (2 CPUs / 2Gi)
+05:18:00 [event] knob at start: 2
+05:18:02 Load: 55 requests/s, 3 connections, 90 s warmup + 480 s measured; t = 0 at 05:19:33
+05:18:02 Load steps: 23 more wrk2 runs on top of the base load, from 33 to 55 requests/s each
+05:18:02 [event] load step on: +55 requests/s
+05:18:02 [event] load step on: +55 requests/s
+05:19:32 [event] load step off: -55 requests/s
+05:20:03 [event] load step on: +33 requests/s
+05:20:03 [event] load step on: +55 requests/s
+05:20:12 [event] load step off: -33 requests/s
+05:20:12 [event] load step off: -55 requests/s
+05:20:32 [event] load step off: -55 requests/s
+05:20:52 [event] load step on: +55 requests/s
+05:21:08 [event] load step on: +33 requests/s
+05:21:08 [event] load step on: +55 requests/s
+05:21:17 [event] load step off: -33 requests/s
+05:21:17 [event] load step off: -55 requests/s
+05:21:52 [event] load step on: +33 requests/s
+05:21:52 [event] load step on: +55 requests/s
+05:22:02 [event] load step off: -33 requests/s
+05:22:02 [event] load step off: -55 requests/s
+05:22:12 Event at t = 160 s: cpu 3, memory 3Gi, knob 3
+05:22:13 [event] resize asked: 3 CPUs / 3Gi
+05:22:13 [event] cpu limit applied: 3 CPUs
+05:22:13 [event] memory limit applied: 3072 MiB
+05:22:13 [event] knob asked: 3
+05:22:13 [event] knob set: 3
+05:22:52 [event] load step on: +33 requests/s
+05:22:52 [event] load step on: +55 requests/s
+05:23:02 [event] load step off: -33 requests/s
+05:23:02 [event] load step off: -55 requests/s
+05:23:12 [event] load step off: -55 requests/s
+05:23:33 [event] load step on: +55 requests/s
+05:23:38 [event] load step on: +33 requests/s
+05:23:38 [event] load step on: +55 requests/s
+05:23:47 [event] load step off: -33 requests/s
+05:23:47 [event] load step off: -55 requests/s
+05:24:22 [event] load step on: +33 requests/s
+05:24:22 [event] load step on: +55 requests/s
+05:24:32 [event] load step off: -33 requests/s
+05:24:32 [event] load step off: -55 requests/s
+05:24:52 Event at t = 320 s: cpu 2, memory 2Gi, knob 2
+05:24:52 [event] knob asked: 2
+05:24:53 [event] knob set: 2
+05:24:53 [event] resize asked: 2 CPUs / 2Gi
+05:24:53 [event] cpu limit applied: 2 CPUs
+05:24:53 [event] memory limit applied: 2048 MiB
+05:25:32 [event] load step on: +33 requests/s
+05:25:32 [event] load step on: +55 requests/s
+05:25:42 [event] load step off: -33 requests/s
+05:25:42 [event] load step off: -55 requests/s
+05:25:57 [event] load step off: -55 requests/s
+05:26:17 [event] load step on: +55 requests/s
+05:26:22 [event] load step on: +33 requests/s
+05:26:22 [event] load step on: +55 requests/s
+05:26:32 [event] load step off: -33 requests/s
+05:26:32 [event] load step off: -55 requests/s
+05:27:03 [event] load step on: +33 requests/s
+05:27:03 [event] load step on: +55 requests/s
+05:27:12 [event] load step off: -33 requests/s
+05:27:12 [event] load step off: -55 requests/s
+05:27:32 [event] load step off: -55 requests/s
+575 rows in cgroup.csv
+575 rows in host.csv
+576 rows in workers.csv
+05:27:38 Collecting the app's log and the pod's state
+05:27:38 Removing the app
+05:27:38 Done. Status: ok
+05:27:38 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-keywords-python-spikes-r1

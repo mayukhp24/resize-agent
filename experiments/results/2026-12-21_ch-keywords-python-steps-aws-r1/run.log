@@ -1,0 +1,50 @@
+04:13:09 Run 2026-12-21_ch-keywords-python-steps-aws-r1: python, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-keywords-python-steps-aws-r1
+04:13:09 Deploying run-python (400m CPUs / 1Gi)
+04:13:23 [event] knob at start: 1
+04:13:25 Load: 12 requests/s, 1 connections, 90 s warmup + 480 s measured; t = 0 at 04:14:56
+04:13:25 Load steps: 13 more wrk2 runs on top of the base load, from 7 to 12 requests/s each
+04:13:25 [event] load step on: +12 requests/s
+04:13:26 [event] load step on: +12 requests/s
+04:14:55 [event] load step off: -12 requests/s
+04:15:40 [event] load step on: +7 requests/s
+04:15:40 [event] load step on: +12 requests/s
+04:16:20 [event] load step off: -12 requests/s
+04:16:21 [event] load step off: -7 requests/s
+04:16:21 [event] load step off: -12 requests/s
+04:17:00 [event] load step on: +12 requests/s
+04:17:01 [event] load step on: +12 requests/s
+04:17:35 Event at t = 160 s: cpu 800m, memory 2Gi, knob 2
+04:17:36 [event] resize asked: 800m CPUs / 2Gi
+04:17:36 [event] cpu limit applied: 0.8 CPUs
+04:17:36 [event] memory limit applied: 2048 MiB
+04:17:36 [event] knob asked: 2
+04:17:36 [event] knob set: 2
+04:17:51 [event] load step on: +7 requests/s
+04:18:30 [event] load step off: -12 requests/s
+04:18:30 [event] load step off: -7 requests/s
+04:19:10 [event] load step off: -12 requests/s
+04:19:45 [event] load step on: +12 requests/s
+04:19:45 [event] load step on: +12 requests/s
+04:20:15 Event at t = 320 s: cpu 400m, memory 1Gi, knob 1
+04:20:15 [event] knob asked: 1
+04:20:16 [event] knob set: 1
+04:20:16 [event] resize asked: 400m CPUs / 1Gi
+04:20:16 [event] cpu limit applied: 0.4 CPUs
+04:20:16 [event] memory limit applied: 1024 MiB
+04:20:35 [event] load step off: -12 requests/s
+04:20:35 [event] load step off: -12 requests/s
+04:21:15 [event] load step on: +7 requests/s
+04:21:16 [event] load step on: +12 requests/s
+04:21:16 [event] load step on: +12 requests/s
+04:21:55 [event] load step off: -7 requests/s
+04:21:55 [event] load step off: -12 requests/s
+04:22:25 [event] load step on: +12 requests/s
+04:22:55 [event] load step off: -12 requests/s
+04:22:55 [event] load step off: -12 requests/s
+575 rows in cgroup.csv
+575 rows in host.csv
+576 rows in workers.csv
+04:23:00 Collecting the app's log and the pod's state
+04:23:00 Removing the app
+04:23:00 Done. Status: ok
+04:23:00 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-keywords-python-steps-aws-r1

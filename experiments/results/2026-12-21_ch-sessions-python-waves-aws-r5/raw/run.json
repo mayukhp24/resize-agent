@@ -1,0 +1,17 @@
+{
+ "run_id": "2026-12-21_ch-sessions-python-waves-aws-r5",
+ "runtime": "python",
+ "knob": "Gunicorn workers",
+ "knob_column": "knob_workers",
+ "warmup_s": 90,
+ "duration_s": 480,
+ "trial": false,
+ "speed_start": "65",
+ "profile": "performance",
+ "hygiene": "charger plugged in; CPUs 0,1,2,3 set aside for the app; browser closed; updates paused; automatic suspend off",
+ "k8s": "v1.37.4",
+ "monitoring": "cadvisor grafana node-exporter prometheus",
+ "load_start": 1797859793.109651,
+ "t0": 1797859884,
+ "pod_end": "Running, 0 restarts"
+}

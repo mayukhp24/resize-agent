@@ -1,0 +1,364 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-21T04:06:44.197043Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "run-python",
+                "namespace": "default",
+                "resourceVersion": "267112",
+                "uid": "92b99f04-d80f-4434-b6fe-52e4014854b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned default/run-python to omen",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T04:06:44Z",
+                "name": "run-python.18f32939bc2003c0",
+                "namespace": "default",
+                "resourceVersion": "267114",
+                "uid": "72bf3a47-3b10-415f-ab84-3d5104ec2634"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-mayukh24-HyperX-OMEN",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T04:06:44Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{install}",
+                "kind": "Pod",
+                "name": "run-python",
+                "namespace": "default",
+                "resourceVersion": "267113",
+                "uid": "92b99f04-d80f-4434-b6fe-52e4014854b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T04:06:44Z",
+            "message": "Container image \"docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T04:06:44Z",
+                "name": "run-python.18f32939d4dd90bc",
+                "namespace": "default",
+                "resourceVersion": "267116",
+                "uid": "ea87969b-0e4e-4f90-bf46-4e63b68298d2"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T04:06:44Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{install}",
+                "kind": "Pod",
+                "name": "run-python",
+                "namespace": "default",
+                "resourceVersion": "267113",
+                "uid": "92b99f04-d80f-4434-b6fe-52e4014854b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T04:06:44Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T04:06:44Z",
+                "name": "run-python.18f32939d5978d52",
+                "namespace": "default",
+                "resourceVersion": "267118",
+                "uid": "6c63f297-9ea6-4d02-8b22-e01eac843d0a"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T04:06:44Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{install}",
+                "kind": "Pod",
+                "name": "run-python",
+                "namespace": "default",
+                "resourceVersion": "267113",
+                "uid": "92b99f04-d80f-4434-b6fe-52e4014854b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T04:06:44Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T04:06:44Z",
+                "name": "run-python.18f32939d8719e97",
+                "namespace": "default",
+                "resourceVersion": "267119",
+                "uid": "de0cb3f6-8c2a-403b-a9d8-f1cd6c25a20e"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T04:06:46Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "run-python",
+                "namespace": "default",
+                "resourceVersion": "267113",
+                "uid": "92b99f04-d80f-4434-b6fe-52e4014854b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T04:06:46Z",
+            "message": "Container image \"docker.io/library/python:3.14.11-slim-trixie@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T04:06:46Z",
+                "name": "run-python.18f3293a56cd681b",
+                "namespace": "default",
+                "resourceVersion": "267124",
+                "uid": "fc995a55-2a20-4c7c-9406-5e55a99db242"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T04:06:46Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "run-python",
+                "namespace": "default",
+                "resourceVersion": "267113",
+                "uid": "92b99f04-d80f-4434-b6fe-52e4014854b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T04:06:46Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T04:06:46Z",
+                "name": "run-python.18f3293a576fa377",
+                "namespace": "default",
+                "resourceVersion": "267126",
+                "uid": "1fc60f57-0bd4-4bf7-b005-658df53378ab"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T04:06:46Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "run-python",
+                "namespace": "default",
+                "resourceVersion": "267113",
+                "uid": "92b99f04-d80f-4434-b6fe-52e4014854b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T04:06:46Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T04:06:46Z",
+                "name": "run-python.18f3293a5a2bfb18",
+                "namespace": "default",
+                "resourceVersion": "267127",
+                "uid": "35525312-27c0-4e70-abb1-1cfb60e63e02"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T04:11:02Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "run-python",
+                "namespace": "default",
+                "resourceVersion": "267113",
+                "uid": "92b99f04-d80f-4434-b6fe-52e4014854b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T04:11:02Z",
+            "message": "Pod resize started: {\"initContainers\":[{\"name\":\"install\",\"resources\":{\"limits\":{\"cpu\":\"2\",\"memory\":\"2Gi\"},\"requests\":{\"cpu\":\"2\",\"memory\":\"2Gi\"}}}],\"containers\":[{\"name\":\"app\",\"resources\":{\"limits\":{\"cpu\":\"3\",\"memory\":\"3Gi\"},\"requests\":{\"cpu\":\"3\",\"memory\":\"3Gi\"}}}],\"generation\":2}",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T04:11:02Z",
+                "name": "run-python.18f32975c58b514f",
+                "namespace": "default",
+                "resourceVersion": "267491",
+                "uid": "d2723a73-5817-4cde-a837-1023222527b2"
+            },
+            "reason": "ResizeStarted",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T04:11:02Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "run-python",
+                "namespace": "default",
+                "resourceVersion": "267113",
+                "uid": "92b99f04-d80f-4434-b6fe-52e4014854b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T04:11:02Z",
+            "message": "Pod resize completed: {\"initContainers\":[{\"name\":\"install\",\"resources\":{\"limits\":{\"cpu\":\"2\",\"memory\":\"2Gi\"},\"requests\":{\"cpu\":\"2\",\"memory\":\"2Gi\"}}}],\"containers\":[{\"name\":\"app\",\"resources\":{\"limits\":{\"cpu\":\"3\",\"memory\":\"3Gi\"},\"requests\":{\"cpu\":\"3\",\"memory\":\"3Gi\"}}}],\"generation\":2}",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T04:11:02Z",
+                "name": "run-python.18f32975c8863699",
+                "namespace": "default",
+                "resourceVersion": "267493",
+                "uid": "badff6fd-7043-4db1-93fc-1c746751f8e6"
+            },
+            "reason": "ResizeCompleted",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T04:13:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "run-python",
+                "namespace": "default",
+                "resourceVersion": "267113",
+                "uid": "92b99f04-d80f-4434-b6fe-52e4014854b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T04:13:42Z",
+            "message": "Pod resize started: {\"initContainers\":[{\"name\":\"install\",\"resources\":{\"limits\":{\"cpu\":\"2\",\"memory\":\"2Gi\"},\"requests\":{\"cpu\":\"2\",\"memory\":\"2Gi\"}}}],\"containers\":[{\"name\":\"app\",\"resources\":{\"limits\":{\"cpu\":\"2\",\"memory\":\"2Gi\"},\"requests\":{\"cpu\":\"2\",\"memory\":\"2Gi\"}}}],\"generation\":3}",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T04:13:42Z",
+                "name": "run-python.18f3299b11c50808",
+                "namespace": "default",
+                "resourceVersion": "267722",
+                "uid": "5343f59b-3419-427f-954f-a00309bc26d0"
+            },
+            "reason": "ResizeStarted",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T04:13:42Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "run-python",
+                "namespace": "default",
+                "resourceVersion": "267113",
+                "uid": "92b99f04-d80f-4434-b6fe-52e4014854b6"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T04:13:42Z",
+            "message": "Pod resize completed: {\"initContainers\":[{\"name\":\"install\",\"resources\":{\"limits\":{\"cpu\":\"2\",\"memory\":\"2Gi\"},\"requests\":{\"cpu\":\"2\",\"memory\":\"2Gi\"}}}],\"containers\":[{\"name\":\"app\",\"resources\":{\"limits\":{\"cpu\":\"2\",\"memory\":\"2Gi\"},\"requests\":{\"cpu\":\"2\",\"memory\":\"2Gi\"}}}],\"generation\":3}",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T04:13:42Z",
+                "name": "run-python.18f3299b14a6dad1",
+                "namespace": "default",
+                "resourceVersion": "267724",
+                "uid": "eb497393-2b27-4479-a557-858b086be9cb"
+            },
+            "reason": "ResizeCompleted",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

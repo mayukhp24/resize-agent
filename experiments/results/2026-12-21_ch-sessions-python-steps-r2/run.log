@@ -1,0 +1,50 @@
+10:08:52 Run 2026-12-21_ch-sessions-python-steps-r2: python, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-sessions-python-steps-r2
+10:08:52 Deploying run-python (2 CPUs / 2Gi)
+10:08:57 [event] knob at start: 2
+10:08:59 Load: 200 requests/s, 17 connections, 90 s warmup + 480 s measured; t = 0 at 10:10:30
+10:08:59 Load steps: 13 more wrk2 runs on top of the base load, from 120 to 200 requests/s each
+10:08:59 [event] load step on: +200 requests/s
+10:08:59 [event] load step on: +200 requests/s
+10:10:29 [event] load step off: -200 requests/s
+10:11:15 [event] load step on: +120 requests/s
+10:11:15 [event] load step on: +200 requests/s
+10:11:54 [event] load step off: -200 requests/s
+10:11:54 [event] load step off: -120 requests/s
+10:11:54 [event] load step off: -200 requests/s
+10:12:34 [event] load step on: +200 requests/s
+10:12:34 [event] load step on: +200 requests/s
+10:13:09 Event at t = 160 s: cpu 3, memory 3Gi, knob 3
+10:13:10 [event] resize asked: 3 CPUs / 3Gi
+10:13:10 [event] cpu limit applied: 3 CPUs
+10:13:10 [event] memory limit applied: 3072 MiB
+10:13:10 [event] knob asked: 3
+10:13:10 [event] knob set: 3
+10:13:25 [event] load step on: +120 requests/s
+10:14:04 [event] load step off: -200 requests/s
+10:14:04 [event] load step off: -120 requests/s
+10:14:44 [event] load step off: -200 requests/s
+10:15:19 [event] load step on: +200 requests/s
+10:15:19 [event] load step on: +200 requests/s
+10:15:49 Event at t = 320 s: cpu 2, memory 2Gi, knob 2
+10:15:49 [event] knob asked: 2
+10:15:50 [event] knob set: 2
+10:15:50 [event] resize asked: 2 CPUs / 2Gi
+10:15:50 [event] cpu limit applied: 2 CPUs
+10:15:50 [event] memory limit applied: 2048 MiB
+10:16:09 [event] load step off: -200 requests/s
+10:16:09 [event] load step off: -200 requests/s
+10:16:50 [event] load step on: +120 requests/s
+10:16:50 [event] load step on: +200 requests/s
+10:16:50 [event] load step on: +200 requests/s
+10:17:29 [event] load step off: -120 requests/s
+10:17:29 [event] load step off: -200 requests/s
+10:18:00 [event] load step on: +200 requests/s
+10:18:29 [event] load step off: -200 requests/s
+10:18:29 [event] load step off: -200 requests/s
+576 rows in cgroup.csv
+576 rows in host.csv
+577 rows in workers.csv
+10:18:35 Collecting the app's log and the pod's state
+10:18:35 Removing the app
+10:18:35 Done. Status: ok
+10:18:35 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-sessions-python-steps-r2

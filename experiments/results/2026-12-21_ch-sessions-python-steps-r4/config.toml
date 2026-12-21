@@ -1,0 +1,119 @@
+# Changing load (CHECKLIST phase 8, dataset), python sessions app, pattern "steps". Made by scripts/run/make_changing.py; change that, not this file.
+# Load: a base of R/3 the whole run, plus steps (each its own wrk2, scripts/run/README.md) that bring it to 2/3 R, R or 1.2 R,
+# where R = 600 requests/s is the pilot's rate (about two thirds of 2 CPUs busy for the keyword finder). Warmup at R.
+# Level from t = 0 (start s, share of R): 0 s 2/3, 45 s 1.2, 85 s 1/3, 125 s 1, 175 s 1.2, 215 s 2/3, 255 s 1/3, 290 s 1, 340 s 1/3, 380 s 1.2, 420 s 2/3, 450 s 1.
+# Pod: 2 -> 3 -> 2 CPUs and GiB at 160 and 320 s, knob following each resize as in the pilot; 480 s measured. Load changes stay 10 s or more from a resize.
+name = "changing-sessions-python-steps"
+runtime = "python"
+warmup_s = 90
+duration_s = 480
+notes = "Dataset, changing load (CHECKLIST phase 8): python sessions, pattern steps, R = 600 requests/s; 2 -> 3 -> 2 CPUs and GiB."
+
+[app]
+pod = "scripts/run/apps/python-app.yaml"
+files = ["apps/python/requirements.txt", "apps/python/testapp.py", "apps/python/common.py", "apps/python/keywords.py", "apps/python/sessions.py", "apps/python/search.py"]
+port = 8080
+path = "/sessions"
+vars = {APP_ARGS = "app=sessions size_kib=16 ttl_s=60 reads=4"}
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"
+
+[start]
+workers = 2
+
+[load]
+rate = 200            # base: R/3
+connections = 17
+
+[[load.step]]
+at_s = -90
+for_s = 90
+rate = 200
+connections = 17
+
+[[load.step]]
+at_s = -90
+for_s = 175
+rate = 200
+connections = 17
+
+[[load.step]]
+at_s = 45
+for_s = 40
+rate = 120
+connections = 10
+
+[[load.step]]
+at_s = 45
+for_s = 40
+rate = 200
+connections = 17
+
+[[load.step]]
+at_s = 125
+for_s = 90
+rate = 200
+connections = 17
+
+[[load.step]]
+at_s = 125
+for_s = 130
+rate = 200
+connections = 17
+
+[[load.step]]
+at_s = 175
+for_s = 40
+rate = 120
+connections = 10
+
+[[load.step]]
+at_s = 290
+for_s = 50
+rate = 200
+connections = 17
+
+[[load.step]]
+at_s = 290
+for_s = 50
+rate = 200
+connections = 17
+
+[[load.step]]
+at_s = 380
+for_s = 40
+rate = 120
+connections = 10
+
+[[load.step]]
+at_s = 380
+for_s = 40
+rate = 200
+connections = 17
+
+[[load.step]]
+at_s = 380
+for_s = 100
+rate = 200
+connections = 17
+
+[[load.step]]
+at_s = 450
+for_s = 30
+rate = 200
+connections = 17
+
+[[event]]
+at_s = 160
+cpu = "3"
+memory = "3Gi"
+knob = 3
+
+[[event]]
+at_s = 320
+cpu = "2"
+memory = "2Gi"
+knob = 2

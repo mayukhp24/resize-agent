@@ -1,0 +1,56 @@
+# Pod template of the run driver (scripts/run/run.py) for the study's Go test apps (apps/README.md, apps/go/).
+# The driver fills in every placeholder from the run's config:
+#   POD, CPU, MEMORY, PORT, PIN (taskset prefix, or nothing), GOMEMLIMIT and GOGC, and the config's [app] vars: APP_ARGS.
+# No image of our own (D-021): the init container compiles the source from the ConfigMap. Go's build cache is kept on the
+# laptop in /var/cache/resize-agent/go-build, so later builds only compile what changed. The app container prints the
+# binary's SHA-256 first (-trimpath: the same source gives the same binary).
+# Nothing sets GOMAXPROCS: Go must keep following the CPU limit by itself (D-015).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: "run-go"
+  labels: {app: "run-go", part-of: run-driver}
+spec:
+  terminationGracePeriodSeconds: 0
+  restartPolicy: Never          # if the app dies (OOM kill), the run must show it, not hide it with a restart
+  initContainers:
+    - name: build
+      image: docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
+      command: [sh, -c, "mkdir /build && cp /src/* /build/ && cd /build && go build -trimpath -o /app/server . && go version /app/server && sha256sum /app/server"]
+      env:
+        - {name: CGO_ENABLED, value: "0"}
+        - {name: GOTOOLCHAIN, value: local}
+        - {name: GOCACHE, value: /cache/go-build}
+      volumeMounts:
+        - {name: src, mountPath: /src}
+        - {name: app, mountPath: /app}
+        - {name: cache, mountPath: /cache}
+      resources:
+        requests: {cpu: "400m", memory: "1Gi"}
+        limits: {cpu: "400m", memory: "1Gi"}
+  containers:
+    - name: app
+      image: docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c
+      command: [sh, -c, "sha256sum /app/server && exec taskset -c 0,2 /app/server"]
+      env:
+        - {name: APP_ARGS, value: "app=sessions size_kib=16 ttl_s=60 reads=4"}
+        - {name: GOMEMLIMIT, value: "805306368"}
+        - {name: GOGC, value: "100"}
+      ports:
+        - containerPort: 8080
+      volumeMounts:
+        - {name: app, mountPath: /app}
+      resizePolicy:
+        - {resourceName: cpu, restartPolicy: NotRequired}
+        - {resourceName: memory, restartPolicy: NotRequired}
+      resources:
+        requests: {cpu: "400m", memory: "1Gi"}
+        limits: {cpu: "400m", memory: "1Gi"}
+  volumes:
+    - name: src
+      configMap:
+        name: "run-go-src"
+    - name: app
+      emptyDir: {}
+    - name: cache
+      hostPath: {path: /var/cache/resize-agent, type: DirectoryOrCreate}
