@@ -1,0 +1,364 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2026-12-21T08:07:08.976875Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "run-go",
+                "namespace": "default",
+                "resourceVersion": "288085",
+                "uid": "2f27db6a-8de6-4857-8713-17cb49bc257e"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned default/run-go to omen",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T08:07:08Z",
+                "name": "run-go.18f336584400c394",
+                "namespace": "default",
+                "resourceVersion": "288087",
+                "uid": "810f4c84-f9b5-4bd0-a0f6-5d3c69b07044"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-mayukh24-HyperX-OMEN",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T08:07:09Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{build}",
+                "kind": "Pod",
+                "name": "run-go",
+                "namespace": "default",
+                "resourceVersion": "288086",
+                "uid": "2f27db6a-8de6-4857-8713-17cb49bc257e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T08:07:09Z",
+            "message": "Container image \"docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T08:07:09Z",
+                "name": "run-go.18f336585d497c91",
+                "namespace": "default",
+                "resourceVersion": "288089",
+                "uid": "60c65c36-579f-4123-959f-de8d47d5a012"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T08:07:09Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{build}",
+                "kind": "Pod",
+                "name": "run-go",
+                "namespace": "default",
+                "resourceVersion": "288086",
+                "uid": "2f27db6a-8de6-4857-8713-17cb49bc257e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T08:07:09Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T08:07:09Z",
+                "name": "run-go.18f336585de84237",
+                "namespace": "default",
+                "resourceVersion": "288091",
+                "uid": "811bbda1-9f17-4948-82bb-9a36c9c04b2d"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T08:07:09Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{build}",
+                "kind": "Pod",
+                "name": "run-go",
+                "namespace": "default",
+                "resourceVersion": "288086",
+                "uid": "2f27db6a-8de6-4857-8713-17cb49bc257e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T08:07:09Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T08:07:09Z",
+                "name": "run-go.18f3365860f94115",
+                "namespace": "default",
+                "resourceVersion": "288092",
+                "uid": "1cc84994-3424-4042-ae46-009a50cbb237"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T08:07:11Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "run-go",
+                "namespace": "default",
+                "resourceVersion": "288086",
+                "uid": "2f27db6a-8de6-4857-8713-17cb49bc257e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T08:07:11Z",
+            "message": "Container image \"docker.io/library/golang:1.27.5-trixie@sha256:0927a69e8e51ee2a7c8a9eebd81faf0dc9b363f3192a7e84f8c9b41635565f3c\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T08:07:11Z",
+                "name": "run-go.18f33658cf89dd62",
+                "namespace": "default",
+                "resourceVersion": "288097",
+                "uid": "0ded9717-fa2b-4eba-8b68-64ef9c81631c"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T08:07:11Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "run-go",
+                "namespace": "default",
+                "resourceVersion": "288086",
+                "uid": "2f27db6a-8de6-4857-8713-17cb49bc257e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T08:07:11Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T08:07:11Z",
+                "name": "run-go.18f33658d02ed3eb",
+                "namespace": "default",
+                "resourceVersion": "288099",
+                "uid": "73095889-f09f-40ea-a21f-daea236fb229"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T08:07:11Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "run-go",
+                "namespace": "default",
+                "resourceVersion": "288086",
+                "uid": "2f27db6a-8de6-4857-8713-17cb49bc257e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T08:07:11Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T08:07:11Z",
+                "name": "run-go.18f33658d2de32ec",
+                "namespace": "default",
+                "resourceVersion": "288100",
+                "uid": "83464779-cc1f-40ef-8a3b-4039ea1b3aef"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T08:11:24Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "run-go",
+                "namespace": "default",
+                "resourceVersion": "288086",
+                "uid": "2f27db6a-8de6-4857-8713-17cb49bc257e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T08:11:24Z",
+            "message": "Pod resize started: {\"initContainers\":[{\"name\":\"build\",\"resources\":{\"limits\":{\"cpu\":\"400m\",\"memory\":\"1Gi\"},\"requests\":{\"cpu\":\"400m\",\"memory\":\"1Gi\"}}}],\"containers\":[{\"name\":\"app\",\"resources\":{\"limits\":{\"cpu\":\"800m\",\"memory\":\"2Gi\"},\"requests\":{\"cpu\":\"800m\",\"memory\":\"2Gi\"}}}],\"generation\":2}",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T08:11:24Z",
+                "name": "run-go.18f33693a78aae5d",
+                "namespace": "default",
+                "resourceVersion": "288460",
+                "uid": "33a4a162-88e6-476d-bf30-0b30ef6fd79a"
+            },
+            "reason": "ResizeStarted",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T08:11:24Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "run-go",
+                "namespace": "default",
+                "resourceVersion": "288086",
+                "uid": "2f27db6a-8de6-4857-8713-17cb49bc257e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T08:11:24Z",
+            "message": "Pod resize completed: {\"initContainers\":[{\"name\":\"build\",\"resources\":{\"limits\":{\"cpu\":\"400m\",\"memory\":\"1Gi\"},\"requests\":{\"cpu\":\"400m\",\"memory\":\"1Gi\"}}}],\"containers\":[{\"name\":\"app\",\"resources\":{\"limits\":{\"cpu\":\"800m\",\"memory\":\"2Gi\"},\"requests\":{\"cpu\":\"800m\",\"memory\":\"2Gi\"}}}],\"generation\":2}",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T08:11:24Z",
+                "name": "run-go.18f33693aa3c131e",
+                "namespace": "default",
+                "resourceVersion": "288462",
+                "uid": "6fbbe462-df7f-400d-a952-7918a60a1fdb"
+            },
+            "reason": "ResizeCompleted",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T08:14:04Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "run-go",
+                "namespace": "default",
+                "resourceVersion": "288086",
+                "uid": "2f27db6a-8de6-4857-8713-17cb49bc257e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T08:14:04Z",
+            "message": "Pod resize started: {\"initContainers\":[{\"name\":\"build\",\"resources\":{\"limits\":{\"cpu\":\"400m\",\"memory\":\"1Gi\"},\"requests\":{\"cpu\":\"400m\",\"memory\":\"1Gi\"}}}],\"containers\":[{\"name\":\"app\",\"resources\":{\"limits\":{\"cpu\":\"400m\",\"memory\":\"1Gi\"},\"requests\":{\"cpu\":\"400m\",\"memory\":\"1Gi\"}}}],\"generation\":3}",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T08:14:04Z",
+                "name": "run-go.18f336b8e95efd64",
+                "namespace": "default",
+                "resourceVersion": "288694",
+                "uid": "08c26c69-227f-44bd-b24b-43c142ab0989"
+            },
+            "reason": "ResizeStarted",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2026-12-21T08:14:04Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "run-go",
+                "namespace": "default",
+                "resourceVersion": "288086",
+                "uid": "2f27db6a-8de6-4857-8713-17cb49bc257e"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2026-12-21T08:14:04Z",
+            "message": "Pod resize completed: {\"initContainers\":[{\"name\":\"build\",\"resources\":{\"limits\":{\"cpu\":\"400m\",\"memory\":\"1Gi\"},\"requests\":{\"cpu\":\"400m\",\"memory\":\"1Gi\"}}}],\"containers\":[{\"name\":\"app\",\"resources\":{\"limits\":{\"cpu\":\"400m\",\"memory\":\"1Gi\"},\"requests\":{\"cpu\":\"400m\",\"memory\":\"1Gi\"}}}],\"generation\":3}",
+            "metadata": {
+                "creationTimestamp": "2026-12-21T08:14:04Z",
+                "name": "run-go.18f336b8ec6f8e1e",
+                "namespace": "default",
+                "resourceVersion": "288696",
+                "uid": "5246a7e2-63c6-4a26-ae17-0a2ea44f452b"
+            },
+            "reason": "ResizeCompleted",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

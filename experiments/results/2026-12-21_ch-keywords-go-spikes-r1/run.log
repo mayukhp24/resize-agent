@@ -1,0 +1,69 @@
+05:28:38 Run 2026-12-21_ch-keywords-go-spikes-r1: go, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-keywords-go-spikes-r1
+05:28:38 Deploying run-go (2 CPUs / 2Gi)
+05:28:42 [event] knob at start: 1536
+05:28:44 Load: 178 requests/s, 10 connections, 90 s warmup + 480 s measured; t = 0 at 05:30:15
+05:28:44 Load steps: 23 more wrk2 runs on top of the base load, from 107 to 178 requests/s each
+05:28:44 [event] load step on: +178 requests/s
+05:28:44 [event] load step on: +178 requests/s
+05:30:14 [event] load step off: -178 requests/s
+05:30:45 [event] load step on: +107 requests/s
+05:30:45 [event] load step on: +178 requests/s
+05:30:54 [event] load step off: -107 requests/s
+05:30:54 [event] load step off: -178 requests/s
+05:31:14 [event] load step off: -178 requests/s
+05:31:34 [event] load step on: +178 requests/s
+05:31:50 [event] load step on: +107 requests/s
+05:31:50 [event] load step on: +178 requests/s
+05:31:59 [event] load step off: -107 requests/s
+05:31:59 [event] load step off: -178 requests/s
+05:32:34 [event] load step on: +107 requests/s
+05:32:35 [event] load step on: +178 requests/s
+05:32:44 [event] load step off: -107 requests/s
+05:32:44 [event] load step off: -178 requests/s
+05:32:54 Event at t = 160 s: cpu 3, memory 3Gi, knob_share 0.75
+05:32:55 [event] resize asked: 3 CPUs / 3Gi
+05:32:55 [event] cpu limit applied: 3 CPUs
+05:32:55 [event] memory limit applied: 3072 MiB
+05:32:55 [event] knob asked: 2304 MiB
+05:32:55 [event] knob set: 2304
+05:33:34 [event] load step on: +107 requests/s
+05:33:34 [event] load step on: +178 requests/s
+05:33:44 [event] load step off: -107 requests/s
+05:33:44 [event] load step off: -178 requests/s
+05:33:54 [event] load step off: -178 requests/s
+05:34:15 [event] load step on: +178 requests/s
+05:34:20 [event] load step on: +107 requests/s
+05:34:20 [event] load step on: +178 requests/s
+05:34:29 [event] load step off: -107 requests/s
+05:34:29 [event] load step off: -178 requests/s
+05:35:04 [event] load step on: +107 requests/s
+05:35:05 [event] load step on: +178 requests/s
+05:35:14 [event] load step off: -107 requests/s
+05:35:14 [event] load step off: -178 requests/s
+05:35:34 Event at t = 320 s: cpu 2, memory 2Gi, knob 1536Mi
+05:35:34 [event] knob asked: 1536 MiB
+05:35:35 [event] knob set: 1536
+05:35:35 [event] resize asked: 2 CPUs / 2Gi
+05:35:35 [event] cpu limit applied: 2 CPUs
+05:35:35 [event] memory limit applied: 2048 MiB
+05:36:14 [event] load step on: +107 requests/s
+05:36:15 [event] load step on: +178 requests/s
+05:36:24 [event] load step off: -107 requests/s
+05:36:24 [event] load step off: -178 requests/s
+05:36:39 [event] load step off: -178 requests/s
+05:36:59 [event] load step on: +178 requests/s
+05:37:04 [event] load step on: +107 requests/s
+05:37:05 [event] load step on: +178 requests/s
+05:37:14 [event] load step off: -107 requests/s
+05:37:14 [event] load step off: -178 requests/s
+05:37:45 [event] load step on: +107 requests/s
+05:37:45 [event] load step on: +178 requests/s
+05:37:54 [event] load step off: -107 requests/s
+05:37:54 [event] load step off: -178 requests/s
+05:38:14 [event] load step off: -178 requests/s
+576 rows in cgroup.csv
+576 rows in host.csv
+05:38:19 Collecting the app's log and the pod's state
+05:38:19 Removing the app
+05:38:19 Done. Status: ok
+05:38:19 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-keywords-go-spikes-r1

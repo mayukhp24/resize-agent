@@ -1,0 +1,49 @@
+02:57:44 Run 2026-12-21_ch-keywords-java-steps-r1: java, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-keywords-java-steps-r1
+02:57:44 Deploying run-java (2 CPUs / 2Gi)
+02:57:53 [event] knob at start: 1024
+02:57:55 Load: 112 requests/s, 7 connections, 90 s warmup + 480 s measured; t = 0 at 02:59:26
+02:57:55 Load steps: 13 more wrk2 runs on top of the base load, from 67 to 112 requests/s each
+02:57:56 [event] load step on: +112 requests/s
+02:57:56 [event] load step on: +112 requests/s
+02:59:25 [event] load step off: -112 requests/s
+03:00:11 [event] load step on: +67 requests/s
+03:00:11 [event] load step on: +112 requests/s
+03:00:50 [event] load step off: -112 requests/s
+03:00:50 [event] load step off: -67 requests/s
+03:00:50 [event] load step off: -112 requests/s
+03:01:30 [event] load step on: +112 requests/s
+03:01:30 [event] load step on: +112 requests/s
+03:02:05 Event at t = 160 s: cpu 3, memory 3Gi, knob_share 0.75
+03:02:06 [event] resize asked: 3 CPUs / 3Gi
+03:02:06 [event] cpu limit applied: 3 CPUs
+03:02:06 [event] memory limit applied: 3072 MiB
+03:02:06 [event] knob asked: 2304 MiB
+03:02:06 [event] knob set: 2304
+03:02:21 [event] load step on: +67 requests/s
+03:03:00 [event] load step off: -112 requests/s
+03:03:00 [event] load step off: -67 requests/s
+03:03:40 [event] load step off: -112 requests/s
+03:04:15 [event] load step on: +112 requests/s
+03:04:15 [event] load step on: +112 requests/s
+03:04:45 Event at t = 320 s: cpu 2, memory 2Gi, knob 1Gi
+03:04:45 [event] knob asked: 1024 MiB
+03:04:46 [event] knob set: 1024
+03:04:46 [event] resize asked: 2 CPUs / 2Gi
+03:05:05 [event] load step off: -112 requests/s
+03:05:05 [event] load step off: -112 requests/s
+03:05:12 [event] memory limit applied: 2048 MiB
+03:05:12 [event] cpu limit applied: 2 CPUs
+03:05:46 [event] load step on: +67 requests/s
+03:05:46 [event] load step on: +112 requests/s
+03:05:46 [event] load step on: +112 requests/s
+03:06:25 [event] load step off: -67 requests/s
+03:06:25 [event] load step off: -112 requests/s
+03:06:55 [event] load step on: +112 requests/s
+03:07:25 [event] load step off: -112 requests/s
+03:07:25 [event] load step off: -112 requests/s
+576 rows in cgroup.csv
+576 rows in host.csv
+03:07:30 Collecting the app's log and the pod's state
+03:07:30 Removing the app
+03:07:30 Done. Status: ok
+03:07:30 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-keywords-java-steps-r1

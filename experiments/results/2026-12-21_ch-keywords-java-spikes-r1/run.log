@@ -1,0 +1,69 @@
+05:07:09 Run 2026-12-21_ch-keywords-java-spikes-r1: java, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-keywords-java-spikes-r1
+05:07:09 Deploying run-java (2 CPUs / 2Gi)
+05:07:17 [event] knob at start: 1024
+05:07:19 Load: 112 requests/s, 7 connections, 90 s warmup + 480 s measured; t = 0 at 05:08:50
+05:07:19 Load steps: 23 more wrk2 runs on top of the base load, from 67 to 112 requests/s each
+05:07:19 [event] load step on: +112 requests/s
+05:07:19 [event] load step on: +112 requests/s
+05:08:49 [event] load step off: -112 requests/s
+05:09:20 [event] load step on: +67 requests/s
+05:09:20 [event] load step on: +112 requests/s
+05:09:29 [event] load step off: -67 requests/s
+05:09:29 [event] load step off: -112 requests/s
+05:09:49 [event] load step off: -112 requests/s
+05:10:09 [event] load step on: +112 requests/s
+05:10:25 [event] load step on: +67 requests/s
+05:10:25 [event] load step on: +112 requests/s
+05:10:34 [event] load step off: -67 requests/s
+05:10:34 [event] load step off: -112 requests/s
+05:11:09 [event] load step on: +67 requests/s
+05:11:09 [event] load step on: +112 requests/s
+05:11:19 [event] load step off: -67 requests/s
+05:11:19 [event] load step off: -112 requests/s
+05:11:29 Event at t = 160 s: cpu 3, memory 3Gi, knob_share 0.75
+05:11:30 [event] resize asked: 3 CPUs / 3Gi
+05:11:30 [event] cpu limit applied: 3 CPUs
+05:11:30 [event] memory limit applied: 3072 MiB
+05:11:30 [event] knob asked: 2304 MiB
+05:11:30 [event] knob set: 2304
+05:12:09 [event] load step on: +67 requests/s
+05:12:10 [event] load step on: +112 requests/s
+05:12:19 [event] load step off: -67 requests/s
+05:12:19 [event] load step off: -112 requests/s
+05:12:29 [event] load step off: -112 requests/s
+05:12:49 [event] load step on: +112 requests/s
+05:12:54 [event] load step on: +67 requests/s
+05:12:54 [event] load step on: +112 requests/s
+05:13:04 [event] load step off: -67 requests/s
+05:13:04 [event] load step off: -112 requests/s
+05:13:39 [event] load step on: +67 requests/s
+05:13:40 [event] load step on: +112 requests/s
+05:13:49 [event] load step off: -67 requests/s
+05:13:49 [event] load step off: -112 requests/s
+05:14:09 Event at t = 320 s: cpu 2, memory 2Gi, knob 1Gi
+05:14:09 [event] knob asked: 1024 MiB
+05:14:10 [event] knob set: 1024
+05:14:10 [event] resize asked: 2 CPUs / 2Gi
+05:14:36 [event] memory limit applied: 2048 MiB
+05:14:36 [event] cpu limit applied: 2 CPUs
+05:14:49 [event] load step on: +67 requests/s
+05:14:50 [event] load step on: +112 requests/s
+05:14:59 [event] load step off: -67 requests/s
+05:14:59 [event] load step off: -112 requests/s
+05:15:14 [event] load step off: -112 requests/s
+05:15:34 [event] load step on: +112 requests/s
+05:15:40 [event] load step on: +67 requests/s
+05:15:40 [event] load step on: +112 requests/s
+05:15:49 [event] load step off: -67 requests/s
+05:15:49 [event] load step off: -112 requests/s
+05:16:19 [event] load step on: +67 requests/s
+05:16:19 [event] load step on: +112 requests/s
+05:16:29 [event] load step off: -67 requests/s
+05:16:29 [event] load step off: -112 requests/s
+05:16:49 [event] load step off: -112 requests/s
+575 rows in cgroup.csv
+575 rows in host.csv
+05:16:54 Collecting the app's log and the pod's state
+05:16:54 Removing the app
+05:16:54 Done. Status: ok
+05:16:54 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-keywords-java-spikes-r1

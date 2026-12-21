@@ -1,0 +1,257 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","kind":"Pod","metadata":{"annotations":{},"labels":{"app":"run-java","part-of":"run-driver"},"name":"run-java","namespace":"default"},"spec":{"containers":[{"command":["sh","-c","sha256sum /app/app.jar \u0026\u0026 exec taskset -c 0,2 java -XX:+UseZGC -Xmx2147483648 -XX:SoftMaxHeapSize=536870912 -XX:ZUncommitDelay=10 -Xlog:gc*:file=/tmp/gc.log:timemillis:filecount=0 -jar /app/app.jar"],"env":[{"name":"APP_ARGS","value":"app=keywords docs=1000 words=10000 vocab=50000"}],"image":"docker.io/library/eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210","name":"app","ports":[{"containerPort":8080}],"resizePolicy":[{"resourceName":"cpu","restartPolicy":"NotRequired"},{"resourceName":"memory","restartPolicy":"NotRequired"}],"resources":{"limits":{"cpu":"400m","memory":"1Gi"},"requests":{"cpu":"400m","memory":"1Gi"}},"volumeMounts":[{"mountPath":"/app","name":"app"}]}],"initContainers":[{"command":["sh","-c","mkdir -p /build/src/main/java/app /build/src/main/resources \u0026\u0026 cp /src/pom.xml /build/ \u0026\u0026 cp /src/*.java /build/src/main/java/app/ \u0026\u0026 cp /src/application.properties /build/src/main/resources/ \u0026\u0026 cd /build \u0026\u0026 mvn -B -q --no-transfer-progress -Dmaven.repo.local=/cache/maven package \u0026\u0026 cp target/app.jar /app/app.jar \u0026\u0026 sha256sum /app/app.jar"],"image":"docker.io/library/maven:3.9.16-eclipse-temurin-25-noble@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976","name":"build","resources":{"limits":{"cpu":"400m","memory":"1Gi"},"requests":{"cpu":"400m","memory":"1Gi"}},"volumeMounts":[{"mountPath":"/src","name":"src"},{"mountPath":"/app","name":"app"},{"mountPath":"/cache","name":"cache"}]}],"restartPolicy":"Never","terminationGracePeriodSeconds":0,"volumes":[{"configMap":{"name":"run-java-src"},"name":"src"},{"emptyDir":{},"name":"app"},{"hostPath":{"path":"/var/cache/resize-agent","type":"DirectoryOrCreate"},"name":"cache"}]}}
+  creationTimestamp: "2026-12-21T00:41:26Z"
+  generation: 1
+  labels:
+    app: run-java
+    part-of: run-driver
+  name: run-java
+  namespace: default
+  resourceVersion: "249223"
+  uid: e4efb5af-9bb1-4850-b013-1c60f1158cb2
+spec:
+  containers:
+  - command:
+    - sh
+    - -c
+    - sha256sum /app/app.jar && exec taskset -c 0,2 java -XX:+UseZGC -Xmx2147483648
+      -XX:SoftMaxHeapSize=536870912 -XX:ZUncommitDelay=10 -Xlog:gc*:file=/tmp/gc.log:timemillis:filecount=0
+      -jar /app/app.jar
+    env:
+    - name: APP_ARGS
+      value: app=keywords docs=1000 words=10000 vocab=50000
+    image: docker.io/library/eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210
+    imagePullPolicy: IfNotPresent
+    name: app
+    ports:
+    - containerPort: 8080
+      protocol: TCP
+    resizePolicy:
+    - resourceName: cpu
+      restartPolicy: NotRequired
+    - resourceName: memory
+      restartPolicy: NotRequired
+    resources:
+      limits:
+        cpu: 400m
+        memory: 1Gi
+      requests:
+        cpu: 400m
+        memory: 1Gi
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /app
+      name: app
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-mrgh8
+      readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  initContainers:
+  - command:
+    - sh
+    - -c
+    - mkdir -p /build/src/main/java/app /build/src/main/resources && cp /src/pom.xml
+      /build/ && cp /src/*.java /build/src/main/java/app/ && cp /src/application.properties
+      /build/src/main/resources/ && cd /build && mvn -B -q --no-transfer-progress
+      -Dmaven.repo.local=/cache/maven package && cp target/app.jar /app/app.jar &&
+      sha256sum /app/app.jar
+    image: docker.io/library/maven:3.9.16-eclipse-temurin-25-noble@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+    imagePullPolicy: IfNotPresent
+    name: build
+    resources:
+      limits:
+        cpu: 400m
+        memory: 1Gi
+      requests:
+        cpu: 400m
+        memory: 1Gi
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /src
+      name: src
+    - mountPath: /app
+      name: app
+    - mountPath: /cache
+      name: cache
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-mrgh8
+      readOnly: true
+  nodeName: omen
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Never
+  schedulerName: default-scheduler
+  securityContext: {}
+  serviceAccount: default
+  serviceAccountName: default
+  terminationGracePeriodSeconds: 0
+  tolerations:
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+    tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+    tolerationSeconds: 300
+  volumes:
+  - configMap:
+      defaultMode: 420
+      name: run-java-src
+    name: src
+  - emptyDir: {}
+    name: app
+  - hostPath:
+      path: /var/cache/resize-agent
+      type: DirectoryOrCreate
+    name: cache
+  - name: kube-api-access-mrgh8
+    projected:
+      defaultMode: 420
+      sources:
+      - serviceAccountToken:
+          expirationSeconds: 3607
+          path: token
+      - configMap:
+          items:
+          - key: ca.crt
+            path: ca.crt
+          name: kube-root-ca.crt
+      - downwardAPI:
+          items:
+          - fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+            path: namespace
+status:
+  allocatedResources:
+    cpu: 400m
+    memory: 1Gi
+  conditions:
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-21T00:41:27Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodReadyToStartContainers
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-21T00:41:42Z"
+    observedGeneration: 1
+    status: "True"
+    type: Initialized
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-21T00:41:42Z"
+    observedGeneration: 1
+    status: "True"
+    type: Ready
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-21T00:41:42Z"
+    observedGeneration: 1
+    status: "True"
+    type: ContainersReady
+  - lastProbeTime: null
+    lastTransitionTime: "2026-12-21T00:41:26Z"
+    observedGeneration: 1
+    status: "True"
+    type: PodScheduled
+  containerStatuses:
+  - allocatedResources:
+      cpu: 400m
+      memory: 1Gi
+    containerID: containerd://de85f7a7e85302f28462e54ed76d78d3b58d32c2b26b24a8a3665ce523960589
+    image: sha256:7cc84ee1371690fc3d9aa4b61575b319d1a6bf35ba118c468078a0120dc11955
+    imageID: docker.io/library/eclipse-temurin@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210
+    lastState: {}
+    name: app
+    ready: true
+    resources:
+      limits:
+        cpu: 400m
+        memory: 1Gi
+      requests:
+        cpu: 400m
+        memory: 1Gi
+    restartCount: 0
+    started: true
+    state:
+      running:
+        startedAt: "2026-12-21T00:41:42Z"
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        uid: 0
+    volumeMounts:
+    - mountPath: /app
+      name: app
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-mrgh8
+      readOnly: true
+      recursiveReadOnly: Disabled
+  hostIP: 10.250.0.1
+  hostIPs:
+  - ip: 10.250.0.1
+  initContainerStatuses:
+  - allocatedResources:
+      cpu: 400m
+      memory: 1Gi
+    containerID: containerd://ce168a55e0897e9360fe9569e7fa6722888e0b97239834320a776cf13b764340
+    image: sha256:43e10a56c7a3f71d699403e562dc71cdf1a25ee1a6ae12bf04887c754465f823
+    imageID: docker.io/library/maven@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+    lastState: {}
+    name: build
+    ready: true
+    resources:
+      limits:
+        cpu: 400m
+        memory: 1Gi
+      requests:
+        cpu: 400m
+        memory: 1Gi
+    restartCount: 0
+    started: false
+    state:
+      terminated:
+        containerID: containerd://ce168a55e0897e9360fe9569e7fa6722888e0b97239834320a776cf13b764340
+        exitCode: 0
+        finishedAt: "2026-12-21T00:41:41Z"
+        reason: Completed
+        startedAt: "2026-12-21T00:41:27Z"
+    user:
+      linux:
+        gid: 0
+        supplementalGroups:
+        - 0
+        uid: 0
+    volumeMounts:
+    - mountPath: /src
+      name: src
+    - mountPath: /app
+      name: app
+    - mountPath: /cache
+      name: cache
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-mrgh8
+      readOnly: true
+      recursiveReadOnly: Disabled
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.244.0.53
+  podIPs:
+  - ip: 10.244.0.53
+  qosClass: Guaranteed
+  resources:
+    limits:
+      cpu: 400m
+      memory: 1Gi
+    requests:
+      cpu: 400m
+      memory: 1Gi
+  startTime: "2026-12-21T00:41:26Z"

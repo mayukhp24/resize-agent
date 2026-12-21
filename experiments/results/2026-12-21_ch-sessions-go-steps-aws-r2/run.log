@@ -1,0 +1,49 @@
+11:27:43 Run 2026-12-21_ch-sessions-go-steps-aws-r2: go, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-sessions-go-steps-aws-r2
+11:27:43 Deploying run-go (400m CPUs / 1Gi)
+11:27:46 [event] knob at start: 768
+11:27:48 Load: 67 requests/s, 7 connections, 90 s warmup + 480 s measured; t = 0 at 11:29:19
+11:27:48 Load steps: 13 more wrk2 runs on top of the base load, from 40 to 67 requests/s each
+11:27:48 [event] load step on: +67 requests/s
+11:27:48 [event] load step on: +67 requests/s
+11:29:18 [event] load step off: -67 requests/s
+11:30:03 [event] load step on: +40 requests/s
+11:30:03 [event] load step on: +67 requests/s
+11:30:43 [event] load step off: -67 requests/s
+11:30:43 [event] load step off: -40 requests/s
+11:30:43 [event] load step off: -67 requests/s
+11:31:23 [event] load step on: +67 requests/s
+11:31:23 [event] load step on: +67 requests/s
+11:31:58 Event at t = 160 s: cpu 800m, memory 2Gi, knob_share 0.75
+11:31:59 [event] resize asked: 800m CPUs / 2Gi
+11:31:59 [event] cpu limit applied: 0.8 CPUs
+11:31:59 [event] memory limit applied: 2048 MiB
+11:31:59 [event] knob asked: 1536 MiB
+11:31:59 [event] knob set: 1536
+11:32:13 [event] load step on: +40 requests/s
+11:32:53 [event] load step off: -67 requests/s
+11:32:53 [event] load step off: -40 requests/s
+11:33:33 [event] load step off: -67 requests/s
+11:34:09 [event] load step on: +67 requests/s
+11:34:09 [event] load step on: +67 requests/s
+11:34:38 Event at t = 320 s: cpu 400m, memory 1Gi, knob 768Mi
+11:34:38 [event] knob asked: 768 MiB
+11:34:38 [event] knob set: 768
+11:34:39 [event] resize asked: 400m CPUs / 1Gi
+11:34:39 [event] cpu limit applied: 0.4 CPUs
+11:34:39 [event] memory limit applied: 1024 MiB
+11:34:58 [event] load step off: -67 requests/s
+11:34:58 [event] load step off: -67 requests/s
+11:35:39 [event] load step on: +40 requests/s
+11:35:39 [event] load step on: +67 requests/s
+11:35:39 [event] load step on: +67 requests/s
+11:36:18 [event] load step off: -40 requests/s
+11:36:18 [event] load step off: -67 requests/s
+11:36:49 [event] load step on: +67 requests/s
+11:37:18 [event] load step off: -67 requests/s
+11:37:18 [event] load step off: -67 requests/s
+575 rows in cgroup.csv
+575 rows in host.csv
+11:37:22 Collecting the app's log and the pod's state
+11:37:22 Removing the app
+11:37:22 Done. Status: ok
+11:37:22 Folder: /home/mayukh24/resize-agent/experiments/results/2026-12-21_ch-sessions-go-steps-aws-r2

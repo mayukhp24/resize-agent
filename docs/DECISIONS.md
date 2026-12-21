@@ -454,7 +454,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   2. **Changing load + resize** (the dataset for the ML, phase 8): the Java ML is trained on these. Python and Go get them too: ML for Python is future
      work (D-012), and others may use Go's.
   The nights are kept to one kind each. **Night 1 (20 Dec) = steady, all three runtimes**, 60 runs, about 11 h (`scripts/run/campaigns/steady-night1.txt`).
-  The changing-load runs follow on a later night (`scripts/run/campaigns/changing-night1.txt`, 45 runs, about 8 h).
+  The changing-load runs follow on a later night (`scripts/run/campaigns/changing-night1.txt`, 90 runs with the AWS-size ones, about 16 h; see below).
 - **Steady runs:** per runtime and app, four setups: (1) normal size at the pilot's rate with the knob following each resize, (2) the same with the knob left alone
   (the "no change" baseline: what the runtime does by itself; the study's main question), (3) normal size at half the pilot's rate, knob following, (4) AWS size
   (D-011), knob following. Night 1 runs 1, 2 and 4 (Mayukh, 02:26 IST); 3 follows on another day (`steady-half.txt`, 20 runs). 2 -> 3 -> 2 CPUs and GiB at 160 and 320 s
@@ -463,7 +463,10 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Changing loads:** wrk2 sends one steady rate, so a run has a base wrk2 at R/3 for the whole run and one more wrk2 for each load step on top (`[[load.step]]`,
   `scripts/run/README.md`), giving levels R/3, 2/3 R, R and 1.2 R, where R is the pilot's rate. Three patterns (`scripts/run/make_changing.py`): steps (held 30 to
   50 s), spikes (10 s to 1.2 R, 20 s dips to R/3) and waves (a staircase up and down, 120 s a wave); load changes stay 10 s or more away from the resizes.
-  Same resizes as the steady runs, normal size. The same pattern in every repeat, so repeats can be compared.
+  Same resizes as the steady runs, at normal size and at AWS size (added 2026-12-21: the ML is tested at AWS size, so it also trains there; R is then
+  the AWS-size rate of `steady-*-aws.toml`). No knob-left-alone runs here. The same pattern in every repeat, so repeats can be compared.
+  List (2026-12-21): 2 rounds of 36 (18 setups x 2 sizes) = 72 runs, then Python's session store rounds 3 to 5 = 90 runs, most important first, so the
+  campaign can stop after any round (stop file) and go on another night.
 - **Why:** with a steady load the next 30 s look like the last 30 s, so the ML would have nothing to predict (CHECKLIST phase 8). Extra wrk2 runs leave wrk2
   itself as checked in D-017; a patch that changes its rate during a run would need that check again. The highest level, 1.2 R, keeps the keyword finder at
   about 80% of 2 CPUs (pilot: 1.32 CPUs at R), and the session store's memory well inside 2 GiB (pilot peaks at R: Java 1053 MiB, Python 961, Go 1188).
@@ -471,6 +474,9 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   44 of 50 seconds matched the plan exactly; a step's first second was 1 to 4% short and its last 4 to 9% over: a wrk2 takes about 50 ms to start
   ([local test](../experiments/results/2026-12-20_load-steps-local/meta.md)).
   The real rate is in run.csv (`req_due`) either way.
+- **Ran** 2026-12-21: 90 of 90 ok ([summary](../experiments/results/2026-12-21_changing/summary.md)). One run (`ch-sessions-python-steps-aws-r2`) failed the charger
+  check fixed before (D-023) in a power cut and was repeated as r2b the same evening. Mayukh chose to leave the failed run out of the dataset (it failed a check
+  set beforehand, not on its numbers); it stays in the git history (51a9c30).
 - **Limits:** a step's first and last second are a little off, as above. The steady list resizes CPU and memory together; the study plan (phase 6) may add
-  CPU-only and memory-only resizes. Java needs about 50 runs (D-012): the changing-load list has 12 for Java (normal size only), more to be planned.
+  CPU-only and memory-only resizes. Java needs about 50 runs (D-012): 24 steady plus 24 changing-load runs (12 normal size, 12 AWS size) = 48.
 - **Status:** active

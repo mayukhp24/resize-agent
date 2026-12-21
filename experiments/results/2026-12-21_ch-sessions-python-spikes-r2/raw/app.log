@@ -1,0 +1,12 @@
+[2026-12-21 06:51:21 +0000] [1] [INFO] Starting gunicorn 27.0.1
+[2026-12-21 06:51:21 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2026-12-21 06:51:21 +0000] [1] [INFO] Using worker: sync
+[2026-12-21 06:51:21 +0000] [7] [INFO] Booting worker with pid: 7
+[2026-12-21 06:51:21 +0000] [8] [INFO] Booting worker with pid: 8
+worker 7: settings app=sessions {'size_kib': 16, 'ttl_s': 60, 'reads': 4}, ready in 0.0 s
+worker 8: settings app=sessions {'size_kib': 16, 'ttl_s': 60, 'reads': 4}, ready in 0.0 s
+[2026-12-21 06:55:35 +0000] [1] [INFO] Handling signal: ttin
+[2026-12-21 06:55:35 +0000] [15] [INFO] Booting worker with pid: 15
+worker 15: settings app=sessions {'size_kib': 16, 'ttl_s': 60, 'reads': 4}, ready in 0.0 s
+[2026-12-21 06:58:15 +0000] [1] [INFO] Handling signal: ttou
+[2026-12-21 06:58:15 +0000] [7] [INFO] Worker exiting (pid: 7)

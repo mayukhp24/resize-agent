@@ -1,0 +1,4 @@
+# Redo of changing-load runs that failed (D-024 rule: a failed run is kept, marked failed, and replaced by an rNb run; never skipped).
+#   bash scripts/run/unattended.sh scripts/run/campaigns/changing-redo.txt   (after changing-night1.txt has ended)
+# ch-sessions-python-steps-aws-r2: on battery 37 of 480 s (power cut 11:20:28-11:21:04 IST, 2026-12-21), failed the D-023 charger check.
+scripts/run/configs/changing-sessions-python-steps-aws.toml ch-sessions-python-steps-aws-r2b

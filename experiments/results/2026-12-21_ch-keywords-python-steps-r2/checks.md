@@ -1,0 +1,15 @@
+# Checks of run 2026-12-21_ch-keywords-python-steps-r2
+
+| Check | Result | Details |
+|---|---|---|
+| measured seconds | PASS | 480 of 480 |
+| no second missing: kernel cgroup files | PASS | 480 of 480 |
+| no second missing: wrk2 | PASS | 480 of 480 |
+| no second missing: laptop clock | PASS | 480 of 480 |
+| no second missing: Gunicorn workers | PASS | 480 of 480 |
+| cgroup samples at most 500 ms late | PASS | latest 0.5 ms, median 0.2 ms |
+| speed limit 65 in every measured second (D-018) | PASS | seen: 65 |
+| on the charger in every measured second (D-023) | PASS | yes |
+| requests answered | NOTE | 64192 answered of 64196 due, 64196 sent; 0 failed, 4 unanswered |
+| OOM kills | NOTE | 0 |
+| events | NOTE | t = -92.1 s knob at start; t = -90.0 s load step on: +55 requests/s; t = -90.0 s load step on: +55 requests/s; t = 0.0 s load step off: -55 requests/s; t = 45.0 s load step on: +33 requests/s; t = 45.0 s load step on: +55 requests/s; t = 85.0 s load step off: -55 requests/s; t = 85.0 s load step off: -33 requests/s; t = 85.0 s load step off: -55 requests/s; t = 125.0 s load step on: +55 requests/s; t = 125.0 s load step on: +55 requests/s; t = 160.1 s resize asked: 3 CPUs / 3Gi; t = 160.2 s cpu limit applied: 3 CPUs; t = 160.2 s memory limit applied: 3072 MiB; t = 160.3 s knob asked: 3; t = 160.3 s knob set; t = 161.0 s kubelet ResizeStarted; t = 161.0 s kubelet ResizeCompleted; t = 175.0 s load step on: +33 requests/s; t = 215.0 s load step off: -55 requests/s; t = 215.0 s load step off: -33 requests/s; t = 255.0 s load step off: -55 requests/s; t = 290.0 s load step on: +55 requests/s; t = 290.0 s load step on: +55 requests/s; t = 320.0 s knob asked: 2; t = 320.2 s knob set; t = 320.2 s resize asked: 2 CPUs / 2Gi; t = 320.3 s cpu limit applied: 2 CPUs; t = 320.3 s memory limit applied: 2048 MiB; t = 321.0 s kubelet ResizeStarted; t = 321.0 s kubelet ResizeCompleted; t = 340.0 s load step off: -55 requests/s; t = 340.0 s load step off: -55 requests/s; t = 380.0 s load step on: +33 requests/s; t = 380.0 s load step on: +55 requests/s; t = 380.0 s load step on: +55 requests/s; t = 420.0 s load step off: -33 requests/s; t = 420.0 s load step off: -55 requests/s; t = 450.0 s load step on: +55 requests/s; t = 480.0 s load step off: -55 requests/s; t = 480.0 s load step off: -55 requests/s |

@@ -14,6 +14,21 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-21: Changing-load runs: 90 of 90 ok, normal and AWS size  (Claude, for Mayukh)
+- **Goal:** the changing-load half of the dataset (D-025), for the Java ML; Python and Go for the public dataset.
+- **What we ran:** `scripts/run/make_changing.py` now also writes the AWS-size configs (`changing-<app>-<runtime>-<pattern>-aws.toml`, 18 more,
+  R = the AWS-size rate of the steady runs); the normal-size configs are unchanged. `scripts/run/campaigns/changing-night1.txt`: 90 runs, 2 whole rounds
+  first, then Python's session store rounds 3 to 5. Unattended (`unattended.sh`, user unit) from 02:57 to 19:09 IST; the first run was checked by hand
+  (load steps within 2 ms of plan, resizes applied, 0 failed requests). Summary: `scripts/checks/changing/summarize.py`.
+- **Result:** 90 of 90 ok, [summary](../experiments/results/2026-12-21_changing/summary.md). 10.9 million requests, 0 errors, 48 unanswered; 514 of 43,200
+  seconds off the load plan, all at a step's first or last second. The bigger pod lowers p99 at high traffic where the pod is short of CPU; Java's memory follows the traffic.
+- **Problem / failure:** one run was interrupted by a power cut at 11:20 and was repeated the same evening; the repeat (r2b) is the one in the dataset.
+  When the charger came back, Ubuntu's udev rule `61-apt.rules` started `apt-daily.service` although its timer was stopped; packagekitd then held up the
+  next run's start for 3 min (the wrapper waited and went on). The home Wi-Fi was down from 15:59; the last 18 runs ran without it and match the earlier
+  rounds (runs don't use the network).
+- **Workaround / fix:** `08-measured-runs.sh` now also masks the two apt services until reboot (62d02da).
+- **Next:** the Java run plan is at 48 runs (24 steady + 24 changing, D-012 asks about 50); schema and labels (phase 8), then the ML (phase 9).
+
 ## 2026-12-20: Steady-load runs: 80 of 80 ok  (Claude, for Mayukh)
 - **Goal:** the study's steady-load runs, also part of the public dataset (D-025), unattended on the laptop.
 - **What we ran:** `scripts/run/campaigns/steady-night1.txt` (setups normal, noknob, aws: 60 runs, 02:31 to 13:16 IST) through `scripts/run/unattended.sh`, then
