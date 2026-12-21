@@ -38,6 +38,7 @@ covering all three runtimes:
 | `scripts/` | Cluster install scripts (`cluster/`), proof-of-concept checks (`checks/`), load generator (`loadgen/`), live view of Claude's laptop work (`live/`), sampler, run drivers, helpers |
 | `ml/` | Feature extraction, training, ACI |
 | `experiments/` | Run configs, plus raw results under `experiments/results/` |
+| `dataset/` | The dataset: one row per second of every ok run, one file per runtime for steady and mixed loads, a run index and a README (`scripts/dataset/build.py`) |
 
 ## How we stay in sync
 

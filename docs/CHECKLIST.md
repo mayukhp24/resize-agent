@@ -200,6 +200,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 ## 11. Public dataset and code release (deliverable 4, D-004, D-012)
 The dataset is published next to the paper so others can build on it; this is why the runs need native Linux and a quiet laptop.
 - [ ] Contents fixed: every run of all three runtimes, the 1 s CSVs and each run's `meta.md`; failed runs marked, not dropped
+      2026-12-22: `dataset/` built from the 170 ok runs (`scripts/dataset/build.py`, README with schema and units); the one run that failed a check (power cut) left out by Mayukh's choice (D-025)
 - [ ] Cleaned: no hostnames, user names or home network addresses
 - [ ] Documentation (README / datasheet): what was measured and how, hardware and software versions, schema and units,
       how runs vary, the train / test split, known limits
