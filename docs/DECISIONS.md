@@ -474,6 +474,9 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   44 of 50 seconds matched the plan exactly; a step's first second was 1 to 4% short and its last 4 to 9% over: a wrk2 takes about 50 ms to start
   ([local test](../experiments/results/2026-12-20_load-steps-local/meta.md)).
   The real rate is in run.csv (`req_due`) either way.
+- **Ran** 2026-12-21: 90 of 90 ok ([summary](../experiments/results/2026-12-21_changing/summary.md)). One run (`ch-sessions-python-steps-aws-r2`) failed the charger
+  check fixed before (D-023) in a power cut and was repeated as r2b the same evening. Mayukh chose to leave the failed run out of the dataset (it failed a check
+  set beforehand, not on its numbers); it stays in the git history (51a9c30).
 - **Limits:** a step's first and last second are a little off, as above. The steady list resizes CPU and memory together; the study plan (phase 6) may add
   CPU-only and memory-only resizes. Java needs about 50 runs (D-012): 24 steady plus 24 changing-load runs (12 normal size, 12 AWS size) = 48.
 - **Status:** active

@@ -149,8 +149,9 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Look at D-020 again before the labels are made (D-024): on the keyword finder its k came out outside the 15% allowed, and it gave a heap limit (197 MiB) at which the app was slow
       (224 MiB already was). A cleanup cost 53 µs per MiB of data in use there and 22 µs in the session store; possibly a fixed part per cleanup
       ([pilot, afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md)). Check any new formula on sweet spots of the study's apps, fixed before, as in D-020
-- [ ] Dataset loads that change over time (rising, falling, spikes, repeating patterns): with a steady load the next 30 s look like the last 30 s, and the ML has nothing to predict
-      Built 2026-12-20 (D-025): `[[load.step]]`, extra wrk2 runs on top of a base; 3 patterns, 18 configs (`make_changing.py`), 36 with the AWS-size ones (2026-12-21), 90-run list; tick once they ran on the laptop
+- [x] Dataset loads that change over time (rising, falling, spikes, repeating patterns): with a steady load the next 30 s look like the last 30 s, and the ML has nothing to predict
+      Built 2026-12-20 (D-025): `[[load.step]]`, extra wrk2 runs on top of a base; 3 patterns, 36 configs with the AWS-size ones (`make_changing.py`).
+      Ran 2026-12-21: 90 of 90 ok ([summary](../experiments/results/2026-12-21_changing/summary.md))
 - [ ] Measure k (cleanup CPU per MiB of data in use) again on AWS before using the heap need formula (D-020) there: it depends on the processor
 - [ ] Schema: columns, units, run id, per-runtime columns, and the Java labels (peak heap need and peak non-heap
       overhead over the next 30 s), written down in `ml/`
@@ -158,10 +159,10 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Run plan written: for Java, pod sizes × load levels × resize up and down, 3 repeats each; the Python and Go
       runs chosen the same way at a smaller scale; "AWS-size" setups included (D-011). Python's session store: 5 repeats per setup (D-024).
       Measure from 80 s after a resize where the session store is compared across runs (the pilot re-run's rule)
-- [ ] Full sweep at 1 row/s, 6–10 min per run, on the CPU-heavy and memory-heavy apps:
-  - [ ] Java, about 50 runs
-  - [ ] Python, about 20–25 runs
-  - [ ] Go, about 20–25 runs
+- [x] Full sweep at 1 row/s, 6–10 min per run, on the CPU-heavy and memory-heavy apps (2026-12-20 and 21, D-025: 80 steady + 90 changing-load runs, 8 min measured each):
+  - [x] Java, about 50 runs: 48 (24 steady + 24 changing)
+  - [x] Python, about 20–25 runs: 74 (32 + 42; the session store 5 repeats per setup, D-024)
+  - [x] Go, about 20–25 runs: 48 (24 + 24)
 - [ ] Learning curve (D-012): as the Java runs come in after the pilot, train on 20, 30, 40 and 50 runs to confirm
       that ~50 is enough; the curve goes in the paper as a figure
 - [ ] Checks on every run; failed runs marked in the run list, not deleted

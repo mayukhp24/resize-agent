@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-20 by Mayukh (steady-load runs done, 80 of 80 ok; changing loads built, D-025)
+**Last updated:** 2026-12-21 by Mayukh (changing-load runs done, 90 of 90 ok, D-025)
 
 ## Where we are
 - Zeroth review: done.
@@ -47,8 +47,11 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
 - **Steady-load runs** (2026-12-20, D-025, [summary](../experiments/results/2026-12-20_steady/summary.md)): 80 of 80 ok, unattended, no power cut. Java, Python and Go, both apps,
   with the program told about the resize, left alone, at half load, and in the AWS-size pod. At the pilot's load an extra CPU hardly changed latency (the pods were never held back);
   left alone, Go used the third CPU by itself, Python kept 2 workers and Java kept its memory. In the small pod Java's p99 fell from 14 to 6 ms after the resize.
-- **Changing loads built** (D-025): a base load plus extra wrk2 runs on top, 3 patterns, 45-run list ready ([local test](../experiments/results/2026-12-20_load-steps-local/meta.md)).
-  Next: the study plan (a load at which the pod is short of CPU), the changing-load night (AWS-size patterns to add) and the Java run plan up to ~50 runs.
+- **Changing-load runs** (2026-12-21, D-025, [summary](../experiments/results/2026-12-21_changing/summary.md)): 90 of 90 ok, unattended. Java, Python and Go, both apps,
+  traffic moving between R/3 and 1.2 R in 3 patterns, normal and AWS-size pod. The bigger pod lowers p99 when the traffic is high and the pod short of CPU
+  (Python 15.3 -> 11.7 ms, Go 6.6 -> 5.0 ms at normal size; Java 18.6 -> 10.1 ms in the small pod); Java's memory follows the traffic, which the ML has to predict.
+  The dataset now has 170 runs (80 steady + 90 changing); Java 48.
+  Next: the study plan (a load at which the pod is short of CPU), the dataset schema and labels (D-020 to look at again), then the ML.
 - Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring, the load generator, the speed limit, the Java heap limit under load, the run driver, the test apps and the pilot so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 

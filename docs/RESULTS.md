@@ -227,3 +227,23 @@ lowest are within 10% of their average (for latency, within 1 ms also counts). 1
   where the pod was short of CPU: Java in the small pod, held back up to 36 ms every second before, not at all after.
 - **Next:** the study plan adds a load at which the pod is short of CPU before the resize, to show where a resize pays off.
 - **What this doesn't show:** loads that change over time (the ML's runs, next), CPU-only or memory-only resizes, restart-based resizes.
+
+## Changing-load runs: the dataset for the ML (2026-12-21)
+
+90 runs, all passed every check: Java 24, Python 42, Go 24. Both apps, with the traffic moving between a third of the usual load and 1.2 times it
+(three patterns: steps, spikes, waves), in the normal pod (2 to 3 CPUs and GiB and back) and the small AWS-size pod (0.4 to 0.8 CPUs, 1 to 2 GiB).
+The program was told about each resize.
+
+| | Java | Python | Go |
+|---|---|---|---|
+| Keyword finder at the highest load, p99 small → big pod (normal size) | 6.11 → 6.20 ms | 15.26 → 11.68 ms | 6.59 → 4.95 ms |
+| Same, AWS-size pod | 18.64 → 10.12 ms | 22.62 → 15.19 ms | 5.04 → 5.25 ms (no change) |
+| Session store at the highest load, AWS-size pod | 6.60 → 2.10 ms | 2.33 → 2.29 ms | 1.92 → 1.91 ms |
+| Memory in the big pod as the traffic rises (keyword finder, normal size) | 1941 → 2361 MiB | about 334 MiB (flat) | about 215 MiB (flat) |
+| Full results | [summary](../experiments/results/2026-12-21_changing/summary.md) | same | same |
+
+- **Main point:** the bigger pod pays off when the traffic is high and the pod is short of CPU (Python and Go at normal size, Java in the small pod);
+  at a third or two thirds of the load it hardly matters. Go gets nothing from the small pod's resize: it uses 2 threads at both 0.4 and 0.8 CPUs.
+- **For the ML:** Java's memory rises and falls with the traffic, so there is something to predict (with a steady load the next 30 s look like the last 30 s).
+- **Dataset quality:** 10.9 million requests, 0 errors, 48 unanswered; the load matched the plan except at the first or last second of a load step.
+- **What this doesn't show:** CPU-only or memory-only resizes, restart-based resizes, the program left alone under changing traffic.
