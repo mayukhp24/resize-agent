@@ -59,6 +59,7 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-20 | Changing loads built (extra wrk2 runs on top of a base load, 3 patterns, 18 configs) and tested locally; unattended campaigns that wait for the browser and the charger (D-025) | Mayukh | [local test](../experiments/results/2026-12-20_load-steps-local/meta.md), D-025 |
 | 2026-12-20 | Steady-load runs, 80 of 80 ok (Java, Python, Go; program told / left alone / half load / AWS size): at the pilot's load an extra CPU hardly changed latency; in the small pod Java's p99 fell from 14 to 6 ms | Mayukh | [summary](../experiments/results/2026-12-20_steady/summary.md), D-025 |
 | 2026-12-21 | Changing-load runs, 90 of 90 ok (Java, Python, Go; 3 traffic patterns; normal and AWS-size pod): the bigger pod lowers p99 at high traffic when the pod is short of CPU; Java's memory follows the traffic. Dataset now 170 runs | Mayukh | [summary](../experiments/results/2026-12-21_changing/summary.md), D-025 |
+| 2026-12-22 | Dataset folder: the per-second rows of all 170 runs gathered in `dataset/`, one file per runtime for steady and mixed loads (81,600 measured rows), with a run index and a README of the columns | Mayukh | [dataset/README.md](../dataset/README.md) |
 | 2026-12-22 | Both flowcharts brought up to date: everything up to the 170 dataset runs done, both go/no-go gates passed, the study and the ML training data next | Mayukh | [FLOWCHART.md](FLOWCHART.md), [REFERENCE_FLOWCHART.md](REFERENCE_FLOWCHART.md) |
 
 What comes next is in [STATUS.md](STATUS.md).
