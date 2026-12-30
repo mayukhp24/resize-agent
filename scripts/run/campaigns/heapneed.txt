@@ -1,0 +1,12 @@
+# Test of the heap need formula (D-026) on the study's Java apps: 5 situations, 2 rounds, about 1 h 45 min. Made by scripts/run/make_heapneed.py.
+# Judge it with: python3 scripts/checks/java-heap-need/confirm_apps.py <date>
+scripts/run/configs/heapneed-keywords-half.toml  heapneed-keywords-half-r1
+scripts/run/configs/heapneed-keywords-3cpu.toml  heapneed-keywords-3cpu-r1
+scripts/run/configs/heapneed-keywords-high.toml  heapneed-keywords-high-r1
+scripts/run/configs/heapneed-keywords-aws.toml  heapneed-keywords-aws-r1
+scripts/run/configs/heapneed-sessions-aws.toml  heapneed-sessions-aws-r1
+scripts/run/configs/heapneed-keywords-half.toml  heapneed-keywords-half-r2
+scripts/run/configs/heapneed-keywords-3cpu.toml  heapneed-keywords-3cpu-r2
+scripts/run/configs/heapneed-keywords-high.toml  heapneed-keywords-high-r2
+scripts/run/configs/heapneed-keywords-aws.toml  heapneed-keywords-aws-r2
+scripts/run/configs/heapneed-sessions-aws.toml  heapneed-sessions-aws-r2

@@ -30,3 +30,5 @@ The fixed margins are learned from these same rows, so their 1% is by constructi
 | LightGBM, ACI 0.005 | 28 MiB | 112 MiB | 1.3% | 7 MiB | 106 MiB | 0.0% | 0.6% | 6.0% | 82 MiB |
 | **LightGBM, ACI 0.01** | 28 MiB | 101 MiB | 1.6% | 7 MiB | 88 MiB | 0.0% | 0.7% | 6.6% | 104 MiB |
 | LightGBM, ACI 0.02 | 28 MiB | 113 MiB | 2.4% | 7 MiB | 77 MiB | 0.3% | 1.3% | 6.9% | 108 MiB |
+
+The same LightGBM with inputs in MiB, CPUs and requests instead of ratios: error 37 MiB under changing load.

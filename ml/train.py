@@ -173,8 +173,11 @@ if __name__ == "__main__":
     if mode == "cv":
         oof, *_ = predictions(*a, a[0], a[1])
         rows, _ = compare(a[2], oof, y_a, oof, GAMMAS)
+        p = a[0].need_now * np.exp(out_of_fold(a[0], np.log(y_a / a[0].need_now), a[2].group, fit))
+        raw = np.abs(y_a - p)[a[2].kind == "mixed"].mean()
         (out / "cv.md").write_text("\n".join(["# Cross-validation on the training runs", "", f"Split: {split_info(m)}. The test runs aren't used here. {FOLDS} folds, whole setups left out.",
-                                   "The fixed margins are learned from these same rows, so their 1% is by construction; the test runs show the real rate.", "", *markdown(rows)]) + "\n")
+                                   "The fixed margins are learned from these same rows, so their 1% is by construction; the test runs show the real rate.", "", *markdown(rows), "",
+                                   f"The same LightGBM with inputs in MiB, CPUs and requests instead of ratios: error {raw:.0f} MiB under changing load."]) + "\n")
         print((out / "cv.md").read_text())
         sys.exit()
     b = pick((m.set == "test").to_numpy())

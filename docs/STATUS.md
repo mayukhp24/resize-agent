@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2026-12-21 by Mayukh (changing-load runs done, 90 of 90 ok, D-025)
+**Last updated:** 2026-12-31 by Mayukh (heap need formula fixed, first ML model for Java, D-026, D-027)
 
 ## Where we are
 - Zeroth review: done.
@@ -52,6 +52,9 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
   (Python 15.3 -> 11.7 ms, Go 6.6 -> 5.0 ms at normal size; Java 18.6 -> 10.1 ms in the small pod); Java's memory follows the traffic, which the ML has to predict.
   The dataset now has 170 runs (80 steady + 90 changing); Java 48.
   Next: the study plan (a load at which the pod is short of CPU), the dataset schema and labels (D-020 to look at again), then the ML.
+- **ML for Java, first model** (2026-12-31, D-026, D-027, [how it works](../ml/README.md)): the heap need formula is fixed (it fits all 14 heap limit tests, but still has to pass a confirming run on the laptop).
+  LightGBM + ACI on test runs with unseen traffic: off by 24 MiB against 48 for the best simple guess, too low in 1.1% of the seconds (target 1%) ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md)).
+  Weak point: no gain on an app it wasn't trained on. Next: the confirming run (`scripts/run/campaigns/heapneed.txt`, about 1 h 45 min), then the model in the Java agent.
 - Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring, the load generator, the speed limit, the Java heap limit under load, the run driver, the test apps and the pilot so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 

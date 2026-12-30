@@ -145,16 +145,17 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Define "peak heap need" so that it doesn't depend on the heap limit in force. The highest heap use can't be the label: with the same app and load it was about
       460 MiB under a 512 MiB limit and about 1,440 MiB under 1536 MiB, because ZGC fills what it is allowed (D-019). DECISIONS entry.
       Done 2026-12-17 in three runs (LOG.md): data in use × (1 + garbage rate × k ÷ (x × CPU left free)), D-020
-- [ ] Rule for the heap need when the app leaves almost no CPU free: D-020's formula grows without end as that CPU goes towards 0
+- [x] Rule for the heap need when the app leaves almost no CPU free: it counts as at least 10% of the pod's CPUs (D-026)
 - [ ] Look at D-020 again before the labels are made (D-024): on the keyword finder its k came out outside the 15% allowed, and it gave a heap limit (197 MiB) at which the app was slow
       (224 MiB already was). A cleanup cost 53 µs per MiB of data in use there and 22 µs in the session store; possibly a fixed part per cleanup
-      ([pilot, afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md)). Check any new formula on sweet spots of the study's apps, fixed before, as in D-020
+      ([pilot, afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md)). Check any new formula on sweet spots of the study's apps, fixed before, as in D-020.
+      New formula found 2026-12-31 (D-026), fits all 14 tests; **still to do on the laptop:** the confirming run, `scripts/run/campaigns/heapneed.txt`, about 1 h 45 min
 - [x] Dataset loads that change over time (rising, falling, spikes, repeating patterns): with a steady load the next 30 s look like the last 30 s, and the ML has nothing to predict
       Built 2026-12-20 (D-025): `[[load.step]]`, extra wrk2 runs on top of a base; 3 patterns, 36 configs with the AWS-size ones (`make_changing.py`).
       Ran 2026-12-21: 90 of 90 ok ([summary](../experiments/results/2026-12-21_changing/summary.md))
 - [ ] Measure k (cleanup CPU per MiB of data in use) again on AWS before using the heap need formula (D-020) there: it depends on the processor
-- [ ] Schema: columns, units, run id, per-runtime columns, and the Java labels (peak heap need and peak non-heap
-      overhead over the next 30 s), written down in `ml/`
+- [x] Schema: columns, units, run id, per-runtime columns (`dataset/README.md`), and the Java labels (peak heap need and peak non-heap
+      overhead over the next 30 s), written down in `ml/README.md`
 - [x] Run count decided: Java about 50 runs, Python and Go about 20–25 each, about 90–100 in total (D-012)
 - [ ] Run plan written: for Java, pod sizes × load levels × resize up and down, 3 repeats each; the Python and Go
       runs chosen the same way at a smaller scale; "AWS-size" setups included (D-011). Python's session store: 5 repeats per setup (D-024).
@@ -164,19 +165,22 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
   - [x] Python, about 20–25 runs: 74 (32 + 42; the session store 5 repeats per setup, D-024)
   - [x] Go, about 20–25 runs: 48 (24 + 24)
 - [ ] Learning curve (D-012): as the Java runs come in after the pilot, train on 20, 30, 40 and 50 runs to confirm
-      that ~50 is enough; the curve goes in the paper as a figure
+      that ~50 is enough; the curve goes in the paper as a figure.
+      2026-12-31: with 34 training runs the error hardly falls after 15 (D-027); the figure is still to draw
 - [ ] Checks on every run; failed runs marked in the run list, not deleted
-- [ ] Train / test split by run, never by row; the split list committed
-- [ ] VIVA.md: why we split by run, and why rows inside one run aren't independent samples
+- [x] Train / test split by run, never by row; the split list committed (`ml/split.csv`; stricter, by setup: D-027)
+- [x] VIVA.md: why we split by run, and why rows inside one run aren't independent samples
 
 ## 9. ML + ACI for Java (deliverable 3)
-- [ ] Feature pipeline: features from data before the decision only, labels from the next 30 s (leakage rule in `CLAUDE.md`).
+- [x] Feature pipeline (`ml/features.py`, `ml/labels.py`): features from data before the decision only, labels from the next 30 s (leakage rule in `CLAUDE.md`).
       No clock speed or temperature as features: they describe this laptop, and the model has to work on AWS too
-- [ ] Leakage test: an automated check that no feature at time t uses data after t
-- [ ] Simple predictors the model must beat: last value, rolling maximum, fixed ratio
-- [ ] LightGBM or XGBoost models for peak heap need and peak non-heap overhead; tuning with cross-validation grouped by run
-- [ ] ACI safety margin (Gibbs & Candès, 2021) at a 1% target miss rate; actual miss rate and margin size measured on test runs
-- [ ] Ablation: ACI vs a fixed safety margin
+- [x] Leakage test (`ml/test_leakage.py`): an automated check that no feature at time t uses data after t
+- [x] Simple predictors the model must beat: last value, rolling maximum, fixed share of the pod's memory, and a linear model (D-027)
+- [x] LightGBM model for peak heap need, tuned with cross-validation grouped by setup; peak non-heap overhead needs no model, a simple rule is as good (D-027, proposed)
+- [ ] Make labels and model again if the confirming run changes the formula (D-026)
+- [ ] Decide whether to add Java runs with other app settings: trained on one app, the model doesn't beat the simple guess on the other (D-027)
+- [x] ACI safety margin (Gibbs & Candès, 2021) at a 1% target miss rate; actual miss rate and margin size measured on test runs
+- [x] Ablation: ACI vs a fixed safety margin
 - [ ] Prediction + margin turned into a `SoftMaxHeapSize` value that fits inside the container limit
 - [ ] ML agent: the model inside the Java agent, deciding once a second; its overhead measured
 - [ ] VIVA.md: gradient-boosted trees, ACI in plain words, the feature list, how leakage is prevented

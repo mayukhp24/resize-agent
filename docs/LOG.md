@@ -14,6 +14,16 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2026-12-31: Heap need formula fixed, first ML model for Java  (Claude, for Mayukh)
+- **Goal:** right answers for the Java ML to learn (D-020 was wrong for the keyword finder), then the first model with its safety margin.
+- **What we ran:** in the cloud, on data already in the repo: `scripts/checks/java-heap-need/refit.py`, `ml/labels.py`, `ml/test_leakage.py`, `ml/train.py cv`, and once, after committing every choice, `ml/train.py test`.
+- **Result:** the new formula fits all 14 heap limit tests ([refit](../experiments/results/2026-12-31_heap-need-refit/summary.md), D-026). On test runs with traffic it never saw, LightGBM is off by 24 MiB, the simple
+  guesses by 48 to 57; with ACI it was too low in 1.1% of the seconds ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md), D-027). No input uses the future (384 checks).
+- **Problem / failure:** (1) data in use, as read once a second, lags behind by up to half a minute when cleanups are rare: up to 201 MiB too high in the session store. (2) The first set of inputs, with MiB and CPUs as such, let the model
+  recognise the app: 37 MiB error in cross-validation. (3) Trained on one app and tested on the other, the model doesn't beat "same as now".
+- **Workaround / fix:** (1) labels use a straight line between two readings (average error 18 to 4 MiB, [check](../experiments/results/2026-12-31_ml-heap-need/label_check.md)). (2) Only ratios, shares and times as inputs: 28 MiB ([cross-validation](../experiments/results/2026-12-31_ml-heap-need/cv.md)). (3) Open: more kinds of Java apps or settings in training.
+- **Next:** the confirming run on the laptop (`scripts/run/campaigns/heapneed.txt`, about 1 h 45 min), then the model inside the Java agent.
+
 ## 2026-12-21: Changing-load runs: 90 of 90 ok, normal and AWS size  (Claude, for Mayukh)
 - **Goal:** the changing-load half of the dataset (D-025), for the Java ML; Python and Go for the public dataset.
 - **What we ran:** `scripts/run/make_changing.py` now also writes the AWS-size configs (`changing-<app>-<runtime>-<pattern>-aws.toml`, 18 more,

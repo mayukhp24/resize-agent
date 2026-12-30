@@ -62,7 +62,7 @@ def level_at(plan, t):
         return 2                               # warmup at the pilot rate, as in the pilot
     return [i for a, i in plan if a <= t][-1]
 
-for size, Z in SIZES.items():
+for size, Z in (SIZES.items() if __name__ == "__main__" else ()):     # make_heapneed.py imports the settings above
   for (rt, app), (R, C) in Z["rates"].items():
     for pname, pat in PATTERNS.items():
         plan = pat()

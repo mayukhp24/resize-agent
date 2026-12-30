@@ -337,8 +337,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   - k depends on the processor and the JDK: measure it again on AWS (CHECKLIST).
   - When the app uses nearly all of its CPU, S goes towards 0 and the need grows without end. The feature pipeline needs a rule for that (CHECKLIST).
   - The variant was found after the confirmation run; it then passed once, on four versions it hadn't seen. The held-out mixed app (D-005) is the real test.
-- **Status:** active, to be looked at again before the Java labels are made: on the study's keyword finder, k came out outside the 15% the pilot allowed, and the formula
-  gave a heap limit at which the app was slow (D-024)
+- **Status:** the formula is superseded by D-026 (what "heap need" means stays)
 
 ## D-021: Test apps: a keyword finder and a session store in each language, built inside the pod from pinned official images  (2026-12-17)
 - **Decision:**
@@ -480,3 +479,43 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Limits:** a step's first and last second are a little off, as above. The steady list resizes CPU and memory together; the study plan (phase 6) may add
   CPU-only and memory-only resizes. Java needs about 50 runs (D-012): 24 steady plus 24 changing-load runs (12 normal size, 12 AWS size) = 48.
 - **Status:** active
+
+## D-026: The heap need formula gets a fixed cost per cleanup and ZGC's real starting point  (2026-12-31)
+- **Decision:** the label of the Java ML is still the heap need of D-020 (the smallest heap that keeps the app fast), but its formula changes:
+  `heap need = L + g × (C0 + C1 × L) ÷ (x × S)` and `heap limit = (heap need + 31.7 MiB) ÷ (1 − 0.0496)`, with L, g and S as in D-020,
+  C0 = 2.08 ms of CPU per cleanup, C1 = 19.1 µs per MiB of data in use, x = 2.93%. In code: `ml/heap_need.py`.
+- **Why:** D-020's formula gave the keyword finder 197 MiB, and it was already slow at 224 MiB (D-024). Training on it would have taught the model wrong answers. Two causes:
+  1. A cleanup has a fixed cost that doesn't depend on the data in use. D-020 left it out. The keyword finder has only 96 MiB in use, so for it the fixed part matters.
+  2. ZGC starts a cleanup about 32 MiB + 5% of the limit before the heap is full, not 10%. For small limits 10% is too little.
+- **Evidence** ([refit](../experiments/results/2026-12-31_heap-need-refit/summary.md)): on the 14 heap limit tests we have (12 versions of 2026-12-17 and the two study apps), no value of x makes D-020's formula
+  right for all; the new one is, with x from 2.83 to 3.02%. With each test left out of the fit in turn, it is right for 13 of 14; the miss is 805 MiB where 800 was allowed (too much memory, not too little).
+- **Not confirmed yet:** all these runs were known when the formula was chosen. A new run with everything fixed before it is ready: 5 situations of the study's apps that were never tried,
+  2 rounds, about 1 h 45 min (`scripts/run/campaigns/heapneed.txt`, judged by `scripts/checks/java-heap-need/confirm_apps.py`). If it fails, the labels and the model are made again.
+- **How the label is worked out** (`ml/labels.py`): the highest need over the next 30 s, with g and the app's CPU averaged over 10 s.
+  - *Little CPU left:* S counts as at least 10% of the pod's CPUs. Without that the need grows without end (the open point of D-020). The 10% is our choice, not measured.
+  - *Resizes:* the need is worked out for the CPUs the pod has at t, also if a resize follows within the 30 s. The agent is told about a resize and asks the model again; it doesn't have to forecast it.
+  - *Old readings:* the GC log gives L only at a major cleanup, sometimes half a minute apart. Afterwards we know the next reading too, so the label uses a straight line between them. Against the
+    sessions really alive (known from the requests), this lowers the average error from 18 to 4 MiB under changing load ([check](../experiments/results/2026-12-31_ml-heap-need/label_check.md)).
+- **Alternatives considered:** D-020 with a new k (no value fits); the fixed cost with D-020's 10% (ZGC's real starting point can be measured, so there is no need to guess it).
+- **Limits:** C0 and C1 belong to this processor and JDK 25: measure again on AWS.
+- **Status:** active, to be confirmed by the run above
+
+## D-027: How the Java ML is trained and tested  (2026-12-31)
+- **Decision:**
+  - **Model:** LightGBM, 300 small trees. It predicts how many times the need of now the next 30 s will need, not MiB, so it works at any size.
+  - **Inputs:** only what an agent can read next to the app, all as ratios, shares and times (`ml/features.py`). Left out: clock speed and temperature (they describe this laptop), latency and
+    the load generator's counts (an agent doesn't have them), the app's name, and what follows the heap limit in force (heap used, cleanups per second), because the agent will set other limits than our runs did.
+  - **Split by setup, not only by run:** repeats of a setup have the same traffic and nearly the same numbers, so a test run whose repeat was trained on isn't new. 34 runs train,
+    14 test: the `waves` pattern and the half-load runs (`ml/split.csv`). Cross-validation on the training runs also leaves whole setups out. All choices came from it and were committed before the test runs were used.
+  - **ACI** with step 0.01. The truth is known only 30 s later, so it learns 30 s late.
+  - **Proposed: no ML for the memory outside the heap** (the second model of D-003). "Highest of the last 30 s" plus a 10 MiB margin is as good.
+- **Why no second model:** that memory hardly moves in our runs. On the test runs the simple rule is 0.7 MiB off on average, LightGBM 0.8 MiB. A model that adds nothing is one more thing to explain and to break.
+- **Result** ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md)), changing-load test runs: LightGBM is off by 24 MiB on average, the simple guesses by 48 to 57. With ACI its margin costs 100 MiB
+  against 131 to 164 MiB for the simple guesses with ACI. It was too low in 1.1% of all test seconds (target 1%), but 2.0% in the changing-load ones and 5.1% in the worst run.
+- **Limits:**
+  - **An app it has never seen:** trained on one app and tested on the other, it is no better than "same as now" (46 against 45 MiB, 48 against 47). Two apps are too few to learn what holds for every app. The mixed app (D-005) may show no
+    gain from the ML; ACI still protects it. More kinds of Java apps or app settings in training would help, more repeats wouldn't: the error hardly falls after 15 runs.
+  - A traffic jump can't be seen coming from the past. The margin has to cover it, for every method.
+  - "Too low" is judged by the formula of D-026, not by latency. That comes with the agent on the cluster (phases 9 and 10).
+- **Alternatives considered:** a linear model (30 MiB off, second best); XGBoost (the same kind of model); neural networks (18 different setups are far too few).
+- **Status:** active; leaving out the second model waits for Mayukh's yes
