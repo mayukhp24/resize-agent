@@ -1,0 +1,51 @@
+# Heap need test (CHECKLIST phase 8, D-026): java keywords, 3 CPUs, 335 requests/s. Made by scripts/run/make_heapneed.py; change that, not this file.
+# No resize. Heap limit (SoftMaxHeapSize) 1024, 288, 240, 208, 192, 176, 160 MiB, 60 s each. Rules fixed before the run: scripts/checks/java-heap-need/confirm_apps.py.
+name = "heapneed-keywords-3cpu"
+runtime = "java"
+warmup_s = 90
+duration_s = 420
+notes = "Test of the heap need formula (D-026): keywords, 3 CPUs, 335 requests/s, heap limit stepping down from 1024 to 160 MiB."
+
+[app]
+pod = "scripts/run/apps/java-app.yaml"
+files = ["apps/java/pom.xml", "apps/java/src/main/resources/application.properties", "apps/java/src/main/java/app/TestApp.java", "apps/java/src/main/java/app/Settings.java", "apps/java/src/main/java/app/SplitMix64.java", "apps/java/src/main/java/app/Keywords.java", "apps/java/src/main/java/app/Sessions.java", "apps/java/src/main/java/app/Search.java", "apps/java/src/main/java/app/Rows.java"]
+port = 8080
+path = "/keywords"
+vars = {APP_ARGS = "app=keywords docs=1000 words=10000 vocab=50000", UNCOMMIT_DELAY = "10"}
+
+[pod]
+cpu = "3"
+memory = "3Gi"
+cores = "0,2,4,6"
+
+[start]
+xmx = "3Gi"
+softmax = "1024Mi"
+
+[load]
+rate = 335
+connections = 20
+
+[[event]]
+at_s = 60
+knob = "288Mi"
+
+[[event]]
+at_s = 120
+knob = "240Mi"
+
+[[event]]
+at_s = 180
+knob = "208Mi"
+
+[[event]]
+at_s = 240
+knob = "192Mi"
+
+[[event]]
+at_s = 300
+knob = "176Mi"
+
+[[event]]
+at_s = 360
+knob = "160Mi"

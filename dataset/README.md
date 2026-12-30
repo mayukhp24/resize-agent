@@ -29,7 +29,8 @@ are the training data for the heap-need model (phase 9). Built from the run fold
 ## Using it
 
 - Use the rows with `phase` = `measured`; the `warmup` and `after` rows are kept so the files are the runs as recorded.
-- Split train and test **by `run_id`**, never by row: seconds of one run aren't independent (CLAUDE.md).
+- Split train and test **by `run_id`**, never by row: seconds of one run aren't independent (CLAUDE.md). Better, keep all repeats of a setup together, as
+  `ml/split.csv` does for the Java runs: they have the same traffic.
 - `clock_ghz`, `temp_c`, `speed_limit_pct`, `on_charger` and `cgroup_late_ms` describe the laptop: for checking runs only, not as model features.
 - A run's setup is in `runs.csv`: `setup` is the steady setup or the mixed pattern; `rate_rps` is the steady rate, or R for a mixed run (the rate
   of its warmup); `program_told` = no for the `noknob` runs; `repeat` counts the setup's repeats (a run name ending in `b` is a re-run of that repeat).

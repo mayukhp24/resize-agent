@@ -636,3 +636,37 @@ more answers that.
 Power went off three times that day. A run with any measured second on battery fails its checks (the laptop's sampler records the charger every second), and the driver won't
 start a run on battery. Each such run was redone, decided from the power alone, before looking at its numbers. Runs are never deleted: the set-aside runs are still in
 `experiments/results/` with the reason. After one cut the laptop was shut down; after the reboot we re-applied the speed limit and core settings and checked the cluster first.
+
+## Phases 8 and 9: the ML for Java (first model, 2026-12-31)
+
+**What it does.** Once a second it answers: how much heap will this Java app need in the next 30 seconds? The agent sets Java's heap limit from that. Too little heap makes the app slow, too much wastes memory.
+
+**What it learns from.** 48 runs, one row a second. For each second we work out afterwards what the app really needed (the "label") with a formula: the data in use, plus room for garbage, so that cleanups stay rare enough for the
+CPU the app leaves free (D-026).
+
+**Gradient-boosted trees (LightGBM), in plain words.** A decision tree is a list of yes/no questions ("is traffic above its average of the last minute?") that ends in a number. One small tree is a weak guess. Boosting adds trees one after
+the other, each trained on what the ones before still got wrong. We use 300 small trees.
+
+**ACI, in plain words.** The model's guess is sometimes too low, so we add a margin. ACI watches its own record: after a second in which guess plus margin was too low it widens the margin, and while all goes well it narrows it a little.
+The aim is to be too low in 1% of the seconds.
+
+**What came out** ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md)). On traffic it had never seen, the model was off by 24 MiB on average, "same as now" by 48. With the margin it was too low in 1.1% of all test seconds.
+It set 292 and 490 MiB for the two apps, where the usual 75% rule sets about 1,600.
+
+**Q1. Why not a neural network?**
+We have 48 runs but only 18 really different setups. Seconds within a run are almost copies of each other. That is far too little for deep learning; trees do well on small tables, need no GPU and answer in under a millisecond.
+
+**Q2. How do you know the model doesn't cheat by using the future?**
+A test replaces every row after a second with nonsense and works the inputs out again. They must not change. It checks 384 cases, and it also catches a cheating input we planted on purpose.
+
+**Q3. Why do you split by setup and not by row?**
+Neighbouring seconds are nearly the same, so with a split by row the model would be tested on what it has just seen. Repeats of a setup are nearly the same too, so we keep all repeats on one side. The scores are lower but honest.
+
+**Q4. Why did the formula change?**
+The old one gave the keyword finder 197 MiB, but we had measured that it is already slow at 224. It left out that every cleanup has a fixed cost, however little data there is. The new formula fits all 14 tests; the old one can't.
+
+**Q5. What is the model's weak point?**
+Apps it has never seen. Trained on one app and tested on the other, it is no better than "same as now". We only have two training apps. And nobody can see a sudden traffic jump coming, so the margin has to cover it.
+
+**Q6. Why no second model for the memory outside the heap?**
+We tried. That memory hardly changes, and "the highest of the last 30 seconds plus 10 MiB" is as good as the model.

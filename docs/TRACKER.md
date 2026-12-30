@@ -61,5 +61,7 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2026-12-21 | Changing-load runs, 90 of 90 ok (Java, Python, Go; 3 traffic patterns; normal and AWS-size pod): the bigger pod lowers p99 at high traffic when the pod is short of CPU; Java's memory follows the traffic. Dataset now 170 runs | Mayukh | [summary](../experiments/results/2026-12-21_changing/summary.md), D-025 |
 | 2026-12-22 | Dataset folder: the per-second rows of all 170 runs gathered in `dataset/`, one file per runtime for steady and mixed loads (81,600 measured rows), with a run index and a README of the columns | Mayukh | [dataset/README.md](../dataset/README.md) |
 | 2026-12-22 | Both flowcharts brought up to date: everything up to the 170 dataset runs done, both go/no-go gates passed, the study and the ML training data next | Mayukh | [FLOWCHART.md](FLOWCHART.md), [REFERENCE_FLOWCHART.md](REFERENCE_FLOWCHART.md) |
+| 2026-12-31 | Java heap need formula fixed: it now fits all 14 heap limit tests (the old one can't); confirming run for the laptop written, not run yet | Mayukh | [refit](../experiments/results/2026-12-31_heap-need-refit/summary.md), D-026 |
+| 2026-12-31 | First ML model for Java (LightGBM + ACI margin): half the error of the simple guesses on unseen traffic (24 against 48 MiB), too low in 1.1% of the test seconds (target 1%); no gain yet on an app it never saw | Mayukh | [summary](../experiments/results/2026-12-31_ml-heap-need/summary.md), D-027 |
 
 What comes next is in [STATUS.md](STATUS.md).
