@@ -670,3 +670,22 @@ Apps it has never seen. Trained on one app and tested on the other, it is no bet
 
 **Q6. Why no second model for the memory outside the heap?**
 We tried. That memory hardly changes, and "the highest of the last 30 seconds plus 10 MiB" is as good as the model.
+
+**Q7. The pod costs the same whether its memory is used or not. Why not skip the ML and let Java use it all?**
+If the pod had to keep its size forever, a fixed 75% rule would be as fast and the ML would add little. We say that openly. But this project is about pods that can be resized, and there the ML does what a fixed rule can't:
+- **It shows how small the pod can be.** Java fills whatever heap it is allowed: with the same app and load about 460 MiB under a 512 MiB limit and about 1,440 MiB under 1536 MiB (D-019). So usage doesn't show the need. Google says its automatic pod
+  sizer is [not ready for Java](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/verticalpodautoscaler?hl=en) for this reason.
+- **It lets the pod shrink.** Kubernetes refused to shrink our Java keyword finder's pod for 24 to 55 s, until Java had given memory back ([runs](../experiments/results/2026-12-21_changing/summary.md)).
+- **Then the cost does fall.** 1,000 pods cut from 2 to 1 GiB save about $3,200 a month at [AWS Fargate's US East prices](https://aws.amazon.com/fargate/pricing/) (worked out, not measured), or free about 1 TB for other pods.
+- **It guards against too little memory.** The keyword finder's p99 was 5.7 ms at a heap limit of 320 MiB and 48 ms at 224 MiB ([run](../experiments/results/2026-12-18_pilot-k-keywords-java/meta.md)).
+  Java's default 25% was too small in 21% of the session store's test seconds ([ML summary](../experiments/results/2026-12-31_ml-heap-need/summary.md)).
+- **Using it all is risky.** Java needs memory outside the heap too, about 160 to 190 MiB in our runs, so a heap as big as the pod can get the pod killed. For the same reason the 292 MiB above is the heap alone; that pod needs roughly 500 MiB.
+
+In one line: the ML doesn't save money by leaving memory unused. It tells us how much is really needed, so the pod can be shrunk safely and the memory given to something else.
+
+**Q8. Does your agent shrink the pod, then?**
+No. It sets the heap limit; something else resizes the pod. And freed memory helps only on servers that run out of memory before CPU.
+
+**Q9. Is there an environmental benefit?**
+Only if smaller pods mean fewer servers running. Unused memory in a running server saves almost nothing: a memory stick draws about 2.3 W even when nearly idle
+([study, 2014](https://compas.cs.stonybrook.edu/~mferdman/downloads.php/SOCC14_DIMMer_A_case_for_turning_off_DIMMs_in_clouds.pdf)).
