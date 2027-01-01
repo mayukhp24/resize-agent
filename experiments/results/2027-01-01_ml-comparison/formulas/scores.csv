@@ -1,0 +1,5 @@
+formula,known_right,known_all,new_right,new_all,too_low,too_high,average_limit,same_as_now,lightgbm,average_need
+1: first (D-020),12,12,8,18,10,0,274.9,35.6,20.8,247.4
+2: fixed cost added (D-026),14,14,11,16,3,2,314.6,44.9,28.1,267.3
+"3: small-pod rule (D-028, dropped)",18,19,6,11,0,6,359.1,60.9,38.5,309.6
+4: in use now (D-028),22,25,5,5,1,2,320.5,44.4,26.5,272.9

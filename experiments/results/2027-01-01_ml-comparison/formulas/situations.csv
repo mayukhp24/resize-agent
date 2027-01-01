@@ -1,0 +1,121 @@
+situation,measured,cpus,too_small,sweet_spot,most_allowed,formula,limit,verdict,new_to_it
+base,December,2.0,512,576,720.0,1: first (D-020),634.3,right,False
+base,December,2.0,512,576,720.0,2: fixed cost added (D-026),641.5,right,False
+base,December,2.0,512,576,720.0,"3: small-pod rule (D-028, dropped)",641.5,right,False
+base,December,2.0,512,576,720.0,4: in use now (D-028),641.5,right,False
+more-data,December,2.0,1088,1216,1520.0,1: first (D-020),1260.8,right,False
+more-data,December,2.0,1088,1216,1520.0,2: fixed cost added (D-026),1176.3,right,False
+more-data,December,2.0,1088,1216,1520.0,"3: small-pod rule (D-028, dropped)",1176.3,right,False
+more-data,December,2.0,1088,1216,1520.0,4: in use now (D-028),1176.3,right,False
+more-garbage,December,2.0,768,896,1120.0,1: first (D-020),960.7,right,False
+more-garbage,December,2.0,768,896,1120.0,2: fixed cost added (D-026),959.1,right,False
+more-garbage,December,2.0,768,896,1120.0,"3: small-pod rule (D-028, dropped)",959.1,right,False
+more-garbage,December,2.0,768,896,1120.0,4: in use now (D-028),959.1,right,False
+fewer-cpus,December,1.5,704,768,960.0,1: first (D-020),751.1,right,False
+fewer-cpus,December,1.5,704,768,960.0,2: fixed cost added (D-026),754.1,right,False
+fewer-cpus,December,1.5,704,768,960.0,"3: small-pod rule (D-028, dropped)",754.1,right,False
+fewer-cpus,December,1.5,704,768,960.0,4: in use now (D-028),754.1,right,False
+data-450,December,2.0,896,1024,1280.0,1: first (D-020),945.5,right,False
+data-450,December,2.0,896,1024,1280.0,2: fixed cost added (D-026),906.9,right,False
+data-450,December,2.0,896,1024,1280.0,"3: small-pod rule (D-028, dropped)",906.9,right,False
+data-450,December,2.0,896,1024,1280.0,4: in use now (D-028),906.9,right,False
+garbage-1.5,December,2.0,512,640,800.0,1: first (D-020),746.8,right,False
+garbage-1.5,December,2.0,512,640,800.0,2: fixed cost added (D-026),750.6,right,False
+garbage-1.5,December,2.0,512,640,800.0,"3: small-pod rule (D-028, dropped)",750.6,right,False
+garbage-1.5,December,2.0,512,640,800.0,4: in use now (D-028),750.6,right,False
+data-450-cpus-1.5,December,1.5,768,896,1120.0,1: first (D-020),905.0,right,False
+data-450-cpus-1.5,December,1.5,768,896,1120.0,2: fixed cost added (D-026),870.7,right,False
+data-450-cpus-1.5,December,1.5,768,896,1120.0,"3: small-pod rule (D-028, dropped)",870.7,right,False
+data-450-cpus-1.5,December,1.5,768,896,1120.0,4: in use now (D-028),870.7,right,False
+base (again),December,2.0,512,576,720.0,1: first (D-020),634.9,right,False
+base (again),December,2.0,512,576,720.0,2: fixed cost added (D-026),642.1,right,False
+base (again),December,2.0,512,576,720.0,"3: small-pod rule (D-028, dropped)",642.1,right,False
+base (again),December,2.0,512,576,720.0,4: in use now (D-028),642.1,right,False
+data-375,December,2.0,640,704,880.0,1: first (D-020),793.6,right,False
+data-375,December,2.0,640,704,880.0,2: fixed cost added (D-026),777.5,right,False
+data-375,December,2.0,640,704,880.0,"3: small-pod rule (D-028, dropped)",777.5,right,False
+data-375,December,2.0,640,704,880.0,4: in use now (D-028),777.5,right,False
+garbage-1.75,December,2.0,512,640,800.0,1: first (D-020),781.7,right,False
+garbage-1.75,December,2.0,512,640,800.0,2: fixed cost added (D-026),785.2,right,False
+garbage-1.75,December,2.0,512,640,800.0,"3: small-pod rule (D-028, dropped)",785.2,right,False
+garbage-1.75,December,2.0,512,640,800.0,4: in use now (D-028),785.2,right,False
+cpus-1.75,December,1.8,576,640,800.0,1: first (D-020),682.2,right,False
+cpus-1.75,December,1.8,576,640,800.0,2: fixed cost added (D-026),688.0,right,False
+cpus-1.75,December,1.8,576,640,800.0,"3: small-pod rule (D-028, dropped)",688.0,right,False
+cpus-1.75,December,1.8,576,640,800.0,4: in use now (D-028),688.0,right,False
+mixed,December,1.8,1024,1152,1440.0,1: first (D-020),1096.9,right,False
+mixed,December,1.8,1024,1152,1440.0,2: fixed cost added (D-026),1051.2,right,False
+mixed,December,1.8,1024,1152,1440.0,"3: small-pod rule (D-028, dropped)",1051.2,right,False
+mixed,December,1.8,1024,1152,1440.0,4: in use now (D-028),1051.2,right,False
+keywords app,"December, study apps",2.0,224,320,400.0,1: first (D-020),194.0,too low,True
+keywords app,"December, study apps",2.0,224,320,400.0,2: fixed cost added (D-026),270.4,right,False
+keywords app,"December, study apps",2.0,224,320,400.0,"3: small-pod rule (D-028, dropped)",270.4,right,False
+keywords app,"December, study apps",2.0,224,320,400.0,4: in use now (D-028),270.4,right,False
+sessions app,"December, study apps",2.0,0,608,760.0,1: first (D-020),653.9,right,True
+sessions app,"December, study apps",2.0,0,608,760.0,2: fixed cost added (D-026),652.2,right,False
+sessions app,"December, study apps",2.0,0,608,760.0,"3: small-pod rule (D-028, dropped)",652.2,right,False
+sessions app,"December, study apps",2.0,0,608,760.0,4: in use now (D-028),652.2,right,False
+keywords-half,test 1,2.0,176,208,260.0,1: first (D-020),130.3,too low,True
+keywords-half,test 1,2.0,176,208,260.0,2: fixed cost added (D-026),172.6,too low,True
+keywords-half,test 1,2.0,176,208,260.0,"3: small-pod rule (D-028, dropped)",193.5,right,False
+keywords-half,test 1,2.0,176,208,260.0,4: in use now (D-028),193.5,right,False
+keywords-3cpu,test 1,3.0,208,240,300.0,1: first (D-020),145.9,too low,True
+keywords-3cpu,test 1,3.0,208,240,300.0,2: fixed cost added (D-026),195.5,too low,True
+keywords-3cpu,test 1,3.0,208,240,300.0,"3: small-pod rule (D-028, dropped)",253.3,right,False
+keywords-3cpu,test 1,3.0,208,240,300.0,4: in use now (D-028),253.3,right,False
+keywords-high,test 1,2.0,272,320,400.0,1: first (D-020),272.6,right,True
+keywords-high,test 1,2.0,272,320,400.0,2: fixed cost added (D-026),388.8,right,True
+keywords-high,test 1,2.0,272,320,400.0,"3: small-pod rule (D-028, dropped)",388.8,right,False
+keywords-high,test 1,2.0,272,320,400.0,4: in use now (D-028),388.8,right,False
+keywords-aws,test 1,0.4,320,512,640.0,1: first (D-020),167.1,too low,True
+keywords-aws,test 1,0.4,320,512,640.0,2: fixed cost added (D-026),229.8,too low,True
+keywords-aws,test 1,0.4,320,512,640.0,"3: small-pod rule (D-028, dropped)",416.0,right,False
+keywords-aws,test 1,0.4,320,512,640.0,4: in use now (D-028),229.8,too low,False
+sessions-aws,test 1,0.4,0,208,260.0,1: first (D-020),232.3,right,True
+sessions-aws,test 1,0.4,0,208,260.0,2: fixed cost added (D-026),254.2,right,True
+sessions-aws,test 1,0.4,0,208,260.0,"3: small-pod rule (D-028, dropped)",263.5,too high,False
+sessions-aws,test 1,0.4,0,208,260.0,4: in use now (D-028),254.2,right,False
+kw-250,test 2,2.0,192,216,270.0,1: first (D-020),155.3,too low,True
+kw-250,test 2,2.0,192,216,270.0,2: fixed cost added (D-026),210.4,right,True
+kw-250,test 2,2.0,192,216,270.0,"3: small-pod rule (D-028, dropped)",223.7,right,True
+kw-250,test 2,2.0,192,216,270.0,4: in use now (D-028),223.7,right,False
+kw-3cpu-600,test 2,3.0,288,328,410.0,1: first (D-020),268.7,too low,True
+kw-3cpu-600,test 2,3.0,288,328,410.0,2: fixed cost added (D-026),380.8,right,True
+kw-3cpu-600,test 2,3.0,288,328,410.0,"3: small-pod rule (D-028, dropped)",380.8,right,True
+kw-3cpu-600,test 2,3.0,288,328,410.0,4: in use now (D-028),380.8,right,False
+kw-data-3cpu,test 2,3.0,0,272,340.0,1: first (D-020),327.8,right,True
+kw-data-3cpu,test 2,3.0,0,272,340.0,2: fixed cost added (D-026),351.4,too high,True
+kw-data-3cpu,test 2,3.0,0,272,340.0,"3: small-pod rule (D-028, dropped)",375.7,too high,True
+kw-data-3cpu,test 2,3.0,0,272,340.0,4: in use now (D-028),375.7,too high,False
+kw-data-2cpu,test 2,2.0,344,400,500.0,1: first (D-020),476.6,right,True
+kw-data-2cpu,test 2,2.0,344,400,500.0,2: fixed cost added (D-026),508.7,too high,True
+kw-data-2cpu,test 2,2.0,344,400,500.0,"3: small-pod rule (D-028, dropped)",508.7,too high,True
+kw-data-2cpu,test 2,2.0,344,400,500.0,4: in use now (D-028),508.7,too high,False
+kw-08cpu,test 2,0.8,208,256,320.0,1: first (D-020),161.8,too low,True
+kw-08cpu,test 2,0.8,208,256,320.0,2: fixed cost added (D-026),221.5,right,True
+kw-08cpu,test 2,0.8,208,256,320.0,"3: small-pod rule (D-028, dropped)",391.6,too high,True
+kw-08cpu,test 2,0.8,208,256,320.0,4: in use now (D-028),221.5,right,False
+kw-04cpu,test 2,0.4,0,256,320.0,1: first (D-020),163.5,right,True
+kw-04cpu,test 2,0.4,0,256,320.0,2: fixed cost added (D-026),224.0,right,True
+kw-04cpu,test 2,0.4,0,256,320.0,"3: small-pod rule (D-028, dropped)",399.2,too high,True
+kw-04cpu,test 2,0.4,0,256,320.0,4: in use now (D-028),224.0,right,False
+kw-2000docs,test 3,2.0,256,296,370.0,1: first (D-020),306.6,right,True
+kw-2000docs,test 3,2.0,256,296,370.0,2: fixed cost added (D-026),354.4,right,True
+kw-2000docs,test 3,2.0,256,296,370.0,"3: small-pod rule (D-028, dropped)",354.4,right,True
+kw-2000docs,test 3,2.0,256,296,370.0,4: in use now (D-028),354.4,right,True
+kw-3cpu-450,test 3,3.0,232,264,330.0,1: first (D-020),179.6,too low,True
+kw-3cpu-450,test 3,3.0,232,264,330.0,2: fixed cost added (D-026),245.5,right,True
+kw-3cpu-450,test 3,3.0,232,264,330.0,"3: small-pod rule (D-028, dropped)",295.6,right,True
+kw-3cpu-450,test 3,3.0,232,264,330.0,4: in use now (D-028),295.6,right,True
+kw-1cpu,test 3,1.0,204,232,290.0,1: first (D-020),174.0,too low,True
+kw-1cpu,test 3,1.0,204,232,290.0,2: fixed cost added (D-026),241.9,right,True
+kw-1cpu,test 3,1.0,204,232,290.0,"3: small-pod rule (D-028, dropped)",241.9,right,True
+kw-1cpu,test 3,1.0,204,232,290.0,4: in use now (D-028),241.9,right,True
+kw-4000docs,test 3,2.0,336,376,470.0,1: first (D-020),452.5,right,True
+kw-4000docs,test 3,2.0,336,376,470.0,2: fixed cost added (D-026),466.2,right,True
+kw-4000docs,test 3,2.0,336,376,470.0,"3: small-pod rule (D-028, dropped)",466.2,right,True
+kw-4000docs,test 3,2.0,336,376,470.0,4: in use now (D-028),466.2,right,True
+kw-06cpu,test 3,0.6,196,224,280.0,1: first (D-020),158.1,too low,True
+kw-06cpu,test 3,0.6,196,224,280.0,2: fixed cost added (D-026),216.7,right,True
+kw-06cpu,test 3,0.6,196,224,280.0,"3: small-pod rule (D-028, dropped)",379.8,too high,True
+kw-06cpu,test 3,0.6,196,224,280.0,4: in use now (D-028),216.7,right,True
