@@ -34,6 +34,8 @@ CASES = {
     ("sessions", "lasting"): (SS.format(16, 120, 4), 250, SS.format(16, 120, 4), 100, 150, "sessions kept 120 s: the data follows the traffic slowly"),
 }
 TRAFFICS = (1, 2)
+# The settings that ask most of the CPU, the heap or the load generator come first, so that mistakes in the rates show in the first hour and a half
+ORDER = ("short", "reads", "small", "many", "long", "brief", "big", "few", "lasting")
 
 
 def traffic(seed):
@@ -91,7 +93,7 @@ def config(app, setting, size, k):
 if __name__ == "__main__":
     runs = []
     for k in TRAFFICS:                       # every setting once before any comes again, so a night cut short still has them all
-        for app, setting in CASES:
+        for app, setting in sorted(CASES, key=lambda c: ORDER.index(c[1])):
             for size in SIZES:
                 name, text = config(app, setting, size, k)
                 (here / f"configs/{name}.toml").write_text(text)
