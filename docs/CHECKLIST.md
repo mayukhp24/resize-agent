@@ -180,8 +180,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Leakage test (`ml/test_leakage.py`): an automated check that no feature at time t uses data after t
 - [x] Simple predictors the model must beat: last value, rolling maximum, fixed share of the pod's memory, and a linear model (D-027)
 - [x] LightGBM model for peak heap need, tuned with cross-validation grouped by setup; peak non-heap overhead needs no model, a simple rule is as good (D-027)
-- [ ] Make labels and model again with the corrected formula (D-028): labels and [cross-validation](../experiments/results/2027-01-01_ml-heap-need/cv.md) done 2027-01-01;
-      the formula is confirmed, the test runs and the final model are next
+- [x] Make labels and model again with the corrected formula (D-028): done 2027-01-01 ([summary](../experiments/results/2027-01-01_ml-heap-need/summary.md))
 - [ ] Decide whether to add Java runs with other app settings: trained on one app, the model doesn't beat the simple guess on the other (D-027)
 - [x] ACI safety margin (Gibbs & Candès, 2021) at a 1% target miss rate; actual miss rate and margin size measured on test runs
 - [x] Ablation: ACI vs a fixed safety margin

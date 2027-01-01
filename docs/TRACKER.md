@@ -69,5 +69,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2027-01-01 | Second confirming run (12 runs, all ok): not confirmed, right in 2 of 6, all misses too high. The small-pod rule is dropped; without it the formula is right in 22 of all 25 situations. Third test written | Mayukh | [results](../experiments/results/2027-01-01_heapneed2/summary.md), [table](../experiments/results/2027-01-01_heap-need-corrected/summary.md), D-028 |
 | 2027-01-01 | Third test of the heap need formula (14 runs, all ok): **passed**, right in 5 of 5 new situations, never too little memory | Mayukh | [results](../experiments/results/2027-01-01_heapneed3/summary.md), D-028 |
 | 2027-01-01 | High-traffic runs prepared, not run yet: Java and Python after a traffic rise and a resize, with and without telling the program; 24 runs, about 4 hours, rules fixed before the run | Mayukh | D-029, [pairs.txt](../scripts/run/campaigns/pairs.txt) |
+| 2027-01-01 | Final numbers of the first Java ML model, with the formula that passed: 24 MiB off on unseen changing traffic (best simple guess 48), too low in 0.7% of all test seconds (target 1%); still no gain on an app it never saw | Mayukh | [summary](../experiments/results/2027-01-01_ml-heap-need/summary.md), D-027 |
 
 What comes next is in [STATUS.md](STATUS.md).

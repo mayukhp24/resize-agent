@@ -510,15 +510,20 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   - **ACI** with step 0.01. The truth is known only 30 s later, so it learns 30 s late.
   - **Proposed: no ML for the memory outside the heap** (the second model of D-003). "Highest of the last 30 s" plus a 10 MiB margin is as good.
 - **Why no second model:** that memory hardly moves in our runs. On the test runs the simple rule is 0.7 MiB off on average, LightGBM 0.8 MiB. A model that adds nothing is one more thing to explain and to break.
-- **Result** ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md)), changing-load test runs: LightGBM is off by 24 MiB on average, the simple guesses by 48 to 57. With ACI its margin costs 100 MiB
-  against 131 to 164 MiB for the simple guesses with ACI. It was too low in 1.1% of all test seconds (target 1%), but 2.0% in the changing-load ones and 5.1% in the worst run.
+- **Result** ([summary](../experiments/results/2027-01-01_ml-heap-need/summary.md), labels of D-028), changing-load test runs: LightGBM is off by 24 MiB on average, the simple guesses by 48 to 56. With ACI its margin costs 109 MiB
+  against 118 to 162 MiB for the simple guesses with ACI. It was too low in 0.7% of all test seconds (target 1%), 1.2% in the changing-load ones and 3.1% in the worst run, never by more than 28 MiB.
+  - **The test runs were used twice:** on 2026-12-31 with D-026's labels ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md): also 24 MiB off, too low in 1.1%) and on 2027-01-01 with D-028's. Nothing in the model, its inputs or ACI was changed
+    in between. The formula did change, but it was chosen on the heap limit tests, not on these scores.
+  - **ACI against a fixed margin:** about equal under changing load on the test runs (109 and 111 MiB extra, too low in 1.2% and 0.2%); under steady load ACI needs 72 MiB instead of 109. In cross-validation the fixed margin's worst run was
+    too low in 16.8% of its seconds, ACI's in 3.8%. ACI stays.
 - **Limits:**
-  - **An app it has never seen:** trained on one app and tested on the other, it is no better than "same as now" (46 against 45 MiB, 48 against 47). Two apps are too few to learn what holds for every app. The mixed app (D-005) may show no
+  - **An app it has never seen:** trained on one app and tested on the other, it is no better than "same as now" (45 against 44 MiB, 47 against 47). Two apps are too few to learn what holds for every app. The mixed app (D-005) may show no
     gain from the ML; ACI still protects it. More kinds of Java apps or app settings in training would help, more repeats wouldn't: the error hardly falls after 15 runs.
+  - Most of the gain is in the session store (30 MiB off against 91 in the normal-size pod); for the keyword finder it is small (36 against 40).
   - A traffic jump can't be seen coming from the past. The margin has to cover it, for every method.
-  - "Too low" is judged by the formula of D-026, not by latency. That comes with the agent on the cluster (phases 9 and 10).
-- **Alternatives considered:** a linear model (30 MiB off, second best); XGBoost (the same kind of model); neural networks (18 different setups are far too few).
-- **Status:** active. Mayukh agreed to leave out the second model by merging PR 32 (2026-12-31). The numbers above rest on D-026's labels and are out of date: the model is made again with D-028's.
+  - "Too low" is judged by the heap need formula (D-028), not by latency. That comes with the agent on the cluster (phases 9 and 10).
+- **Alternatives considered:** a linear model (28 MiB off, second best); XGBoost (the same kind of model); neural networks (18 different setups are far too few).
+- **Status:** active. Mayukh agreed to leave out the second model by merging PR 32 (2026-12-31). Model and numbers made again with D-028's labels on 2027-01-01.
 
 ## D-028: The heap need formula always leaves room for 0.15 s of garbage  (2027-01-01)
 - **Decision:** `heap need = L + g × max(T, (C0 + C1 × L) ÷ (x × S))` with T = 0.15 s. C0, C1, x = 2.93% and the step from heap need to heap limit stay as in D-026. In code: `ml/heap_need.py`.

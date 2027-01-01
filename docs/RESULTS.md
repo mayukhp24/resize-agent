@@ -264,27 +264,27 @@ The program was told about each resize.
 - **What test 3 doesn't show:** anything about the session store; all five situations were the keyword finder. One answer was close to the maximum (466 MiB, 470 allowed).
 - **Full results:** [test 1](../experiments/results/2027-01-01_heapneed/summary.md), [test 2](../experiments/results/2027-01-01_heapneed2/summary.md), [test 3](../experiments/results/2027-01-01_heapneed3/summary.md), [the 25 before it](../experiments/results/2027-01-01_heap-need-corrected/summary.md)
 
-## Java ML, first model: can it tell the heap need of the next 30 seconds? (2026-12-31)
+## Java ML, first model: can it tell the heap need of the next 30 seconds? (2027-01-01)
 
-**Out of date:** the "need" in these tables comes from the formula that failed its test on 2027-01-01. They will be made again with the formula that passed (D-028).
-
-**Yes for traffic it hasn't seen, not yet for an app it hasn't seen.** Trained on 34 Java runs, tested on 14 others (a traffic pattern and a load it never saw). Changing-load test runs:
+**Yes for traffic it hasn't seen, not yet for an app it hasn't seen.** Trained on 34 Java runs, tested on 14 others (a traffic pattern and a load it never saw). The "need" comes from the formula that passed its test (D-028). Changing-load test runs:
 
 | Method | Off by, on average | Extra memory with the ACI margin | Too low (target 1%) |
 |---|---|---|---|
-| Same as now | 48 MiB | 148 MiB | 1.5% |
-| Highest of the last 60 s | 51 MiB | 131 MiB | 3.7% |
-| Linear model | 30 MiB | 116 MiB | 1.9% |
-| **LightGBM** | **24 MiB** | **100 MiB** | **2.0%** |
+| Same as now | 48 MiB | 141 MiB | 1.7% |
+| Highest of the last 60 s | 50 MiB | 118 MiB | 4.0% |
+| Linear model | 28 MiB | 110 MiB | 1.9% |
+| **LightGBM** | **24 MiB** | **109 MiB** | **1.2%** |
 
 | Heap limit rule, all test runs | Keyword finder | Session store |
 |---|---|---|
-| Limit really needed, average | 201 MiB | 388 MiB |
-| LightGBM + ACI | 292 MiB, too low in 1.8% of the seconds | 490 MiB, too low in 0.5% |
+| Limit really needed, average | 219 MiB | 388 MiB |
+| LightGBM + ACI | 325 MiB, too low in 0.8% of the seconds | 478 MiB, too low in 0.6% |
 | Fixed 75% rule | 1622 MiB, never too low | 1588 MiB, never too low |
 | JVM default 25% | 541 MiB, too low in 5.8% | 529 MiB, too low in 21.3% |
 
-- Over all test seconds, steady load included, LightGBM + ACI was too low in 1.1%.
+- Over all test seconds, steady load included, LightGBM + ACI was too low in 0.7%, in the worst run in 3.1%, and never by more than 28 MiB.
+- **Where the gain is:** mostly in the session store (30 MiB off instead of 91 in the normal-size pod). For the keyword finder in the same pod it is small (36 instead of 40).
+- **ACI against a fixed margin:** under changing load they were about equal here (109 and 111 MiB extra; too low in 1.2% and 0.2%). ACI's gain is under steady load: 72 MiB extra instead of 109, never too low.
 - **Weak point:** trained on one app and tested on the other, it is no better than "same as now".
-- **What this doesn't show:** latency. "Too low" is judged by the heap need formula (D-026), which failed its confirming run.
-- **Full results:** [model](../experiments/results/2026-12-31_ml-heap-need/summary.md), [formula](../experiments/results/2026-12-31_heap-need-refit/summary.md)
+- **What this doesn't show:** latency. "Too low" is judged by the heap need formula. And the 14 test runs were used once before, on 2026-12-31 with the old formula's labels; the scores were nearly the same and nothing in the model was changed after them.
+- **Full results:** [model](../experiments/results/2027-01-01_ml-heap-need/summary.md), [formula](../experiments/results/2027-01-01_heapneed3/summary.md)
