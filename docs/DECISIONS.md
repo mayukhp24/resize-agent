@@ -498,7 +498,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
     sessions really alive (known from the requests), this lowers the average error from 18 to 4 MiB under changing load ([check](../experiments/results/2026-12-31_ml-heap-need/label_check.md)).
 - **Alternatives considered:** D-020 with a new k (no value fits); the fixed cost with D-020's 10% (ZGC's real starting point can be measured, so there is no need to guess it).
 - **Limits:** C0 and C1 belong to this processor and JDK 25: measure again on AWS.
-- **Status:** active, to be confirmed by the run above
+- **Status:** failed its confirming run on 2027-01-01, right in 2 of 5 situations ([result](../experiments/results/2027-01-01_heapneed/summary.md)); the formula is corrected by D-028. How the label is worked out stays.
 
 ## D-027: How the Java ML is trained and tested  (2026-12-31)
 - **Decision:**
@@ -518,4 +518,23 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   - A traffic jump can't be seen coming from the past. The margin has to cover it, for every method.
   - "Too low" is judged by the formula of D-026, not by latency. That comes with the agent on the cluster (phases 9 and 10).
 - **Alternatives considered:** a linear model (30 MiB off, second best); XGBoost (the same kind of model); neural networks (18 different setups are far too few).
-- **Status:** active; leaving out the second model waits for Mayukh's yes
+- **Status:** active. Mayukh agreed to leave out the second model by merging PR 32 (2026-12-31). The numbers above rest on D-026's labels and are out of date: the model is made again with D-028's.
+
+## D-028: The heap need formula always leaves room for 0.15 s of garbage, and is stricter for pods below 1 CPU  (2027-01-01)
+- **Decision:** `heap need = L + g × max(T, (C0 + C1 × L) ÷ (x × S))` with T = 0.15 s. C0, C1, x = 2.93% and the step from heap need to heap limit stay as in D-026.
+  For a pod with less than 1 CPU, x = 1%. In code: `ml/heap_need.py`.
+- **Why:** D-026's formula failed the test that was fixed before it ([10 runs](../experiments/results/2027-01-01_heapneed/summary.md)): right in 2 of 5 situations, and all three misses gave too little memory. Two causes:
+  1. *Cleanups without a break.* D-026 only asked whether cleanups take too much CPU. With little data in use one cleanup is cheap, so it allowed more of them than ZGC can keep up with. Just below the right limit
+     they don't get a bit more frequent, they jump: on the keyword finder from 16 to 102 a second (3 CPUs, 240 and 208 MiB) and from 19 to 118 (half load, 208 and 176 MiB), each starting as the last one ends.
+     The new T keeps room for 0.15 s of garbage whatever the CPU.
+  2. *Small pods.* With 0.4 CPUs a cleanup can use up the pod's CPU allowance, and the kernel then freezes the whole app, for seconds when a major cleanup is running. p99 forgives 1% of the requests, so we allow cleanups 1% of the free CPU there.
+- **Evidence** ([all 19 situations](../experiments/results/2027-01-01_heap-need-corrected/summary.md)): D-026 is right in 16 of 19, the corrected formula in 18. Any T from 0.11 to 0.20 s is right for all 17 situations with at least 1 CPU; 0.15 is the middle.
+  The miss is the session store in the small pod: 264 MiB where 260 was allowed, too much, not too little.
+- **Not confirmed yet:** the correction was chosen on these same runs. Its own test, fixed before it runs: 6 new situations of the keyword finder (other traffic, three times the data in use, pods of 0.8 and 0.4 CPUs), 2 rounds,
+  about 2 h 30 min (`scripts/run/campaigns/heapneed2.txt`, judged by `scripts/checks/java-heap-need/confirm_apps2.py`).
+- **Below 1 CPU "fast" is judged by frozen requests,** not by p99: a limit is fast if at most 1 percentage point more requests take over 20 ms than at the largest limit. At 320 MiB the two rounds of the same situation gave
+  a p99 of 91 and 6 ms, because one major cleanup fell into the first and none into the second. The steps there are also longer (90 and 180 s).
+- **Alternatives considered:** T added to the cleanup time instead of the larger of the two (fits too, but only for a narrow range of T and x together); a fixed number of MiB on top (gives the session store too much);
+  x = 1.4% for small pods (right in both small-pod situations, but only 15 MiB above a limit that was slow).
+- **Limits:** x = 1% below 1 CPU rests on a reason and two situations. The step at exactly 1 CPU is ours, nothing was measured between 0.4 and 2 CPUs. T, C0 and C1 belong to this processor and JDK 25.
+- **Status:** active, to be confirmed by the run above

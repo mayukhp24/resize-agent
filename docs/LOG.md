@@ -14,6 +14,18 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2027-01-01: The heap need formula failed its test; cause found, formula corrected  (Claude, for Mayukh)
+- **Goal:** confirm D-026's formula on new runs of the study's Java apps, by rules fixed beforehand.
+- **What we ran:** `scripts/run/campaigns/heapneed.txt` on the laptop, 14:18 to 15:57 IST: 5 situations, 2 rounds, all 10 runs ok. Judged by `confirm_apps.py`. Then in the cloud `scripts/checks/java-heap-need/correct.py`,
+  `ml/labels.py`, `ml/check_labels.py`, `ml/test_leakage.py` and `ml/train.py cv`.
+- **Result:** **not confirmed, 2 of 5 right** ([summary](../experiments/results/2027-01-01_heapneed/summary.md)). The three misses all gave too little: 173, 196 and 230 MiB where the smallest fast limits were 208, 240 and 512.
+- **Problem / failure:** (1) below a certain heap limit ZGC cleans up without a break, up to 118 times a second, and D-026's formula didn't know that. (2) In the 0.4-CPU pod one major cleanup can freeze the app for seconds.
+  There p99 says little in a 45 s step: 91 and 6 ms in the two rounds of the same situation.
+- **Workaround / fix:** D-028: room for at least 0.15 s of garbage, and 1% instead of 2.93% of the free CPU below 1 CPU. Right in 18 of the 19 situations so far ([table](../experiments/results/2027-01-01_heap-need-corrected/summary.md)), but chosen on them.
+  The labels are made again; in cross-validation LightGBM is still the best (39 MiB off under changing load, the simple guesses 61 to 64, [table](../experiments/results/2027-01-01_ml-heap-need/cv.md)). All numbers are larger than on 2026-12-31
+  because the small pods now need more heap. The test runs wait until the formula is confirmed, so that they are used once more only.
+- **Next:** the corrected formula's own test on the laptop (`scripts/run/campaigns/heapneed2.txt`, about 2 h 30 min), then the final model numbers.
+
 ## 2026-12-31: Heap need formula fixed, first ML model for Java  (Claude, for Mayukh)
 - **Goal:** right answers for the Java ML to learn (D-020 was wrong for the keyword finder), then the first model with its safety margin.
 - **What we ran:** in the cloud, on data already in the repo: `scripts/checks/java-heap-need/refit.py`, `ml/labels.py`, `ml/test_leakage.py`, `ml/train.py cv`, and once, after committing every choice, `ml/train.py test`.

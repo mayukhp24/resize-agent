@@ -248,7 +248,24 @@ The program was told about each resize.
 - **Dataset quality:** 10.9 million requests, 0 errors, 48 unanswered; the load matched the plan except at the first or last second of a load step.
 - **What this doesn't show:** CPU-only or memory-only resizes, restart-based resizes, the program left alone under changing traffic.
 
+## Does the heap need formula hold in new situations? (2027-01-01)
+
+**No: the first version failed, right in 2 of 5.** The corrected one is right in 18 of the 19 situations measured so far, but it was chosen on them; its own test is still to run.
+
+| New situation | Slow at | Smallest fast limit | First version (D-026) | Corrected (D-028) |
+|---|---|---|---|---|
+| Keyword finder, half load | 176 MiB | 208 MiB | 173 MiB, too low | 193 MiB |
+| Keyword finder, 3 CPUs | 208 MiB | 240 MiB | 196 MiB, too low | 253 MiB |
+| Keyword finder, high load | 272 MiB | 320 MiB | 389 MiB | 389 MiB |
+| Keyword finder, AWS size | 320 MiB | 512 MiB | 230 MiB, too low | 416 MiB |
+| Session store, AWS size | none tried | 208 MiB | 254 MiB | 264 MiB, 4 more than allowed |
+
+- **Why it failed:** a little below the right limit Java's cleanups jump from about 16 to about 100 a second and never stop. The first version didn't know that.
+- **Full results:** [test](../experiments/results/2027-01-01_heapneed/summary.md), [correction](../experiments/results/2027-01-01_heap-need-corrected/summary.md)
+
 ## Java ML, first model: can it tell the heap need of the next 30 seconds? (2026-12-31)
+
+**Out of date:** the "need" in these tables comes from the formula that failed its test on 2027-01-01. They will be made again once the corrected formula (D-028) has passed its own.
 
 **Yes for traffic it hasn't seen, not yet for an app it hasn't seen.** Trained on 34 Java runs, tested on 14 others (a traffic pattern and a load it never saw). Changing-load test runs:
 
@@ -268,5 +285,5 @@ The program was told about each resize.
 
 - Over all test seconds, steady load included, LightGBM + ACI was too low in 1.1%.
 - **Weak point:** trained on one app and tested on the other, it is no better than "same as now".
-- **What this doesn't show:** latency. "Too low" is judged by the heap need formula (D-026), which still has to pass its confirming run on the laptop.
+- **What this doesn't show:** latency. "Too low" is judged by the heap need formula (D-026), which failed its confirming run.
 - **Full results:** [model](../experiments/results/2026-12-31_ml-heap-need/summary.md), [formula](../experiments/results/2026-12-31_heap-need-refit/summary.md)
