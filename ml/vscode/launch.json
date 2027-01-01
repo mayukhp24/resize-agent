@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {"name": "1. Compare the formulas (1 min)", "type": "debugpy", "request": "launch", "justMyCode": true, "console": "integratedTerminal", "cwd": "${workspaceFolder}",
+     "program": "${workspaceFolder}/ml/compare_formulas.py"},
+    {"name": "2. Compare the algorithms (1 min)", "type": "debugpy", "request": "launch", "justMyCode": true, "console": "integratedTerminal", "cwd": "${workspaceFolder}",
+     "program": "${workspaceFolder}/ml/compare_algorithms.py"},
+    {"name": "3. Train the chosen model: practice check (training runs only)", "type": "debugpy", "request": "launch", "justMyCode": true, "console": "integratedTerminal", "cwd": "${workspaceFolder}",
+     "program": "${workspaceFolder}/ml/train.py", "args": ["cv", "ml/results/chosen_model"]},
+    {"name": "4. Train the chosen model: final exam, saves the model (read README first)", "type": "debugpy", "request": "launch", "justMyCode": true, "console": "integratedTerminal", "cwd": "${workspaceFolder}",
+     "program": "${workspaceFolder}/ml/train.py", "args": ["test", "ml/results/chosen_model"]},
+    {"name": "Extra: make the labels again (after changing heap_need.py)", "type": "debugpy", "request": "launch", "justMyCode": true, "console": "integratedTerminal", "cwd": "${workspaceFolder}",
+     "program": "${workspaceFolder}/ml/labels.py"},
+    {"name": "Extra: check that no input uses the future", "type": "debugpy", "request": "launch", "justMyCode": true, "console": "integratedTerminal", "cwd": "${workspaceFolder}",
+     "program": "${workspaceFolder}/ml/test_leakage.py"}
+  ]
+}

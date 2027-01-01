@@ -21,5 +21,7 @@ build/
 kubeconfig*
 # ML artifacts too big for git
 ml/models/*.bin
+# Written by ml/compare_*.py; the versions to keep are in experiments/results/
+ml/results/
 # Claude Code worktrees (one per project thread on the laptop)
 .claude/worktrees/
