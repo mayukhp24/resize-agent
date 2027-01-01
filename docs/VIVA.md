@@ -697,4 +697,5 @@ about 100 a second and run without a break. The corrected formula (D-028) always
 
 **Q11. And the corrected one failed as well?**
 Yes, right in 2 of 6, this time always too high ([result](../experiments/results/2027-01-01_heapneed2/summary.md)). We had added a stricter rule for small pods because of one slow run. When we measured the same pod again, it was fast. So we had built a rule on something that didn't repeat, and we
-took it out. Without it the formula is right in 22 of all 25 situations ([table](../experiments/results/2027-01-01_heap-need-corrected/summary.md)). Because we chose it on those runs, it gets a third test on new ones.
+took it out. Without it the formula is right in 22 of all 25 situations ([table](../experiments/results/2027-01-01_heap-need-corrected/summary.md)). Because we chose it on those runs, we gave it a third test on
+five new situations, again with the rules written down first. It passed: right in 5 of 5, never too low ([result](../experiments/results/2027-01-01_heapneed3/summary.md)).

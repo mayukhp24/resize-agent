@@ -1,7 +1,7 @@
 # ML for Java: how much heap will the app need in the next 30 seconds?
 
 A LightGBM model (gradient-boosted trees) predicts Java's heap need once a second, ACI adds a safety margin, and the result becomes `SoftMaxHeapSize`
-(D-003, D-026 to D-028). **The formula failed two tests on 2027-01-01 and was changed (D-028), its third test is still to come:** the labels and the [cross-validation](../experiments/results/2027-01-01_ml-heap-need/cv.md) are
+(D-003, D-026 to D-028). **The formula failed two tests on 2027-01-01, was changed, and passed the third (D-028):** the labels and the [cross-validation](../experiments/results/2027-01-01_ml-heap-need/cv.md) are
 new, `models/` and the results below are still from the old labels. First results: [summary](../experiments/results/2026-12-31_ml-heap-need/summary.md), choices made in [cross-validation](../experiments/results/2026-12-31_ml-heap-need/cv.md).
 
     python3 -m venv ~/ml && ~/ml/bin/pip install -r ml/requirements.txt

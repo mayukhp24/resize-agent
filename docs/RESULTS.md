@@ -250,22 +250,23 @@ The program was told about each resize.
 
 ## Does the heap need formula hold in new situations? (2027-01-01)
 
-**Not yet: it failed two tests.** "Right" means above the largest heap limit that was slow and at most 25% above the smallest fast one. The rules were fixed before each test.
+**Yes, in its third version.** The first two failed. "Right" means above the largest heap limit that was slow and at most 25% above the smallest fast one. The rules were fixed before each test.
 
 | Test on new situations | Right | Misses |
 |---|---|---|
 | 1. D-026's formula | 2 of 5 | 3 too low |
 | 2. Corrected, with a stricter rule for small pods | 2 of 6 | 4 too high |
-| 3. Corrected, without that rule | still to run | |
+| **3. Corrected, without that rule** | **5 of 5** | none |
 
-- **After both tests, all 25 situations measured so far:** the formula of test 3 is right in 22, the one of test 1 in 20. That is a fit, because these runs were used to choose it.
+- **On the 25 situations measured before test 3:** its formula is right in 22, the one of test 1 in 20. That is a fit, because these runs were used to choose it.
 - **Why test 1 failed:** a little below the right limit Java's cleanups jump from about 16 to about 100 a second and never stop. The formula didn't know that.
 - **Why test 2 failed:** the small-pod rule came from a slowdown in the afternoon that didn't come back in the evening. With three times the data the answers were also 2% and 11% above the maximum.
-- **Full results:** [test 1](../experiments/results/2027-01-01_heapneed/summary.md), [test 2](../experiments/results/2027-01-01_heapneed2/summary.md), [all 25](../experiments/results/2027-01-01_heap-need-corrected/summary.md)
+- **What test 3 doesn't show:** anything about the session store; all five situations were the keyword finder. One answer was close to the maximum (466 MiB, 470 allowed).
+- **Full results:** [test 1](../experiments/results/2027-01-01_heapneed/summary.md), [test 2](../experiments/results/2027-01-01_heapneed2/summary.md), [test 3](../experiments/results/2027-01-01_heapneed3/summary.md), [the 25 before it](../experiments/results/2027-01-01_heap-need-corrected/summary.md)
 
 ## Java ML, first model: can it tell the heap need of the next 30 seconds? (2026-12-31)
 
-**Out of date:** the "need" in these tables comes from the formula that failed its test on 2027-01-01. They will be made again once the formula is settled (D-028).
+**Out of date:** the "need" in these tables comes from the formula that failed its test on 2027-01-01. They will be made again with the formula that passed (D-028).
 
 **Yes for traffic it hasn't seen, not yet for an app it hasn't seen.** Trained on 34 Java runs, tested on 14 others (a traffic pattern and a load it never saw). Changing-load test runs:
 

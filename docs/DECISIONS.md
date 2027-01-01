@@ -531,14 +531,16 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   399. The same pod, load and limit (0.4 CPUs, 55 requests/s, 256 MiB) had 11 to 13% slow requests in the afternoon and 0.1 to 1% in the evening. So the rule rested on a slowdown that didn't come back.
 - **Evidence** ([all 25 situations](../experiments/results/2027-01-01_heap-need-corrected/summary.md)): without the small-pod rule the formula is right in 22 of 25, D-026 in 20. With each situation left out of the choice of T and x in turn, 20 of 25. The misses: that one afternoon run (too low),
   and the keyword finder with three times the data: 509 MiB where 500 was allowed, and 376 where 340 was.
-- **Not confirmed:** all 25 were known when this version was chosen. Third test, fixed before it runs: 5 new situations, and two runs that look for the reason for the afternoon's slowdown, 2 rounds, about 2 h 30 min
-  (`scripts/run/campaigns/heapneed3.txt`, judged by `scripts/checks/java-heap-need/confirm_apps3.py`).
+- **Confirmed by a third test** ([14 runs](../experiments/results/2027-01-01_heapneed3/summary.md); `scripts/run/campaigns/heapneed3.txt`, judged by `confirm_apps3.py`, both fixed before it ran): **right in 5 of 5 new situations, never too low.** All 25 above were known when
+  this version was chosen; these 5 weren't. All five are the keyword finder: 0.6, 1, 2 and 3 CPUs, 80 to 450 requests/s,
+  1, 2 and 4 times the dataset's documents. The session store wasn't in it.
 - **Two changes in how the third test is judged,** made after seeing the second test and before the third:
   - A limit must be *big enough*, not only fast: cleanups may run at most half of the time. In the 3-CPU pod with more data, p99 was still fast at 328 MiB, but cleanups ran 67% of the time and used 1.2 CPUs, more than the app.
-    That saves memory by burning CPU. In all runs so far it is either at most 34% or at least 67%, so the exact line doesn't matter. The third test also shows the verdict by the old rule.
+    That saves memory by burning CPU. The third test also shows the verdict by the old rule: 5 of 5 as well, so neither change decided it.
   - It passes if no answer is too low and at least 4 of 5 are right. Asking for every situation fails even a formula that is right 9 times in 10 about every second time.
 - **Pods with 1 CPU or less are judged by frozen requests,** not by p99: at most 1 percentage point more requests over 20 ms than at the largest limit. They run out of their CPU allowance now and then at any limit, and p99 then jumps
   between 6 and 90 ms from round to round.
 - **Alternatives considered:** T added to the cleanup time instead of the larger of the two (also right in 22 of 25 at best, and only for a narrow range of T and x together).
-- **Limits:** T, C0 and C1 belong to this processor and JDK 25: measure again on AWS.
-- **Status:** active, waiting for the third test
+- **Limits:** the small pod's slowdown in the afternoon stays unexplained. Repeated with the same 90 s warmup it had 1 to 4% slow requests, with 420 s 0.2 to 0.9%, never the 11 to 13% of the afternoon; by the rule fixed beforehand
+  the warmup isn't shown to be the reason. One of the 5 answers was close to the maximum (466 MiB, 470 allowed). T, C0 and C1 belong to this processor and JDK 25: measure again on AWS.
+- **Status:** active

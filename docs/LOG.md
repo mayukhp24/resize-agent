@@ -14,6 +14,14 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2027-01-01: Third test of the heap need formula: passed  (Claude, for Mayukh)
+- **Goal:** test D-028's formula without the small-pod rule on new situations, and find out why the 0.4-CPU pod was slow in the afternoon.
+- **What we ran:** `scripts/run/campaigns/heapneed3.txt` on the laptop, 19:23 to 21:52 IST, all 14 runs ok. Judged by `confirm_apps3.py`; judged again in the cloud with the same result.
+- **Result:** **passed, right in 5 of 5, never too low** ([summary](../experiments/results/2027-01-01_heapneed3/summary.md)), also by the rules of the first two tests.
+- **Problem / failure:** the small pod's slowdown didn't come back. With the afternoon's 90 s warmup 1 to 4% of the requests were slow at 256 MiB, with 420 s 0.2 to 0.9%. By the rule fixed beforehand that doesn't show the warmup is the reason.
+- **Workaround / fix:** none; noted as a limit in D-028.
+- **Next:** the ML's final numbers on the test runs, once, with these labels.
+
 ## 2027-01-01: The corrected heap need formula failed too; the small-pod rule is dropped  (Claude, for Mayukh)
 - **Goal:** confirm the first version of D-028 on new situations, by rules fixed beforehand.
 - **What we ran:** `scripts/run/campaigns/heapneed2.txt` on the laptop, 16:38 to 19:07 IST: 6 situations of the keyword finder, 2 rounds, all 12 runs ok. Judged by `confirm_apps2.py`. Then in the cloud `correct.py` (now all 25 situations),

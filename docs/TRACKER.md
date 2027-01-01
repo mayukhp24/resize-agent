@@ -67,5 +67,6 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2027-01-01 | Confirming run of the heap need formula on the laptop (10 runs, all ok): not confirmed, right in 2 of 5 new situations, the misses gave too little memory | Mayukh | [results](../experiments/results/2027-01-01_heapneed/summary.md) |
 | 2027-01-01 | Cause found and the formula corrected: room for 0.15 s of garbage, and a stricter rule for small pods; a new confirming run written | Mayukh | [table](../experiments/results/2027-01-01_heap-need-corrected/summary.md), D-028 |
 | 2027-01-01 | Second confirming run (12 runs, all ok): not confirmed, right in 2 of 6, all misses too high. The small-pod rule is dropped; without it the formula is right in 22 of all 25 situations. Third test written | Mayukh | [results](../experiments/results/2027-01-01_heapneed2/summary.md), [table](../experiments/results/2027-01-01_heap-need-corrected/summary.md), D-028 |
+| 2027-01-01 | Third test of the heap need formula (14 runs, all ok): **passed**, right in 5 of 5 new situations, never too little memory | Mayukh | [results](../experiments/results/2027-01-01_heapneed3/summary.md), D-028 |
 
 What comes next is in [STATUS.md](STATUS.md).
