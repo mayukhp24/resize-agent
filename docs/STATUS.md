@@ -56,7 +56,7 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
   (2 of 5 right, [result](../experiments/results/2027-01-01_heapneed/summary.md)) and the corrected one failed too (2 of 6, [result](../experiments/results/2027-01-01_heapneed2/summary.md)). Without its small-pod rule it is right in 22 of all 25 situations (D-028, [table](../experiments/results/2027-01-01_heap-need-corrected/summary.md)), and it passed the third test, 5 of 5 ([result](../experiments/results/2027-01-01_heapneed3/summary.md)).
   Labels and model are made again with it. **Final numbers** on the 14 test runs: under unseen changing traffic LightGBM is off by 24 MiB against 48 for the best simple guess; with ACI it is too low in 1.2% of those seconds
   and in 0.7% of all (target 1%) ([summary](../experiments/results/2027-01-01_ml-heap-need/summary.md)).
-  Weak point: no gain on an app it wasn't trained on. Next: Mayukh decides on extra Java runs with other app settings; then the model in the Java agent.
+  Weak point: no gain on an app it wasn't trained on. Next: 36 more Java runs with other app settings are prepared, **not run yet** (D-030, `scripts/run/campaigns/varied.txt`, one night, about 6 h 30 min); then the model in the Java agent.
 - **High-traffic pairs prepared, not run yet** (2027-01-01, D-029): does telling the program pay off when the pod is really short? 24 runs, about 4 hours
   (`scripts/run/campaigns/pairs.txt`). They fill the gap the steady runs left.
 - Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring, the load generator, the speed limit, the Java heap limit under load, the run driver, the test apps and the pilot so far.

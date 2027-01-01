@@ -22,6 +22,7 @@ Everything runs in seconds on a normal CPU; no GPU and no laptop testbed needed.
 | `split.csv` | Which run is for training and which for testing, and its setup group |
 | `aci.py` | The safety margin |
 | `train.py` | Cross-validation, training, comparison on the test runs |
+| `compare_varied.py` | Judges whether the 36 varied Java runs (D-030, not run yet) made the model better; rules fixed before the run |
 | `models/` | The trained model and the errors its margin is taken from |
 
 ## Labels (`labels.csv`)

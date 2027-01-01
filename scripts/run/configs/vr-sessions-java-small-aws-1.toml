@@ -1,0 +1,148 @@
+# Varied Java run (D-030): sessions, sessions of 2 KiB: many requests, more CPU and garbage for the same data. Made by scripts/run/make_varied.py; change that, not this file.
+# Level from t = 0 (start s, share of R = 1200 requests/s), drawn at random from a fixed seed: 0 s 1.2, 25 s 2/3, 46 s 1.2, 108 s 1, 150 s 2/3, 170 s 1/3, 181 s 1.2, 223 s 1/3, 243 s 2/3, 279 s 1.2, 297 s 2/3, 330 s 1.2, 350 s 2/3, 368 s 1/3, 418 s 1.2, 442 s 1/3, 462 s 1.
+# Pod: AWS size (D-011: 400m -> 800m -> 400m CPUs, 1 -> 2 -> 1 GiB) at 160 and 320 s, heap limit following each resize.
+name = "vr-sessions-java-small-aws-1"
+runtime = "java"
+warmup_s = 90
+duration_s = 480
+notes = "Varied Java run for the ML (D-030): sessions, small (sessions of 2 KiB: many requests, more CPU and garbage for the same data), R = 1200 requests/s, traffic 1; AWS size (D-011: 400m -> 800m -> 400m CPUs, 1 -> 2 -> 1 GiB)."
+
+[app]
+pod = "scripts/run/apps/java-app.yaml"
+files = ["apps/java/pom.xml", "apps/java/src/main/resources/application.properties", "apps/java/src/main/java/app/TestApp.java", "apps/java/src/main/java/app/Settings.java", "apps/java/src/main/java/app/SplitMix64.java", "apps/java/src/main/java/app/Keywords.java", "apps/java/src/main/java/app/Sessions.java", "apps/java/src/main/java/app/Search.java", "apps/java/src/main/java/app/Rows.java"]
+port = 8080
+path = "/sessions"
+vars = {APP_ARGS = "app=sessions size_kib=2 ttl_s=60 reads=4", UNCOMMIT_DELAY = "10"}
+
+[pod]
+cpu = "400m"
+memory = "1Gi"
+cores = "0,2"
+
+[start]
+xmx = "2Gi"            # the resize ceiling (D-002)
+softmax = "512Mi"
+
+[load]
+rate = 400            # base: R/3
+connections = 25
+
+[[load.step]]
+at_s = -90
+for_s = 115
+rate = 400
+connections = 25
+
+[[load.step]]
+at_s = -90
+for_s = 260
+rate = 400
+connections = 25
+
+[[load.step]]
+at_s = 0
+for_s = 25
+rate = 240
+connections = 16
+
+[[load.step]]
+at_s = 46
+for_s = 62
+rate = 240
+connections = 16
+
+[[load.step]]
+at_s = 46
+for_s = 104
+rate = 400
+connections = 25
+
+[[load.step]]
+at_s = 181
+for_s = 42
+rate = 240
+connections = 16
+
+[[load.step]]
+at_s = 181
+for_s = 42
+rate = 400
+connections = 25
+
+[[load.step]]
+at_s = 181
+for_s = 42
+rate = 400
+connections = 25
+
+[[load.step]]
+at_s = 243
+for_s = 125
+rate = 400
+connections = 25
+
+[[load.step]]
+at_s = 279
+for_s = 18
+rate = 240
+connections = 16
+
+[[load.step]]
+at_s = 279
+for_s = 18
+rate = 400
+connections = 25
+
+[[load.step]]
+at_s = 330
+for_s = 20
+rate = 240
+connections = 16
+
+[[load.step]]
+at_s = 330
+for_s = 20
+rate = 400
+connections = 25
+
+[[load.step]]
+at_s = 418
+for_s = 24
+rate = 240
+connections = 16
+
+[[load.step]]
+at_s = 418
+for_s = 24
+rate = 400
+connections = 25
+
+[[load.step]]
+at_s = 418
+for_s = 24
+rate = 400
+connections = 25
+
+[[load.step]]
+at_s = 462
+for_s = 18
+rate = 400
+connections = 25
+
+[[load.step]]
+at_s = 462
+for_s = 18
+rate = 400
+connections = 25
+
+[[event]]
+at_s = 160
+cpu = "800m"
+memory = "2Gi"
+knob_share = 0.75
+
+[[event]]
+at_s = 320
+cpu = "400m"
+memory = "1Gi"
+knob = "512Mi"

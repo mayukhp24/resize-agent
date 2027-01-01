@@ -1,0 +1,39 @@
+# Varied Java runs for the ML (D-030): 9 settings x 2 pod sizes x 2 traffics = 36 runs, about 6 h 30 min. Made by scripts/run/make_varied.py.
+#   bash scripts/run/unattended.sh scripts/run/campaigns/varied.txt   (waits for the browser to close and for mains power)
+# Afterwards: ml/compare_varied.py, rules fixed before the run
+scripts/run/configs/vr-keywords-java-few-1.toml  vr-keywords-java-few-r1
+scripts/run/configs/vr-keywords-java-few-aws-1.toml  vr-keywords-java-few-aws-r1
+scripts/run/configs/vr-keywords-java-many-1.toml  vr-keywords-java-many-r1
+scripts/run/configs/vr-keywords-java-many-aws-1.toml  vr-keywords-java-many-aws-r1
+scripts/run/configs/vr-keywords-java-short-1.toml  vr-keywords-java-short-r1
+scripts/run/configs/vr-keywords-java-short-aws-1.toml  vr-keywords-java-short-aws-r1
+scripts/run/configs/vr-keywords-java-long-1.toml  vr-keywords-java-long-r1
+scripts/run/configs/vr-keywords-java-long-aws-1.toml  vr-keywords-java-long-aws-r1
+scripts/run/configs/vr-sessions-java-small-1.toml  vr-sessions-java-small-r1
+scripts/run/configs/vr-sessions-java-small-aws-1.toml  vr-sessions-java-small-aws-r1
+scripts/run/configs/vr-sessions-java-big-1.toml  vr-sessions-java-big-r1
+scripts/run/configs/vr-sessions-java-big-aws-1.toml  vr-sessions-java-big-aws-r1
+scripts/run/configs/vr-sessions-java-reads-1.toml  vr-sessions-java-reads-r1
+scripts/run/configs/vr-sessions-java-reads-aws-1.toml  vr-sessions-java-reads-aws-r1
+scripts/run/configs/vr-sessions-java-brief-1.toml  vr-sessions-java-brief-r1
+scripts/run/configs/vr-sessions-java-brief-aws-1.toml  vr-sessions-java-brief-aws-r1
+scripts/run/configs/vr-sessions-java-lasting-1.toml  vr-sessions-java-lasting-r1
+scripts/run/configs/vr-sessions-java-lasting-aws-1.toml  vr-sessions-java-lasting-aws-r1
+scripts/run/configs/vr-keywords-java-few-2.toml  vr-keywords-java-few-r2
+scripts/run/configs/vr-keywords-java-few-aws-2.toml  vr-keywords-java-few-aws-r2
+scripts/run/configs/vr-keywords-java-many-2.toml  vr-keywords-java-many-r2
+scripts/run/configs/vr-keywords-java-many-aws-2.toml  vr-keywords-java-many-aws-r2
+scripts/run/configs/vr-keywords-java-short-2.toml  vr-keywords-java-short-r2
+scripts/run/configs/vr-keywords-java-short-aws-2.toml  vr-keywords-java-short-aws-r2
+scripts/run/configs/vr-keywords-java-long-2.toml  vr-keywords-java-long-r2
+scripts/run/configs/vr-keywords-java-long-aws-2.toml  vr-keywords-java-long-aws-r2
+scripts/run/configs/vr-sessions-java-small-2.toml  vr-sessions-java-small-r2
+scripts/run/configs/vr-sessions-java-small-aws-2.toml  vr-sessions-java-small-aws-r2
+scripts/run/configs/vr-sessions-java-big-2.toml  vr-sessions-java-big-r2
+scripts/run/configs/vr-sessions-java-big-aws-2.toml  vr-sessions-java-big-aws-r2
+scripts/run/configs/vr-sessions-java-reads-2.toml  vr-sessions-java-reads-r2
+scripts/run/configs/vr-sessions-java-reads-aws-2.toml  vr-sessions-java-reads-aws-r2
+scripts/run/configs/vr-sessions-java-brief-2.toml  vr-sessions-java-brief-r2
+scripts/run/configs/vr-sessions-java-brief-aws-2.toml  vr-sessions-java-brief-aws-r2
+scripts/run/configs/vr-sessions-java-lasting-2.toml  vr-sessions-java-lasting-r2
+scripts/run/configs/vr-sessions-java-lasting-aws-2.toml  vr-sessions-java-lasting-aws-r2

@@ -1,0 +1,124 @@
+# Varied Java run (D-030): sessions, sessions kept 120 s: the data follows the traffic slowly. Made by scripts/run/make_varied.py; change that, not this file.
+# Level from t = 0 (start s, share of R = 250 requests/s), drawn at random from a fixed seed: 0 s 1.2, 14 s 2/3, 70 s 1, 125 s 1/3, 189 s 1.2, 206 s 1, 232 s 1/3, 249 s 2/3, 262 s 1.2, 335 s 2/3, 396 s 1, 409 s 1/3, 436 s 1.2.
+# Pod: 2 -> 3 -> 2 CPUs and GiB at 160 and 320 s, heap limit following each resize.
+name = "vr-sessions-java-lasting-1"
+runtime = "java"
+warmup_s = 150
+duration_s = 480
+notes = "Varied Java run for the ML (D-030): sessions, lasting (sessions kept 120 s: the data follows the traffic slowly), R = 250 requests/s, traffic 1; 2 -> 3 -> 2 CPUs and GiB."
+
+[app]
+pod = "scripts/run/apps/java-app.yaml"
+files = ["apps/java/pom.xml", "apps/java/src/main/resources/application.properties", "apps/java/src/main/java/app/TestApp.java", "apps/java/src/main/java/app/Settings.java", "apps/java/src/main/java/app/SplitMix64.java", "apps/java/src/main/java/app/Keywords.java", "apps/java/src/main/java/app/Sessions.java", "apps/java/src/main/java/app/Search.java", "apps/java/src/main/java/app/Rows.java"]
+port = 8080
+path = "/sessions"
+vars = {APP_ARGS = "app=sessions size_kib=16 ttl_s=120 reads=4", UNCOMMIT_DELAY = "10"}
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"
+
+[start]
+xmx = "3Gi"            # the resize ceiling (D-002)
+softmax = "1Gi"
+
+[load]
+rate = 83            # base: R/3
+connections = 6
+
+[[load.step]]
+at_s = -150
+for_s = 164
+rate = 83
+connections = 6
+
+[[load.step]]
+at_s = -150
+for_s = 275
+rate = 83
+connections = 6
+
+[[load.step]]
+at_s = 0
+for_s = 14
+rate = 50
+connections = 4
+
+[[load.step]]
+at_s = 70
+for_s = 55
+rate = 83
+connections = 6
+
+[[load.step]]
+at_s = 189
+for_s = 17
+rate = 50
+connections = 4
+
+[[load.step]]
+at_s = 189
+for_s = 43
+rate = 83
+connections = 6
+
+[[load.step]]
+at_s = 189
+for_s = 43
+rate = 83
+connections = 6
+
+[[load.step]]
+at_s = 249
+for_s = 160
+rate = 83
+connections = 6
+
+[[load.step]]
+at_s = 262
+for_s = 73
+rate = 50
+connections = 4
+
+[[load.step]]
+at_s = 262
+for_s = 73
+rate = 83
+connections = 6
+
+[[load.step]]
+at_s = 396
+for_s = 13
+rate = 83
+connections = 6
+
+[[load.step]]
+at_s = 436
+for_s = 44
+rate = 50
+connections = 4
+
+[[load.step]]
+at_s = 436
+for_s = 44
+rate = 83
+connections = 6
+
+[[load.step]]
+at_s = 436
+for_s = 44
+rate = 83
+connections = 6
+
+[[event]]
+at_s = 160
+cpu = "3"
+memory = "3Gi"
+knob_share = 0.75
+
+[[event]]
+at_s = 320
+cpu = "2"
+memory = "2Gi"
+knob = "1Gi"

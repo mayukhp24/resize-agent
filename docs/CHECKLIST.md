@@ -181,7 +181,9 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Simple predictors the model must beat: last value, rolling maximum, fixed share of the pod's memory, and a linear model (D-027)
 - [x] LightGBM model for peak heap need, tuned with cross-validation grouped by setup; peak non-heap overhead needs no model, a simple rule is as good (D-027)
 - [x] Make labels and model again with the corrected formula (D-028): done 2027-01-01 ([summary](../experiments/results/2027-01-01_ml-heap-need/summary.md))
-- [ ] Decide whether to add Java runs with other app settings: trained on one app, the model doesn't beat the simple guess on the other (D-027)
+- [x] Decide whether to add Java runs with other app settings: trained on one app, the model doesn't beat the simple guess on the other (D-027). Mayukh, 2027-01-01: yes (D-030)
+- [ ] Run the 36 varied Java runs (`scripts/run/campaigns/varied.txt`, one night, about 6 h 30 min). Prepared 2027-01-01, **not run yet**, waits for Mayukh's go
+- [ ] Judge them with `ml/compare_varied.py` (rules fixed before the run) and use the new model if it passes; describe the runs in `dataset/README.md`
 - [x] ACI safety margin (Gibbs & Candès, 2021) at a 1% target miss rate; actual miss rate and margin size measured on test runs
 - [x] Ablation: ACI vs a fixed safety margin
 - [ ] Prediction + margin turned into a `SoftMaxHeapSize` value that fits inside the container limit
