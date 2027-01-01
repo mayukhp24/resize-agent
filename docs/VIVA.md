@@ -693,7 +693,8 @@ Only if smaller pods mean fewer servers running. Unused memory in a running serv
 
 **Q10. Your formula failed its own test. What did you learn?**
 Fitting old data isn't proof, which is why we test on new runs with the rules fixed first. The failure showed something we had missed: a little below the right heap limit, cleanups don't get a bit more frequent, they jump from about 16 to
-about 100 a second and run without a break. The corrected formula (D-028) always leaves room for 0.15 s of garbage. It is right in 18 of the 19 situations measured so far ([table](../experiments/results/2027-01-01_heap-need-corrected/summary.md)), and it gets a new test of its own.
+about 100 a second and run without a break. The corrected formula (D-028) always leaves room for 0.15 s of garbage.
 
-**Q11. Why is a small pod treated differently?**
-Linux gives a 0.4-CPU pod 40 ms of CPU in every 100 ms. One big cleanup can use all of that, and then the whole app stands still until the next 100 ms. So below 1 CPU we allow cleanups only 1% of the free CPU instead of 2.93%.
+**Q11. And the corrected one failed as well?**
+Yes, right in 2 of 6, this time always too high ([result](../experiments/results/2027-01-01_heapneed2/summary.md)). We had added a stricter rule for small pods because of one slow run. When we measured the same pod again, it was fast. So we had built a rule on something that didn't repeat, and we
+took it out. Without it the formula is right in 22 of all 25 situations ([table](../experiments/results/2027-01-01_heap-need-corrected/summary.md)). Because we chose it on those runs, it gets a third test on new ones.

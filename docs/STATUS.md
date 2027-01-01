@@ -2,7 +2,7 @@
 
 _Update at the end of every work session. Newest state at the top; move old "This week" items to LOG.md._
 
-**Last updated:** 2027-01-01 by Mayukh (heap need formula failed its test and was corrected, D-028)
+**Last updated:** 2027-01-01 by Mayukh (heap need formula failed two tests and was changed twice, D-028)
 
 ## Where we are
 - Zeroth review: done.
@@ -53,10 +53,10 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
   The dataset now has 170 runs (80 steady + 90 changing); Java 48.
   Next: the study plan (a load at which the pod is short of CPU), the dataset schema and labels (D-020 to look at again), then the ML.
 - **ML for Java, first model** (2026-12-31, D-026, D-027, [how it works](../ml/README.md)): the heap need formula of D-026 failed its confirming run on 2027-01-01
-  (2 of 5 right, [result](../experiments/results/2027-01-01_heapneed/summary.md)) and is corrected (D-028: right in 18 of 19 situations so far, [table](../experiments/results/2027-01-01_heap-need-corrected/summary.md)); it still has to pass its own new run.
+  (2 of 5 right, [result](../experiments/results/2027-01-01_heapneed/summary.md)) and the corrected one failed too (2 of 6, [result](../experiments/results/2027-01-01_heapneed2/summary.md)). Without its small-pod rule it is right in 22 of all 25 situations (D-028, [table](../experiments/results/2027-01-01_heap-need-corrected/summary.md)); its test is the third run.
   The labels are made again and LightGBM is still the best in cross-validation. **The numbers below are from the old labels:**
   LightGBM + ACI on test runs with unseen traffic: off by 24 MiB against 48 for the best simple guess, too low in 1.1% of the seconds (target 1%) ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md)).
-  Weak point: no gain on an app it wasn't trained on. Next: the new confirming run (`scripts/run/campaigns/heapneed2.txt`, about 2 h 30 min), the final model numbers, then the model in the Java agent.
+  Weak point: no gain on an app it wasn't trained on. Next: the third test (`scripts/run/campaigns/heapneed3.txt`, about 2 h 30 min), the final model numbers, then the model in the Java agent.
 - Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring, the load generator, the speed limit, the Java heap limit under load, the run driver, the test apps and the pilot so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 

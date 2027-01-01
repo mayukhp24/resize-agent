@@ -520,21 +520,25 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Alternatives considered:** a linear model (30 MiB off, second best); XGBoost (the same kind of model); neural networks (18 different setups are far too few).
 - **Status:** active. Mayukh agreed to leave out the second model by merging PR 32 (2026-12-31). The numbers above rest on D-026's labels and are out of date: the model is made again with D-028's.
 
-## D-028: The heap need formula always leaves room for 0.15 s of garbage, and is stricter for pods below 1 CPU  (2027-01-01)
-- **Decision:** `heap need = L + g × max(T, (C0 + C1 × L) ÷ (x × S))` with T = 0.15 s. C0, C1, x = 2.93% and the step from heap need to heap limit stay as in D-026.
-  For a pod with less than 1 CPU, x = 1%. In code: `ml/heap_need.py`.
-- **Why:** D-026's formula failed the test that was fixed before it ([10 runs](../experiments/results/2027-01-01_heapneed/summary.md)): right in 2 of 5 situations, and all three misses gave too little memory. Two causes:
-  1. *Cleanups without a break.* D-026 only asked whether cleanups take too much CPU. With little data in use one cleanup is cheap, so it allowed more of them than ZGC can keep up with. Just below the right limit
-     they don't get a bit more frequent, they jump: on the keyword finder from 16 to 102 a second (3 CPUs, 240 and 208 MiB) and from 19 to 118 (half load, 208 and 176 MiB), each starting as the last one ends.
-     The new T keeps room for 0.15 s of garbage whatever the CPU.
-  2. *Small pods.* With 0.4 CPUs a cleanup can use up the pod's CPU allowance, and the kernel then freezes the whole app, for seconds when a major cleanup is running. p99 forgives 1% of the requests, so we allow cleanups 1% of the free CPU there.
-- **Evidence** ([all 19 situations](../experiments/results/2027-01-01_heap-need-corrected/summary.md)): D-026 is right in 16 of 19, the corrected formula in 18. Any T from 0.11 to 0.20 s is right for all 17 situations with at least 1 CPU; 0.15 is the middle.
-  The miss is the session store in the small pod: 264 MiB where 260 was allowed, too much, not too little.
-- **Not confirmed yet:** the correction was chosen on these same runs. Its own test, fixed before it runs: 6 new situations of the keyword finder (other traffic, three times the data in use, pods of 0.8 and 0.4 CPUs), 2 rounds,
-  about 2 h 30 min (`scripts/run/campaigns/heapneed2.txt`, judged by `scripts/checks/java-heap-need/confirm_apps2.py`).
-- **Below 1 CPU "fast" is judged by frozen requests,** not by p99: a limit is fast if at most 1 percentage point more requests take over 20 ms than at the largest limit. At 320 MiB the two rounds of the same situation gave
-  a p99 of 91 and 6 ms, because one major cleanup fell into the first and none into the second. The steps there are also longer (90 and 180 s).
-- **Alternatives considered:** T added to the cleanup time instead of the larger of the two (fits too, but only for a narrow range of T and x together); a fixed number of MiB on top (gives the session store too much);
-  x = 1.4% for small pods (right in both small-pod situations, but only 15 MiB above a limit that was slow).
-- **Limits:** x = 1% below 1 CPU rests on a reason and two situations. The step at exactly 1 CPU is ours, nothing was measured between 0.4 and 2 CPUs. T, C0 and C1 belong to this processor and JDK 25.
-- **Status:** active, to be confirmed by the run above
+## D-028: The heap need formula always leaves room for 0.15 s of garbage  (2027-01-01)
+- **Decision:** `heap need = L + g × max(T, (C0 + C1 × L) ÷ (x × S))` with T = 0.15 s. C0, C1, x = 2.93% and the step from heap need to heap limit stay as in D-026. In code: `ml/heap_need.py`.
+- **Why:** D-026's formula failed the test that was fixed before it ([10 runs](../experiments/results/2027-01-01_heapneed/summary.md)): right in 2 of 5 situations, and all three misses gave too little memory.
+  D-026 only asked whether cleanups take too much CPU. With little data in use one cleanup is cheap, so it allowed more of them than ZGC can keep up with. Just below the right limit
+  they don't get a bit more frequent, they jump: on the keyword finder from 16 to 102 a second (3 CPUs, 240 and 208 MiB) and from 19 to 118 (half load, 208 and 176 MiB), each starting as the last one ends.
+  The new T keeps room for 0.15 s of garbage whatever the CPU. Any T from 0.11 to 0.20 s is right for the same situations.
+- **Tried and dropped: a stricter rule for small pods.** The first version of this decision also allowed cleanups only 1% of the free CPU, not 2.93%, in pods with less than 1 CPU, because the 0.4-CPU pod was slow at
+  320 MiB in that test. That version had its own test the same evening and **failed it, right in 2 of 6, all four misses too high** ([12 runs](../experiments/results/2027-01-01_heapneed2/summary.md)). Both small pods were fast at 256 MiB, where the rule asked for 392 and
+  399. The same pod, load and limit (0.4 CPUs, 55 requests/s, 256 MiB) had 11 to 13% slow requests in the afternoon and 0.1 to 1% in the evening. So the rule rested on a slowdown that didn't come back.
+- **Evidence** ([all 25 situations](../experiments/results/2027-01-01_heap-need-corrected/summary.md)): without the small-pod rule the formula is right in 22 of 25, D-026 in 20. With each situation left out of the choice of T and x in turn, 20 of 25. The misses: that one afternoon run (too low),
+  and the keyword finder with three times the data: 509 MiB where 500 was allowed, and 376 where 340 was.
+- **Not confirmed:** all 25 were known when this version was chosen. Third test, fixed before it runs: 5 new situations, and two runs that look for the reason for the afternoon's slowdown, 2 rounds, about 2 h 30 min
+  (`scripts/run/campaigns/heapneed3.txt`, judged by `scripts/checks/java-heap-need/confirm_apps3.py`).
+- **Two changes in how the third test is judged,** made after seeing the second test and before the third:
+  - A limit must be *big enough*, not only fast: cleanups may run at most half of the time. In the 3-CPU pod with more data, p99 was still fast at 328 MiB, but cleanups ran 67% of the time and used 1.2 CPUs, more than the app.
+    That saves memory by burning CPU. In all runs so far it is either at most 34% or at least 67%, so the exact line doesn't matter. The third test also shows the verdict by the old rule.
+  - It passes if no answer is too low and at least 4 of 5 are right. Asking for every situation fails even a formula that is right 9 times in 10 about every second time.
+- **Pods with 1 CPU or less are judged by frozen requests,** not by p99: at most 1 percentage point more requests over 20 ms than at the largest limit. They run out of their CPU allowance now and then at any limit, and p99 then jumps
+  between 6 and 90 ms from round to round.
+- **Alternatives considered:** T added to the cleanup time instead of the larger of the two (also right in 22 of 25 at best, and only for a narrow range of T and x together).
+- **Limits:** T, C0 and C1 belong to this processor and JDK 25: measure again on AWS.
+- **Status:** active, waiting for the third test

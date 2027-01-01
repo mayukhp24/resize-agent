@@ -149,8 +149,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Look at D-020 again before the labels are made (D-024): on the keyword finder its k came out outside the 15% allowed, and it gave a heap limit (197 MiB) at which the app was slow
       (224 MiB already was). A cleanup cost 53 µs per MiB of data in use there and 22 µs in the session store; possibly a fixed part per cleanup
       ([pilot, afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md)). Check any new formula on sweet spots of the study's apps, fixed before, as in D-020.
-      New formula 2026-12-31 (D-026); it failed its confirming run on 2027-01-01, 2 of 5 right ([result](../experiments/results/2027-01-01_heapneed/summary.md)). Corrected the same day (D-028);
-      **still to do on the laptop:** the corrected formula's confirming run, `scripts/run/campaigns/heapneed2.txt`, about 2 h 30 min
+      New formula 2026-12-31 (D-026); it failed its confirming run on 2027-01-01, 2 of 5 right ([result](../experiments/results/2027-01-01_heapneed/summary.md)). Corrected the same day (D-028), failed again, 2 of 6 ([result](../experiments/results/2027-01-01_heapneed2/summary.md)),
+      and made simpler. **Still to do on the laptop:** the third test, `scripts/run/campaigns/heapneed3.txt`, about 2 h 30 min
 - [x] Dataset loads that change over time (rising, falling, spikes, repeating patterns): with a steady load the next 30 s look like the last 30 s, and the ML has nothing to predict
       Built 2026-12-20 (D-025): `[[load.step]]`, extra wrk2 runs on top of a base; 3 patterns, 36 configs with the AWS-size ones (`make_changing.py`).
       Ran 2026-12-21: 90 of 90 ok ([summary](../experiments/results/2026-12-21_changing/summary.md))
