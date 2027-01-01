@@ -1,0 +1,26 @@
+# High-traffic pairs, with and without telling the program: 4 cases x 2 x 3 rounds, about 4 hours. Made by scripts/run/make_pairs.py.
+# The order within a pair changes every round. Judge it with: python3 scripts/checks/pairs/compare.py <date>
+scripts/run/configs/pair-python-keywords-double-without.toml  pair-python-keywords-double-without-r1
+scripts/run/configs/pair-python-keywords-double-with.toml  pair-python-keywords-double-with-r1
+scripts/run/configs/pair-java-sessions-double-without.toml  pair-java-sessions-double-without-r1
+scripts/run/configs/pair-java-sessions-double-with.toml  pair-java-sessions-double-with-r1
+scripts/run/configs/pair-python-keywords-high-without.toml  pair-python-keywords-high-without-r1
+scripts/run/configs/pair-python-keywords-high-with.toml  pair-python-keywords-high-with-r1
+scripts/run/configs/pair-java-keywords-double-without.toml  pair-java-keywords-double-without-r1
+scripts/run/configs/pair-java-keywords-double-with.toml  pair-java-keywords-double-with-r1
+scripts/run/configs/pair-python-keywords-double-with.toml  pair-python-keywords-double-with-r2
+scripts/run/configs/pair-python-keywords-double-without.toml  pair-python-keywords-double-without-r2
+scripts/run/configs/pair-java-sessions-double-with.toml  pair-java-sessions-double-with-r2
+scripts/run/configs/pair-java-sessions-double-without.toml  pair-java-sessions-double-without-r2
+scripts/run/configs/pair-python-keywords-high-with.toml  pair-python-keywords-high-with-r2
+scripts/run/configs/pair-python-keywords-high-without.toml  pair-python-keywords-high-without-r2
+scripts/run/configs/pair-java-keywords-double-with.toml  pair-java-keywords-double-with-r2
+scripts/run/configs/pair-java-keywords-double-without.toml  pair-java-keywords-double-without-r2
+scripts/run/configs/pair-python-keywords-double-without.toml  pair-python-keywords-double-without-r3
+scripts/run/configs/pair-python-keywords-double-with.toml  pair-python-keywords-double-with-r3
+scripts/run/configs/pair-java-sessions-double-without.toml  pair-java-sessions-double-without-r3
+scripts/run/configs/pair-java-sessions-double-with.toml  pair-java-sessions-double-with-r3
+scripts/run/configs/pair-python-keywords-high-without.toml  pair-python-keywords-high-without-r3
+scripts/run/configs/pair-python-keywords-high-with.toml  pair-python-keywords-high-with-r3
+scripts/run/configs/pair-java-keywords-double-without.toml  pair-java-keywords-double-without-r3
+scripts/run/configs/pair-java-keywords-double-with.toml  pair-java-keywords-double-with-r3

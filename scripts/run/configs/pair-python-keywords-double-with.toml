@@ -1,0 +1,38 @@
+# High-traffic pair (CHECKLIST phase 6): python keywords, 165 -> 330 requests/s at 150 s, 2 -> 3 CPUs and GiB at 160 s, the program told about the resize (3 workers).
+# Made by scripts/run/make_pairs.py; change that, not this file. Rules fixed before the run: scripts/checks/pairs/compare.py.
+name = "pair-python-keywords-double-with"
+runtime = "python"
+warmup_s = 90
+duration_s = 360
+notes = "High-traffic pair: python keywords, 165 -> 330 requests/s, then 2 -> 3 CPUs and GiB, the program told about the resize (3 workers)."
+
+[app]
+pod = "scripts/run/apps/python-app.yaml"
+files = ["apps/python/requirements.txt", "apps/python/testapp.py", "apps/python/common.py", "apps/python/keywords.py", "apps/python/sessions.py", "apps/python/search.py"]
+port = 8080
+path = "/keywords"
+vars = {APP_ARGS = "app=keywords docs=1000 words=10000 vocab=50000"}
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"
+
+[start]
+workers = 2
+
+[load]
+rate = 165
+connections = 10
+
+[[load.step]]
+at_s = 150
+for_s = 210
+rate = 165
+connections = 10
+
+[[event]]
+at_s = 160
+cpu = "3"
+memory = "3Gi"
+knob = 3
