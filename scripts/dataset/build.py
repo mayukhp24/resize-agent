@@ -3,11 +3,12 @@
 
     python3 scripts/dataset/build.py
 
-Reads every steady-load run (experiments/results/2026-12-20_st-*) and changing-load run (experiments/results/2026-12-21_ch-*) whose
-meta.md says "Status: ok", and writes:
+Reads every steady-load run (experiments/results/2026-12-20_st-*), changing-load run (experiments/results/2026-12-21_ch-*) and varied
+Java run (experiments/results/*_vr-*, D-030; none yet) whose meta.md says "Status: ok", and writes:
 
     dataset/steady/<runtime>.csv    every row of every run's run.csv, runs one after the other (warmup and after rows included)
     dataset/mixed/<runtime>.csv     the same for the changing-load runs
+    dataset/varied/java.csv         the same for the varied runs, once there are any
     dataset/runs.csv                one row per run: what it was (app, setup or pattern, pod sizes, load, repeat), row counts, source folder
 
 The rows are copied as they are: nothing is filtered, smoothed or relabelled, so each file can be checked against its run folder.
@@ -21,8 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "experiments" / "results"
 OUT = ROOT / "dataset"
-KINDS = {"steady": "2026-12-20_st-*", "mixed": "2026-12-21_ch-*"}
-NAME = re.compile(r"_(st|ch)-(keywords|sessions)-(java|python|go)-(\w+?)(-aws)?-r(\d+)(b?)$")
+KINDS = {"steady": "2026-12-20_st-*", "mixed": "2026-12-21_ch-*", "varied": "*_vr-*"}
+NAME = re.compile(r"_(st|ch|vr)-(keywords|sessions)-(java|python|go)-(\w+?)(-aws)?-r(\d+)(b?)$")
 RUNTIMES = ["java", "python", "go"]
 RUN_COLS = ["run_id", "kind", "runtime", "app", "setup", "pod_size", "program_told", "rate_rps", "connections",
             "cpu_start", "memory_start", "cpu_after_up", "memory_after_up", "resize_up_s", "resize_down_s",
@@ -50,7 +51,7 @@ def run_info(kind, folder, m, cfg, rows):
         rate = cfg["load"]["rate"] + sum(s["rate"] for s in cfg["load"].get("step", []) if s["at_s"] <= -1 < s["at_s"] + s["for_s"])
     told = "yes" if knob_keys & set(up) else "no"
     conns = cfg["load"]["connections"] + (sum(s["connections"] for s in cfg["load"].get("step", []) if s["at_s"] <= -1 < s["at_s"] + s["for_s"])
-                                          if kind == "mixed" else 0)
+                                          if kind != "steady" else 0)
     mt = meta(folder)
     return dict(run_id=folder.name, kind=kind, runtime=m[3], app=m[2], setup=setup, pod_size=size, program_told=told, rate_rps=rate,
                 connections=conns, cpu_start=cfg["pod"]["cpu"], memory_start=cfg["pod"]["memory"], cpu_after_up=up["cpu"],
@@ -79,8 +80,8 @@ def main():
             per_rt[rt].append(rows)
             cfg = tomllib.loads((folder / "config.toml").read_text())
             runs.append(run_info(kind, folder, m, cfg, rows))
-        (OUT / kind).mkdir(parents=True, exist_ok=True)
-        for rt in RUNTIMES:
+        for rt in header:
+            (OUT / kind).mkdir(parents=True, exist_ok=True)
             with open(OUT / kind / f"{rt}.csv", "w", newline="") as f:
                 w = csv.DictWriter(f, fieldnames=header[rt], lineterminator="\n")
                 w.writeheader()

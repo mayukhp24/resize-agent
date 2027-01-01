@@ -510,15 +510,20 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   - **ACI** with step 0.01. The truth is known only 30 s later, so it learns 30 s late.
   - **Proposed: no ML for the memory outside the heap** (the second model of D-003). "Highest of the last 30 s" plus a 10 MiB margin is as good.
 - **Why no second model:** that memory hardly moves in our runs. On the test runs the simple rule is 0.7 MiB off on average, LightGBM 0.8 MiB. A model that adds nothing is one more thing to explain and to break.
-- **Result** ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md)), changing-load test runs: LightGBM is off by 24 MiB on average, the simple guesses by 48 to 57. With ACI its margin costs 100 MiB
-  against 131 to 164 MiB for the simple guesses with ACI. It was too low in 1.1% of all test seconds (target 1%), but 2.0% in the changing-load ones and 5.1% in the worst run.
+- **Result** ([summary](../experiments/results/2027-01-01_ml-heap-need/summary.md), labels of D-028), changing-load test runs: LightGBM is off by 24 MiB on average, the simple guesses by 48 to 56. With ACI its margin costs 109 MiB
+  against 118 to 162 MiB for the simple guesses with ACI. It was too low in 0.7% of all test seconds (target 1%), 1.2% in the changing-load ones and 3.1% in the worst run, never by more than 28 MiB.
+  - **The test runs were used twice:** on 2026-12-31 with D-026's labels ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md): also 24 MiB off, too low in 1.1%) and on 2027-01-01 with D-028's. Nothing in the model, its inputs or ACI was changed
+    in between. The formula did change, but it was chosen on the heap limit tests, not on these scores.
+  - **ACI against a fixed margin:** about equal under changing load on the test runs (109 and 111 MiB extra, too low in 1.2% and 0.2%); under steady load ACI needs 72 MiB instead of 109. In cross-validation the fixed margin's worst run was
+    too low in 16.8% of its seconds, ACI's in 3.8%. ACI stays.
 - **Limits:**
-  - **An app it has never seen:** trained on one app and tested on the other, it is no better than "same as now" (46 against 45 MiB, 48 against 47). Two apps are too few to learn what holds for every app. The mixed app (D-005) may show no
+  - **An app it has never seen:** trained on one app and tested on the other, it is no better than "same as now" (45 against 44 MiB, 47 against 47). Two apps are too few to learn what holds for every app. The mixed app (D-005) may show no
     gain from the ML; ACI still protects it. More kinds of Java apps or app settings in training would help, more repeats wouldn't: the error hardly falls after 15 runs.
+  - Most of the gain is in the session store (30 MiB off against 91 in the normal-size pod); for the keyword finder it is small (36 against 40).
   - A traffic jump can't be seen coming from the past. The margin has to cover it, for every method.
-  - "Too low" is judged by the formula of D-026, not by latency. That comes with the agent on the cluster (phases 9 and 10).
-- **Alternatives considered:** a linear model (30 MiB off, second best); XGBoost (the same kind of model); neural networks (18 different setups are far too few).
-- **Status:** active. Mayukh agreed to leave out the second model by merging PR 32 (2026-12-31). The numbers above rest on D-026's labels and are out of date: the model is made again with D-028's.
+  - "Too low" is judged by the heap need formula (D-028), not by latency. That comes with the agent on the cluster (phases 9 and 10).
+- **Alternatives considered:** a linear model (28 MiB off, second best); XGBoost (the same kind of model); neural networks (18 different setups are far too few).
+- **Status:** active. Mayukh agreed to leave out the second model by merging PR 32 (2026-12-31). Model and numbers made again with D-028's labels on 2027-01-01.
 
 ## D-028: The heap need formula always leaves room for 0.15 s of garbage  (2027-01-01)
 - **Decision:** `heap need = L + g × max(T, (C0 + C1 × L) ÷ (x × S))` with T = 0.15 s. C0, C1, x = 2.93% and the step from heap need to heap limit stay as in D-026. In code: `ml/heap_need.py`.
@@ -560,4 +565,31 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   2 ms, answered requests by more than 2%. One deciding number per case. All four results are reported, also if the change brings nothing.
 - **Alternatives considered:** high traffic from the start (an overloaded pod then builds up a queue for minutes, which hides the effect of the resize); adding Go (it adapts by itself, D-015); the AWS-size pod (later, if these show an effect).
 - **Limits:** the cases were chosen because the pod should be short in them, so they show what the change can bring, not what it brings on average. One resize up, three repeats. The agent's own cost isn't in it.
+- **Status:** prepared, not run; waits for Mayukh's go
+
+## D-030: 36 more Java runs with other app settings, so the ML sees more kinds of behaviour  (2027-01-01)
+- **Decision:** the two training apps run once more, each with 4 or 5 other settings, in both pod sizes, with 2 random traffics each: 9 × 2 × 2 = 36 runs, about 6 h 30 min, one night
+  (`scripts/run/make_varied.py`, list `varied.txt`). Mayukh chose this on 2027-01-01; starting the night needs their go.
+
+  | App | Setting | What is different from the dataset |
+  |---|---|---|
+  | Keyword finder | few | 300 documents, not 1000: little data in use |
+  | Keyword finder | many | 4000 documents (2000 at AWS size): much data in use, and garbage |
+  | Keyword finder | short | 2,500 words a document, not 10,000: many small requests |
+  | Keyword finder | **long (test only)** | 40,000 words a document: few big requests, garbage in bursts |
+  | Session store | small | sessions of 2 KiB, not 16: many requests |
+  | Session store | big | sessions of 64 KiB, kept 20 s |
+  | Session store | reads | 400 sessions read per request, not 4, kept 30 s: busy CPU and moving data |
+  | Session store | **brief (test only)** | sessions kept 10 s, not 60: the data follows the traffic quickly |
+  | Session store | lasting | sessions kept 120 s: the data follows the traffic slowly |
+- **Why:** trained on one app the model is no better than "same as now" on the other (D-027). Each app has one setting in the dataset, so the model knows two kinds of behaviour: data in use that never moves, and data in use
+  that follows the last 60 s of traffic with almost no garbage. More repeats don't help, the error hardly falls after 15 runs. Traffic is random from a fixed seed, because the three old patterns are the same in every run.
+- **The rules, fixed before the run** (`ml/compare_varied.py`), nothing tuned on the new runs:
+  1. Better on new settings: a lower error than today's model on the 8 runs with the settings "long" and "brief", which no model trains on.
+  2. Still good on the old test runs: error at most 10% higher, too low in at most 1 percentage point more of the seconds.
+  3. Copes with a new app: trained on one app, at least 10% better than "same as now" on the other, both ways.
+  The new model is used if 1 and 2 hold. We say that it copes with new apps only if 3 holds too. All numbers are reported, also if nothing improves.
+- **Alternatives considered:** a third training app that mixes CPU and memory (too close to the held-out app, D-005); more repeats (no gain expected); leaving the weak point as a limit (possible, if this brings nothing).
+- **Limits:** it may not help: they are still the same two apps. One run per setting, size and traffic, so these runs are for the ML, not for comparing latency. The settings were sized with short tries in the cloud, so the first
+  runs on the laptop have to be checked by hand. Nothing was taken from the held-out search app.
 - **Status:** prepared, not run; waits for Mayukh's go

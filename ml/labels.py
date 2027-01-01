@@ -31,8 +31,8 @@ AHEAD, SMOOTH = 30, 10
 
 
 def java_rows():
-    """All Java rows of the dataset, steady and mixed, all phases, in time order per run, with each run's setup."""
-    d = pd.concat([pd.read_csv(REPO / f"dataset/{kind}/java.csv") for kind in ("steady", "mixed")], ignore_index=True)
+    """All Java rows of the dataset (steady, mixed, and varied once those runs exist), all phases, in time order per run, with each run's setup."""
+    d = pd.concat([pd.read_csv(REPO / f"dataset/{kind}/java.csv") for kind in ("steady", "mixed", "varied") if (REPO / f"dataset/{kind}/java.csv").exists()], ignore_index=True)
     runs = pd.read_csv(REPO / "dataset/runs.csv").set_index("run_id")
     d = d.join(runs[["kind", "app", "setup", "pod_size", "repeat", "source"]], on="run_id")
     return d.sort_values(["run_id", "time"], ignore_index=True)

@@ -1,8 +1,8 @@
 # ML for Java: how much heap will the app need in the next 30 seconds?
 
 A LightGBM model (gradient-boosted trees) predicts Java's heap need once a second, ACI adds a safety margin, and the result becomes `SoftMaxHeapSize`
-(D-003, D-026 to D-028). **The formula failed two tests on 2027-01-01, was changed, and passed the third (D-028):** the labels and the [cross-validation](../experiments/results/2027-01-01_ml-heap-need/cv.md) are
-new, `models/` and the results below are still from the old labels. First results: [summary](../experiments/results/2026-12-31_ml-heap-need/summary.md), choices made in [cross-validation](../experiments/results/2026-12-31_ml-heap-need/cv.md).
+(D-003, D-026 to D-028). Labels, model and results all use the formula that passed its test on 2027-01-01 (D-028). Results: [summary](../experiments/results/2027-01-01_ml-heap-need/summary.md),
+[cross-validation](../experiments/results/2027-01-01_ml-heap-need/cv.md). The same with the formula before it, for the record: [2026-12-31](../experiments/results/2026-12-31_ml-heap-need/summary.md), where the choices were made ([cross-validation](../experiments/results/2026-12-31_ml-heap-need/cv.md)).
 
     python3 -m venv ~/ml && ~/ml/bin/pip install -r ml/requirements.txt
     ~/ml/bin/python ml/labels.py                                                     # labels.csv, from dataset/ and the runs' GC logs
@@ -22,6 +22,7 @@ Everything runs in seconds on a normal CPU; no GPU and no laptop testbed needed.
 | `split.csv` | Which run is for training and which for testing, and its setup group |
 | `aci.py` | The safety margin |
 | `train.py` | Cross-validation, training, comparison on the test runs |
+| `compare_varied.py` | Judges whether the 36 varied Java runs (D-030, not run yet) made the model better; rules fixed before the run |
 | `models/` | The trained model and the errors its margin is taken from |
 
 ## Labels (`labels.csv`)

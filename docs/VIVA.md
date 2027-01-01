@@ -637,7 +637,7 @@ Power went off three times that day. A run with any measured second on battery f
 start a run on battery. Each such run was redone, decided from the power alone, before looking at its numbers. Runs are never deleted: the set-aside runs are still in
 `experiments/results/` with the reason. After one cut the laptop was shut down; after the reboot we re-applied the speed limit and core settings and checked the cluster first.
 
-## Phases 8 and 9: the ML for Java (first model, 2026-12-31)
+## Phases 8 and 9: the ML for Java (first model, final numbers of 2027-01-01)
 
 **What it does.** Once a second it answers: how much heap will this Java app need in the next 30 seconds? The agent sets Java's heap limit from that. Too little heap makes the app slow, too much wastes memory.
 
@@ -650,8 +650,8 @@ the other, each trained on what the ones before still got wrong. We use 300 smal
 **ACI, in plain words.** The model's guess is sometimes too low, so we add a margin. ACI watches its own record: after a second in which guess plus margin was too low it widens the margin, and while all goes well it narrows it a little.
 The aim is to be too low in 1% of the seconds.
 
-**What came out with the first labels, to be made again** ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md)). On traffic it had never seen, the model was off by 24 MiB on average, "same as now" by 48. With the margin it was too low in 1.1% of all test seconds.
-It set 292 and 490 MiB for the two apps, where the usual 75% rule sets about 1,600.
+**What came out** ([summary](../experiments/results/2027-01-01_ml-heap-need/summary.md)). On changing traffic it had never seen, the model was off by 24 MiB on average, "same as now" by 48. With the margin it was too low in 1.2% of those seconds, and in 0.7% of all test seconds.
+It set 325 and 478 MiB for the two apps, where the usual 75% rule sets about 1,600. Most of the gain is in the session store; for the keyword finder the model is only a little better than "same as now".
 
 **Q1. Why not a neural network?**
 We have 48 runs but only 18 really different setups. Seconds within a run are almost copies of each other. That is far too little for deep learning; trees do well on small tables, need no GPU and answer in under a millisecond.
@@ -679,8 +679,8 @@ If the pod had to keep its size forever, a fixed 75% rule would be as fast and t
 - **It lets the pod shrink.** Kubernetes refused to shrink our Java keyword finder's pod for 24 to 55 s, until Java had given memory back ([runs](../experiments/results/2026-12-21_changing/summary.md)).
 - **Then the cost does fall.** 1,000 pods cut from 2 to 1 GiB save about $3,200 a month at [AWS Fargate's US East prices](https://aws.amazon.com/fargate/pricing/) (worked out, not measured), or free about 1 TB for other pods.
 - **It guards against too little memory.** The keyword finder's p99 was 5.7 ms at a heap limit of 320 MiB and 48 ms at 224 MiB ([run](../experiments/results/2026-12-18_pilot-k-keywords-java/meta.md)).
-  Java's default 25% was too small in 21% of the session store's test seconds ([ML summary](../experiments/results/2026-12-31_ml-heap-need/summary.md)).
-- **Using it all is risky.** Java needs memory outside the heap too, about 160 to 190 MiB in our runs, so a heap as big as the pod can get the pod killed. For the same reason the 292 MiB above is the heap alone; that pod needs roughly 500 MiB.
+  Java's default 25% was too small in 21% of the session store's test seconds ([ML summary](../experiments/results/2027-01-01_ml-heap-need/summary.md)).
+- **Using it all is risky.** Java needs memory outside the heap too, about 160 to 190 MiB in our runs, so a heap as big as the pod can get the pod killed. For the same reason the 325 MiB above is the heap alone; that pod needs roughly 500 MiB.
 
 In one line: the ML doesn't save money by leaving memory unused. It tells us how much is really needed, so the pod can be shrunk safely and the memory given to something else.
 

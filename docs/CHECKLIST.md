@@ -111,7 +111,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Steady-load resize runs, all three runtimes, both apps: knob following, knob left alone (the "no change" baseline), half load, AWS size; 80 runs, all ok
       ([summary](../experiments/results/2026-12-20_steady/summary.md), D-025). Found: at the pilot's load the pods were never throttled, so the study plan needs a load at which they are
 - [ ] High-traffic pairs: the traffic rises, the pod grows, and the program is told or left alone (Java, Python; D-029). The steady runs compare this only at a load where the pod isn't short.
-      Prepared 2027-01-01, **not run yet**: `scripts/run/campaigns/pairs.txt` (24 runs, about 4 hours), judged by `scripts/checks/pairs/compare.py`. After the confirming run of D-026
+      Prepared 2027-01-01, **not run yet**: `scripts/run/campaigns/pairs.txt` (24 runs, about 4 hours), judged by `scripts/checks/pairs/compare.py`. Waits for Mayukh's go
 - [ ] Reference runs: no resize, and restart-based resize (new pod at the new size)
 - [ ] Java: heap, GC, CPU use and latency after each in-place resize
 - [ ] Python: worker count, CPU use and latency after each in-place resize
@@ -180,9 +180,10 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Leakage test (`ml/test_leakage.py`): an automated check that no feature at time t uses data after t
 - [x] Simple predictors the model must beat: last value, rolling maximum, fixed share of the pod's memory, and a linear model (D-027)
 - [x] LightGBM model for peak heap need, tuned with cross-validation grouped by setup; peak non-heap overhead needs no model, a simple rule is as good (D-027)
-- [ ] Make labels and model again with the corrected formula (D-028): labels and [cross-validation](../experiments/results/2027-01-01_ml-heap-need/cv.md) done 2027-01-01;
-      the formula is confirmed, the test runs and the final model are next
-- [ ] Decide whether to add Java runs with other app settings: trained on one app, the model doesn't beat the simple guess on the other (D-027)
+- [x] Make labels and model again with the corrected formula (D-028): done 2027-01-01 ([summary](../experiments/results/2027-01-01_ml-heap-need/summary.md))
+- [x] Decide whether to add Java runs with other app settings: trained on one app, the model doesn't beat the simple guess on the other (D-027). Mayukh, 2027-01-01: yes (D-030)
+- [ ] Run the 36 varied Java runs (`scripts/run/campaigns/varied.txt`, one night, about 6 h 30 min). Prepared 2027-01-01, **not run yet**, waits for Mayukh's go
+- [ ] Judge them with `ml/compare_varied.py` (rules fixed before the run) and use the new model if it passes; describe the runs in `dataset/README.md`
 - [x] ACI safety margin (Gibbs & Candès, 2021) at a 1% target miss rate; actual miss rate and margin size measured on test runs
 - [x] Ablation: ACI vs a fixed safety margin
 - [ ] Prediction + margin turned into a `SoftMaxHeapSize` value that fits inside the container limit

@@ -14,6 +14,21 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2027-01-01: 36 varied Java runs prepared, not run  (Claude, for Mayukh)
+- **Goal:** more kinds of behaviour for the heap need model, because it has no gain on an app it wasn't trained on (D-027).
+- **What we ran:** nothing on the laptop. In the cloud: short tries of every new setting to size the rates; all 36 configs load with the run driver's own check; `scripts/dataset/build.py`, `ml/labels.py`, `ml/test_leakage.py` and
+  `ml/compare_varied.py` tried in a scratch copy, with six old runs standing in for the new ones. The dataset files come out unchanged.
+- **Result:** `scripts/run/make_varied.py`, list `varied.txt`, judge `ml/compare_varied.py` (D-030).
+- **Next:** Mayukh picks a night. The first runs are checked by hand, above all the CPU use.
+
+## 2027-01-01: Final numbers of the first Java ML model  (Claude, for Mayukh)
+- **Goal:** train the model with the labels of the formula that passed (D-028) and test it once on the 14 test runs.
+- **What we ran:** in the cloud, `ml/train.py test experiments/results/2027-01-01_ml-heap-need`, 23 s. Inputs, model and ACI step as committed before. The scores were worked out again from `test_predictions.csv` and agree; the saved model gives the same predictions.
+- **Result:** under unseen changing traffic LightGBM is off by 24 MiB (simple guesses 48 to 56, linear 28). With ACI too low in 1.2% of those seconds and in 0.7% of all ([summary](../experiments/results/2027-01-01_ml-heap-need/summary.md)).
+- **Problem / failure:** the model still has no gain on an app it wasn't trained on. Most of its gain is in the session store.
+- **Workaround / fix:** more varied Java runs, see the entry above.
+- **Next:** those runs, then the model inside the Java agent.
+
 ## 2027-01-01: Third test of the heap need formula: passed  (Claude, for Mayukh)
 - **Goal:** test D-028's formula without the small-pod rule on new situations, and find out why the 0.4-CPU pod was slow in the afternoon.
 - **What we ran:** `scripts/run/campaigns/heapneed3.txt` on the laptop, 19:23 to 21:52 IST, all 14 runs ok. Judged by `confirm_apps3.py`; judged again in the cloud with the same result.
