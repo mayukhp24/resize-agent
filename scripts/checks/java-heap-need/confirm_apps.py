@@ -32,7 +32,8 @@ SETTLE, SLOWER_MS, MOST_ABOVE = 15, 2.0, 1.25
 
 
 def steps(run, settle=SETTLE):
-    """{limit: numbers} for one run. frozen: the share of requests that took more than 20 ms (confirm_apps2.py). A limit that comes back later in the run gets the average of its steps' p99 and the first step's inputs."""
+    """{limit: numbers} for one run. frozen: the share of requests that took more than 20 ms (confirm_apps2.py); cleaning: the share of the time a
+    cleanup was running (confirm_apps3.py). A limit that comes back later in the run gets the average of its steps' p99 and the first step's inputs."""
     import csv
     import json
     cfg, t0 = tomllib.loads((run / "config.toml").read_text()), json.loads((run / "raw/run.json").read_text())["t0"]
@@ -50,7 +51,8 @@ def steps(run, settle=SETTLE):
         garbage = sum(p for p, _ in gaps) / sum(q for _, q in gaps) if gaps else float(s[-1]["gc_garbage_mib_s"])
         out.setdefault(mib(knob), []).append(dict(p99=percentile(ms, 99), frozen=sum(x > 20 for x in ms) / len(ms), live=median(float(r["gc_live_mib"]) for r in s), garbage=garbage,
                                                   app_cpu=mean(float(r["cpu_used_cores"]) - float(r["gc_cpu_cores"]) for r in s), cpus=float(s[-1]["cpu_limit_cores"]),
-                                                  cycles=len(g) / (b - a), throttled=mean(float(r["cpu_throttled_ms"]) for r in s)))
+                                                  cycles=len(g) / (b - a), cleaning=sum(c["end"] - c["start"] for c in g if "end" in c) / (b - a),
+                                                  throttled=mean(float(r["cpu_throttled_ms"]) for r in s)))
     return {k: v[0] | dict(p99=mean(x["p99"] for x in v)) for k, v in out.items()}
 
 

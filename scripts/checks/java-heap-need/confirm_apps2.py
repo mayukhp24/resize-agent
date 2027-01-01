@@ -14,6 +14,9 @@ Fixed before the run (2027-01-01); nothing here is fitted to the new runs:
 - CONFIRMED if it is right in all six situations and every run has status ok. If only small pods are wrong, the formula is confirmed for pods with at least 1 CPU.
 Expected (formula's limit, from the earlier runs' CPU and garbage per request and 72 MiB for each 1000 documents): kw-250 221 MiB, kw-3cpu-600 372, kw-data-3cpu 371,
 kw-data-2cpu 515, kw-08cpu 389, kw-04cpu 416.
+
+Ran on 2027-01-01: NOT CONFIRMED, 2 of 6, all misses too high (experiments/results/2027-01-01_heapneed2/summary.md). The formula tested here also had a rule for pods with less
+than 1 CPU (cleanups get 1% of the free CPU, not 2.93%). ml/heap_need.py no longer has it (D-028), so running this again gives other answers for kw-08cpu and kw-04cpu.
 """
 import sys
 from pathlib import Path

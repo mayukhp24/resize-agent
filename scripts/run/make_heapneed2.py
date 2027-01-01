@@ -23,19 +23,24 @@ CASES = {
     "kw-04cpu": ("400m", "2Gi", "0,2", 55, 8, 1000, 240, 180, (1024, 640, 448, 352, 256)),
 }
 
-if __name__ == "__main__":
-    for name, (cpu, memory, cores, rate, conns, docs, warmup, step, limits) in CASES.items():
-        args = ARGS["keywords"].replace("docs=1000", f"docs={docs}")
-        L = [f"# Heap need test 2 (CHECKLIST phase 8, D-028): java keywords, {cpu} CPUs, {rate} requests/s, {docs} documents. Made by scripts/run/make_heapneed2.py; change that, not this file.",
-             f"# No resize. Heap limit (SoftMaxHeapSize) {', '.join(map(str, limits))} MiB, {step} s each. Rules fixed before the run: scripts/checks/java-heap-need/confirm_apps2.py.",
-             f'name = "heapneed2-{name}"', 'runtime = "java"', f"warmup_s = {warmup}", f"duration_s = {step * len(limits)}",
-             f'notes = "Test of the corrected heap need formula (D-028): keywords, {cpu} CPUs, {rate} requests/s, {docs} documents, heap limit stepping down from {limits[0]} to {limits[-1]} MiB."',
+def write(cases, prefix, number, decision, judge, xmx="3Gi"):
+    """One config per situation. s per heap limit: one number, or one for each limit."""
+    for name, (cpu, memory, cores, rate, conns, docs, warmup, step, limits) in cases.items():
+        args, held = ARGS["keywords"].replace("docs=1000", f"docs={docs}"), (step,) * len(limits) if isinstance(step, int) else step
+        L = [f"# Heap need test {number} (CHECKLIST phase 8, {decision}): java keywords, {cpu} CPUs, {rate} requests/s, {docs} documents. Made by scripts/run/make_{prefix}.py; change that, not this file.",
+             f"# No resize. Heap limit (SoftMaxHeapSize) {', '.join(map(str, limits))} MiB, {', '.join(map(str, sorted(set(held))))} s each. Rules fixed before the run: scripts/checks/java-heap-need/{judge}.",
+             f'name = "{prefix}-{name}"', 'runtime = "java"', f"warmup_s = {warmup}", f"duration_s = {sum(held)}",
+             f'notes = "Test of the corrected heap need formula ({decision}): keywords, {cpu} CPUs, {rate} requests/s, {docs} documents, heap limit stepping down from {limits[0]} to {limits[-1]} MiB."',
              "", "[app]", 'pod = "scripts/run/apps/java-app.yaml"', f"files = {FILES['java']}", "port = 8080", 'path = "/keywords"', f'vars = {{APP_ARGS = "{args}", UNCOMMIT_DELAY = "10"}}',
-             "", "[pod]", f'cpu = "{cpu}"', f'memory = "{memory}"', f'cores = "{cores}"', "", "[start]", 'xmx = "3Gi"', f'softmax = "{limits[0]}Mi"',
+             "", "[pod]", f'cpu = "{cpu}"', f'memory = "{memory}"', f'cores = "{cores}"', "", "[start]", f'xmx = "{xmx}"', f'softmax = "{limits[0]}Mi"',
              "", "[load]", f"rate = {rate}", f"connections = {conns}"]
         for i, limit in enumerate(limits[1:], 1):
-            L += ["", "[[event]]", f"at_s = {i * step}", f'knob = "{limit}Mi"']
-        (here / f"configs/heapneed2-{name}.toml").write_text("\n".join(L) + "\n")
+            L += ["", "[[event]]", f"at_s = {sum(held[:i])}", f'knob = "{limit}Mi"']
+        (here / f"configs/{prefix}-{name}.toml").write_text("\n".join(L) + "\n")
+
+
+if __name__ == "__main__":
+    write(CASES, "heapneed2", 2, "D-028", "confirm_apps2.py")
     lines = ["# Test of the corrected heap need formula (D-028) on the keyword app: 6 situations, 2 rounds, about 2 h 40 min. Made by scripts/run/make_heapneed2.py.",
              "# Judge it with: python3 scripts/checks/java-heap-need/confirm_apps2.py <date>"]
     lines += [f"scripts/run/configs/heapneed2-{name}.toml  heapneed2-{name}-r{r}" for r in (1, 2) for name in CASES]

@@ -1,0 +1,16 @@
+# Third heap need test (D-028 without the small-pod rule): 5 situations, and why the small pod was slow once. 2 rounds, about 2 h 30 min. Made by scripts/run/make_heapneed3.py.
+# Judge it with: python3 scripts/checks/java-heap-need/confirm_apps3.py <date>
+scripts/run/configs/heapneed3-kw-2000docs.toml  heapneed3-kw-2000docs-r1
+scripts/run/configs/heapneed3-kw-3cpu-450.toml  heapneed3-kw-3cpu-450-r1
+scripts/run/configs/heapneed3-kw-1cpu.toml  heapneed3-kw-1cpu-r1
+scripts/run/configs/heapneed3-kw-4000docs.toml  heapneed3-kw-4000docs-r1
+scripts/run/configs/heapneed3-kw-06cpu.toml  heapneed3-kw-06cpu-r1
+scripts/run/configs/heapneed3-early.toml  heapneed3-early-r1
+scripts/run/configs/heapneed3-late.toml  heapneed3-late-r1
+scripts/run/configs/heapneed3-kw-2000docs.toml  heapneed3-kw-2000docs-r2
+scripts/run/configs/heapneed3-kw-3cpu-450.toml  heapneed3-kw-3cpu-450-r2
+scripts/run/configs/heapneed3-kw-1cpu.toml  heapneed3-kw-1cpu-r2
+scripts/run/configs/heapneed3-kw-4000docs.toml  heapneed3-kw-4000docs-r2
+scripts/run/configs/heapneed3-kw-06cpu.toml  heapneed3-kw-06cpu-r2
+scripts/run/configs/heapneed3-early.toml  heapneed3-early-r2
+scripts/run/configs/heapneed3-late.toml  heapneed3-late-r2
