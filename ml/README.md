@@ -10,12 +10,19 @@ A LightGBM model (gradient-boosted trees) predicts Java's heap need once a secon
     ~/ml/bin/python ml/train.py cv experiments/results/2027-01-01_ml-heap-need       # training runs only
     ~/ml/bin/python ml/train.py test experiments/results/2027-01-01_ml-heap-need     # test runs, and the final model
 
-Everything runs in seconds on a normal CPU; no GPU and no laptop testbed needed.
+    ~/ml/bin/python ml/compare_formulas.py                                           # the four formulas, with graphs, in ml/results/
+    ~/ml/bin/python ml/compare_algorithms.py                                         # seven algorithms, with graphs; training runs only
+    ~/ml/bin/python ml/pack.py OUT_FOLDER                                            # a folder with only what the ML needs, to open in VS Code
+
+Everything runs in about a minute or less on a normal CPU; no GPU and no laptop testbed needed. Kept results of the comparisons: [2027-01-01](../experiments/results/2027-01-01_ml-comparison/meta.md).
 
 | File | What it is |
 |---|---|
 | `heap_need.py` | The formula for the heap need (D-026, D-028) and its numbers |
 | `labels.py`, `labels.csv` | The answers the model learns, one row per measured second of the 48 Java runs |
+| `formulas.py`, `formula_tests.csv` | All four formulas so far, and the 30 measured situations they are judged by (made by `scripts/checks/java-heap-need/all_tests.py`) |
+| `compare_formulas.py`, `compare_algorithms.py`, `charts.py` | The comparisons and their graphs |
+| `pack.py`, `vscode/` | The offline kit: its README and the Run menu for VS Code |
 | `features.py` | The model's inputs, and what is left out and why |
 | `check_labels.py` | Compares the labels' data in use with the sessions really alive |
 | `test_leakage.py` | Spoils every row after second t and checks that the inputs at t don't change |

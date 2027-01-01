@@ -523,6 +523,8 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   - A traffic jump can't be seen coming from the past. The margin has to cover it, for every method.
   - "Too low" is judged by the heap need formula (D-028), not by latency. That comes with the agent on the cluster (phases 9 and 10).
 - **Alternatives considered:** a linear model (28 MiB off, second best); XGBoost (the same kind of model); neural networks (18 different setups are far too few).
+  Compared afterwards, on the training runs only ([2027-01-01](../experiments/results/2027-01-01_ml-comparison/algorithms/summary.md)): XGBoost and a small neural network are practically as good as LightGBM (26.7 and 27.5 against 26.5 MiB);
+  on an app it never saw the neural network is much worse (75 and 61 MiB against 49 and 39). LightGBM stays.
 - **Status:** active. Mayukh agreed to leave out the second model by merging PR 32 (2026-12-31). Model and numbers made again with D-028's labels on 2027-01-01.
 
 ## D-028: The heap need formula always leaves room for 0.15 s of garbage  (2027-01-01)
