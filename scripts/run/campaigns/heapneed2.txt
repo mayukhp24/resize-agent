@@ -1,0 +1,14 @@
+# Test of the corrected heap need formula (D-028) on the keyword app: 6 situations, 2 rounds, about 2 h 40 min. Made by scripts/run/make_heapneed2.py.
+# Judge it with: python3 scripts/checks/java-heap-need/confirm_apps2.py <date>
+scripts/run/configs/heapneed2-kw-250.toml  heapneed2-kw-250-r1
+scripts/run/configs/heapneed2-kw-3cpu-600.toml  heapneed2-kw-3cpu-600-r1
+scripts/run/configs/heapneed2-kw-data-3cpu.toml  heapneed2-kw-data-3cpu-r1
+scripts/run/configs/heapneed2-kw-data-2cpu.toml  heapneed2-kw-data-2cpu-r1
+scripts/run/configs/heapneed2-kw-08cpu.toml  heapneed2-kw-08cpu-r1
+scripts/run/configs/heapneed2-kw-04cpu.toml  heapneed2-kw-04cpu-r1
+scripts/run/configs/heapneed2-kw-250.toml  heapneed2-kw-250-r2
+scripts/run/configs/heapneed2-kw-3cpu-600.toml  heapneed2-kw-3cpu-600-r2
+scripts/run/configs/heapneed2-kw-data-3cpu.toml  heapneed2-kw-data-3cpu-r2
+scripts/run/configs/heapneed2-kw-data-2cpu.toml  heapneed2-kw-data-2cpu-r2
+scripts/run/configs/heapneed2-kw-08cpu.toml  heapneed2-kw-08cpu-r2
+scripts/run/configs/heapneed2-kw-04cpu.toml  heapneed2-kw-04cpu-r2
