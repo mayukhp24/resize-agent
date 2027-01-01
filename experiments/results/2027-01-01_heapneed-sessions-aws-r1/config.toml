@@ -1,0 +1,51 @@
+# Heap need test (CHECKLIST phase 8, D-026): java sessions, 400m CPUs, 200 requests/s. Made by scripts/run/make_heapneed.py; change that, not this file.
+# No resize. Heap limit (SoftMaxHeapSize) 512, 320, 272, 256, 240, 224, 208 MiB, 60 s each. Rules fixed before the run: scripts/checks/java-heap-need/confirm_apps.py.
+name = "heapneed-sessions-aws"
+runtime = "java"
+warmup_s = 90
+duration_s = 420
+notes = "Test of the heap need formula (D-026): sessions, 400m CPUs, 200 requests/s, heap limit stepping down from 512 to 208 MiB."
+
+[app]
+pod = "scripts/run/apps/java-app.yaml"
+files = ["apps/java/pom.xml", "apps/java/src/main/resources/application.properties", "apps/java/src/main/java/app/TestApp.java", "apps/java/src/main/java/app/Settings.java", "apps/java/src/main/java/app/SplitMix64.java", "apps/java/src/main/java/app/Keywords.java", "apps/java/src/main/java/app/Sessions.java", "apps/java/src/main/java/app/Search.java", "apps/java/src/main/java/app/Rows.java"]
+port = 8080
+path = "/sessions"
+vars = {APP_ARGS = "app=sessions size_kib=16 ttl_s=60 reads=4", UNCOMMIT_DELAY = "10"}
+
+[pod]
+cpu = "400m"
+memory = "1Gi"
+cores = "0,2"
+
+[start]
+xmx = "2Gi"
+softmax = "512Mi"
+
+[load]
+rate = 200
+connections = 20
+
+[[event]]
+at_s = 60
+knob = "320Mi"
+
+[[event]]
+at_s = 120
+knob = "272Mi"
+
+[[event]]
+at_s = 180
+knob = "256Mi"
+
+[[event]]
+at_s = 240
+knob = "240Mi"
+
+[[event]]
+at_s = 300
+knob = "224Mi"
+
+[[event]]
+at_s = 360
+knob = "208Mi"

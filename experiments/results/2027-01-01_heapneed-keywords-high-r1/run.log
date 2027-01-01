@@ -1,0 +1,28 @@
+14:38:19 Run 2027-01-01_heapneed-keywords-high-r1: java, 90 s warmup + 420 s, 6 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-01_heapneed-keywords-high-r1
+14:38:19 Deploying run-java (2 CPUs / 2Gi)
+14:38:28 [event] knob at start: 1024
+14:38:30 Load: 402 requests/s, 24 connections, 90 s warmup + 420 s measured; t = 0 at 14:40:01
+14:41:00 Event at t = 60 s: knob 512Mi
+14:41:00 [event] knob asked: 512 MiB
+14:41:01 [event] knob set: 512
+14:42:00 Event at t = 120 s: knob 432Mi
+14:42:00 [event] knob asked: 432 MiB
+14:42:01 [event] knob set: 432
+14:43:00 Event at t = 180 s: knob 368Mi
+14:43:00 [event] knob asked: 368 MiB
+14:43:01 [event] knob set: 368
+14:44:00 Event at t = 240 s: knob 320Mi
+14:44:00 [event] knob asked: 320 MiB
+14:44:01 [event] knob set: 320
+14:45:00 Event at t = 300 s: knob 272Mi
+14:45:00 [event] knob asked: 272 MiB
+14:45:01 [event] knob set: 272
+14:46:00 Event at t = 360 s: knob 240Mi
+14:46:00 [event] knob asked: 240 MiB
+14:46:01 [event] knob set: 240
+516 rows in cgroup.csv
+516 rows in host.csv
+14:47:05 Collecting the app's log and the pod's state
+14:47:06 Removing the app
+14:47:06 Done. Status: ok
+14:47:06 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-01_heapneed-keywords-high-r1

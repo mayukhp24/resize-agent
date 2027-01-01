@@ -1,0 +1,28 @@
+14:58:14 Run 2027-01-01_heapneed-sessions-aws-r1: java, 90 s warmup + 420 s, 6 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-01_heapneed-sessions-aws-r1
+14:58:14 Deploying run-java (400m CPUs / 1Gi)
+14:58:39 [event] knob at start: 512
+14:58:41 Load: 200 requests/s, 20 connections, 90 s warmup + 420 s measured; t = 0 at 15:00:12
+15:01:11 Event at t = 60 s: knob 320Mi
+15:01:11 [event] knob asked: 320 MiB
+15:01:13 [event] knob set: 320
+15:02:11 Event at t = 120 s: knob 272Mi
+15:02:11 [event] knob asked: 272 MiB
+15:02:13 [event] knob set: 272
+15:03:11 Event at t = 180 s: knob 256Mi
+15:03:11 [event] knob asked: 256 MiB
+15:03:12 [event] knob set: 256
+15:04:11 Event at t = 240 s: knob 240Mi
+15:04:11 [event] knob asked: 240 MiB
+15:04:12 [event] knob set: 240
+15:05:12 Event at t = 300 s: knob 224Mi
+15:05:12 [event] knob asked: 224 MiB
+15:05:12 [event] knob set: 224
+15:06:11 Event at t = 360 s: knob 208Mi
+15:06:11 [event] knob asked: 208 MiB
+15:06:13 [event] knob set: 208
+515 rows in cgroup.csv
+515 rows in host.csv
+15:07:15 Collecting the app's log and the pod's state
+15:07:15 Removing the app
+15:07:15 Done. Status: ok
+15:07:15 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-01_heapneed-sessions-aws-r1

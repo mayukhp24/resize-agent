@@ -1,0 +1,236 @@
+{
+    "apiVersion": "v1",
+    "items": [
+        {
+            "action": "Binding",
+            "apiVersion": "v1",
+            "eventTime": "2027-01-01T13:02:53.425701Z",
+            "firstTimestamp": null,
+            "involvedObject": {
+                "apiVersion": "v1",
+                "kind": "Pod",
+                "name": "run-java",
+                "namespace": "default",
+                "resourceVersion": "350659",
+                "uid": "63bc2364-19a3-4bc3-a868-4c0e263dbc5b"
+            },
+            "kind": "Event",
+            "lastTimestamp": null,
+            "message": "Successfully assigned default/run-java to omen",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T13:02:53Z",
+                "name": "run-java.18f6a6ddf5f769d1",
+                "namespace": "default",
+                "resourceVersion": "350661",
+                "uid": "112c3641-1590-4134-8229-4d69bf81fc6c"
+            },
+            "reason": "Scheduled",
+            "reportingComponent": "default-scheduler",
+            "reportingInstance": "default-scheduler-mayukh24-HyperX-OMEN",
+            "source": {},
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T13:02:53Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{build}",
+                "kind": "Pod",
+                "name": "run-java",
+                "namespace": "default",
+                "resourceVersion": "350660",
+                "uid": "63bc2364-19a3-4bc3-a868-4c0e263dbc5b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T13:02:53Z",
+            "message": "Container image \"docker.io/library/maven:3.9.16-eclipse-temurin-25-noble@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T13:02:53Z",
+                "name": "run-java.18f6a6de0ea260a2",
+                "namespace": "default",
+                "resourceVersion": "350665",
+                "uid": "ea18337c-ddc6-40c3-a316-2ce889473417"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T13:02:53Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{build}",
+                "kind": "Pod",
+                "name": "run-java",
+                "namespace": "default",
+                "resourceVersion": "350660",
+                "uid": "63bc2364-19a3-4bc3-a868-4c0e263dbc5b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T13:02:53Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T13:02:53Z",
+                "name": "run-java.18f6a6de0f57767a",
+                "namespace": "default",
+                "resourceVersion": "350667",
+                "uid": "590ff838-cd70-4773-b652-a922575d3156"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T13:02:53Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.initContainers{build}",
+                "kind": "Pod",
+                "name": "run-java",
+                "namespace": "default",
+                "resourceVersion": "350660",
+                "uid": "63bc2364-19a3-4bc3-a868-4c0e263dbc5b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T13:02:53Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T13:02:53Z",
+                "name": "run-java.18f6a6de11da9d1e",
+                "namespace": "default",
+                "resourceVersion": "350668",
+                "uid": "9e04889d-d09d-48dc-bd95-9997adb27f02"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T13:03:01Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "run-java",
+                "namespace": "default",
+                "resourceVersion": "350660",
+                "uid": "63bc2364-19a3-4bc3-a868-4c0e263dbc5b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T13:03:01Z",
+            "message": "Container image \"docker.io/library/eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210\" already present on machine and can be accessed by the pod",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T13:03:01Z",
+                "name": "run-java.18f6a6dfc119eb7e",
+                "namespace": "default",
+                "resourceVersion": "350681",
+                "uid": "aa2e753c-0486-4a45-a700-da73e5470560"
+            },
+            "reason": "Pulled",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T13:03:01Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "run-java",
+                "namespace": "default",
+                "resourceVersion": "350660",
+                "uid": "63bc2364-19a3-4bc3-a868-4c0e263dbc5b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T13:03:01Z",
+            "message": "Container created",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T13:03:01Z",
+                "name": "run-java.18f6a6dfc1c7e3bc",
+                "namespace": "default",
+                "resourceVersion": "350683",
+                "uid": "ad97962c-a5c7-4f6c-b126-c9c2afcfd79a"
+            },
+            "reason": "Created",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        },
+        {
+            "apiVersion": "v1",
+            "count": 1,
+            "eventTime": null,
+            "firstTimestamp": "2027-01-01T13:03:01Z",
+            "involvedObject": {
+                "apiVersion": "v1",
+                "fieldPath": "spec.containers{app}",
+                "kind": "Pod",
+                "name": "run-java",
+                "namespace": "default",
+                "resourceVersion": "350660",
+                "uid": "63bc2364-19a3-4bc3-a868-4c0e263dbc5b"
+            },
+            "kind": "Event",
+            "lastTimestamp": "2027-01-01T13:03:01Z",
+            "message": "Container started",
+            "metadata": {
+                "creationTimestamp": "2027-01-01T13:03:01Z",
+                "name": "run-java.18f6a6dfc5271dff",
+                "namespace": "default",
+                "resourceVersion": "350684",
+                "uid": "b9f92d2f-9951-4ff8-aff9-de8d3ed0eb16"
+            },
+            "reason": "Started",
+            "reportingComponent": "kubelet",
+            "reportingInstance": "omen",
+            "source": {
+                "component": "kubelet",
+                "host": "omen"
+            },
+            "type": "Normal"
+        }
+    ],
+    "kind": "List",
+    "metadata": {
+        "resourceVersion": ""
+    }
+}

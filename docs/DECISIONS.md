@@ -498,7 +498,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
     sessions really alive (known from the requests), this lowers the average error from 18 to 4 MiB under changing load ([check](../experiments/results/2026-12-31_ml-heap-need/label_check.md)).
 - **Alternatives considered:** D-020 with a new k (no value fits); the fixed cost with D-020's 10% (ZGC's real starting point can be measured, so there is no need to guess it).
 - **Limits:** C0 and C1 belong to this processor and JDK 25: measure again on AWS.
-- **Status:** active, to be confirmed by the run above
+- **Status:** failed its confirming run on 2027-01-01, right in 2 of 5 situations ([result](../experiments/results/2027-01-01_heapneed/summary.md)); the formula is corrected by D-028. How the label is worked out stays.
 
 ## D-027: How the Java ML is trained and tested  (2026-12-31)
 - **Decision:**
@@ -518,9 +518,34 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   - A traffic jump can't be seen coming from the past. The margin has to cover it, for every method.
   - "Too low" is judged by the formula of D-026, not by latency. That comes with the agent on the cluster (phases 9 and 10).
 - **Alternatives considered:** a linear model (30 MiB off, second best); XGBoost (the same kind of model); neural networks (18 different setups are far too few).
-- **Status:** active; leaving out the second model waits for Mayukh's yes
+- **Status:** active. Mayukh agreed to leave out the second model by merging PR 32 (2026-12-31). The numbers above rest on D-026's labels and are out of date: the model is made again with D-028's.
 
-## D-028: High-traffic pairs: the same traffic rise and resize, with and without telling the program  (2027-01-01)
+## D-028: The heap need formula always leaves room for 0.15 s of garbage  (2027-01-01)
+- **Decision:** `heap need = L + g × max(T, (C0 + C1 × L) ÷ (x × S))` with T = 0.15 s. C0, C1, x = 2.93% and the step from heap need to heap limit stay as in D-026. In code: `ml/heap_need.py`.
+- **Why:** D-026's formula failed the test that was fixed before it ([10 runs](../experiments/results/2027-01-01_heapneed/summary.md)): right in 2 of 5 situations, and all three misses gave too little memory.
+  D-026 only asked whether cleanups take too much CPU. With little data in use one cleanup is cheap, so it allowed more of them than ZGC can keep up with. Just below the right limit
+  they don't get a bit more frequent, they jump: on the keyword finder from 16 to 102 a second (3 CPUs, 240 and 208 MiB) and from 19 to 118 (half load, 208 and 176 MiB), each starting as the last one ends.
+  The new T keeps room for 0.15 s of garbage whatever the CPU. Any T from 0.11 to 0.20 s is right for the same situations.
+- **Tried and dropped: a stricter rule for small pods.** The first version of this decision also allowed cleanups only 1% of the free CPU, not 2.93%, in pods with less than 1 CPU, because the 0.4-CPU pod was slow at
+  320 MiB in that test. That version had its own test the same evening and **failed it, right in 2 of 6, all four misses too high** ([12 runs](../experiments/results/2027-01-01_heapneed2/summary.md)). Both small pods were fast at 256 MiB, where the rule asked for 392 and
+  399. The same pod, load and limit (0.4 CPUs, 55 requests/s, 256 MiB) had 11 to 13% slow requests in the afternoon and 0.1 to 1% in the evening. So the rule rested on a slowdown that didn't come back.
+- **Evidence** ([all 25 situations](../experiments/results/2027-01-01_heap-need-corrected/summary.md)): without the small-pod rule the formula is right in 22 of 25, D-026 in 20. With each situation left out of the choice of T and x in turn, 20 of 25. The misses: that one afternoon run (too low),
+  and the keyword finder with three times the data: 509 MiB where 500 was allowed, and 376 where 340 was.
+- **Confirmed by a third test** ([14 runs](../experiments/results/2027-01-01_heapneed3/summary.md); `scripts/run/campaigns/heapneed3.txt`, judged by `confirm_apps3.py`, both fixed before it ran): **right in 5 of 5 new situations, never too low.** All 25 above were known when
+  this version was chosen; these 5 weren't. All five are the keyword finder: 0.6, 1, 2 and 3 CPUs, 80 to 450 requests/s,
+  1, 2 and 4 times the dataset's documents. The session store wasn't in it.
+- **Two changes in how the third test is judged,** made after seeing the second test and before the third:
+  - A limit must be *big enough*, not only fast: cleanups may run at most half of the time. In the 3-CPU pod with more data, p99 was still fast at 328 MiB, but cleanups ran 67% of the time and used 1.2 CPUs, more than the app.
+    That saves memory by burning CPU. The third test also shows the verdict by the old rule: 5 of 5 as well, so neither change decided it.
+  - It passes if no answer is too low and at least 4 of 5 are right. Asking for every situation fails even a formula that is right 9 times in 10 about every second time.
+- **Pods with 1 CPU or less are judged by frozen requests,** not by p99: at most 1 percentage point more requests over 20 ms than at the largest limit. They run out of their CPU allowance now and then at any limit, and p99 then jumps
+  between 6 and 90 ms from round to round.
+- **Alternatives considered:** T added to the cleanup time instead of the larger of the two (also right in 22 of 25 at best, and only for a narrow range of T and x together).
+- **Limits:** the small pod's slowdown in the afternoon stays unexplained. Repeated with the same 90 s warmup it had 1 to 4% slow requests, with 420 s 0.2 to 0.9%, never the 11 to 13% of the afternoon; by the rule fixed beforehand
+  the warmup isn't shown to be the reason. One of the 5 answers was close to the maximum (466 MiB, 470 allowed). T, C0 and C1 belong to this processor and JDK 25: measure again on AWS.
+- **Status:** active
+
+## D-029: High-traffic pairs: the same traffic rise and resize, with and without telling the program  (2027-01-01)
 - **Decision (proposed):** 4 cases, each with the program left alone and told, 3 rounds: 24 runs, about 4 hours (`scripts/run/make_pairs.py`, list `pairs.txt`). In every run the pilot's rate R holds until
   t = 150 s, then the traffic rises; the pod grows from 2 to 3 CPUs and GiB at 160 s; measured from 280 to 360 s. "Told" is done by the run scripts, a stand-in for the agent.
 
@@ -535,4 +560,4 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   2 ms, answered requests by more than 2%. One deciding number per case. All four results are reported, also if the change brings nothing.
 - **Alternatives considered:** high traffic from the start (an overloaded pod then builds up a queue for minutes, which hides the effect of the resize); adding Go (it adapts by itself, D-015); the AWS-size pod (later, if these show an effect).
 - **Limits:** the cases were chosen because the pod should be short in them, so they show what the change can bring, not what it brings on average. One resize up, three repeats. The agent's own cost isn't in it.
-- **Status:** prepared, not run; waits for Mayukh's go and comes after the confirming run of D-026
+- **Status:** prepared, not run; waits for Mayukh's go

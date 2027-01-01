@@ -248,7 +248,25 @@ The program was told about each resize.
 - **Dataset quality:** 10.9 million requests, 0 errors, 48 unanswered; the load matched the plan except at the first or last second of a load step.
 - **What this doesn't show:** CPU-only or memory-only resizes, restart-based resizes, the program left alone under changing traffic.
 
+## Does the heap need formula hold in new situations? (2027-01-01)
+
+**Yes, in its third version.** The first two failed. "Right" means above the largest heap limit that was slow and at most 25% above the smallest fast one. The rules were fixed before each test.
+
+| Test on new situations | Right | Misses |
+|---|---|---|
+| 1. D-026's formula | 2 of 5 | 3 too low |
+| 2. Corrected, with a stricter rule for small pods | 2 of 6 | 4 too high |
+| **3. Corrected, without that rule** | **5 of 5** | none |
+
+- **On the 25 situations measured before test 3:** its formula is right in 22, the one of test 1 in 20. That is a fit, because these runs were used to choose it.
+- **Why test 1 failed:** a little below the right limit Java's cleanups jump from about 16 to about 100 a second and never stop. The formula didn't know that.
+- **Why test 2 failed:** the small-pod rule came from a slowdown in the afternoon that didn't come back in the evening. With three times the data the answers were also 2% and 11% above the maximum.
+- **What test 3 doesn't show:** anything about the session store; all five situations were the keyword finder. One answer was close to the maximum (466 MiB, 470 allowed).
+- **Full results:** [test 1](../experiments/results/2027-01-01_heapneed/summary.md), [test 2](../experiments/results/2027-01-01_heapneed2/summary.md), [test 3](../experiments/results/2027-01-01_heapneed3/summary.md), [the 25 before it](../experiments/results/2027-01-01_heap-need-corrected/summary.md)
+
 ## Java ML, first model: can it tell the heap need of the next 30 seconds? (2026-12-31)
+
+**Out of date:** the "need" in these tables comes from the formula that failed its test on 2027-01-01. They will be made again with the formula that passed (D-028).
 
 **Yes for traffic it hasn't seen, not yet for an app it hasn't seen.** Trained on 34 Java runs, tested on 14 others (a traffic pattern and a load it never saw). Changing-load test runs:
 
@@ -268,5 +286,5 @@ The program was told about each resize.
 
 - Over all test seconds, steady load included, LightGBM + ACI was too low in 1.1%.
 - **Weak point:** trained on one app and tested on the other, it is no better than "same as now".
-- **What this doesn't show:** latency. "Too low" is judged by the heap need formula (D-026), which still has to pass its confirming run on the laptop.
+- **What this doesn't show:** latency. "Too low" is judged by the heap need formula (D-026), which failed its confirming run.
 - **Full results:** [model](../experiments/results/2026-12-31_ml-heap-need/summary.md), [formula](../experiments/results/2026-12-31_heap-need-refit/summary.md)

@@ -1,19 +1,20 @@
 # ML for Java: how much heap will the app need in the next 30 seconds?
 
 A LightGBM model (gradient-boosted trees) predicts Java's heap need once a second, ACI adds a safety margin, and the result becomes `SoftMaxHeapSize`
-(D-003, D-026, D-027). Results: [summary](../experiments/results/2026-12-31_ml-heap-need/summary.md), choices made in [cross-validation](../experiments/results/2026-12-31_ml-heap-need/cv.md).
+(D-003, D-026 to D-028). **The formula failed two tests on 2027-01-01, was changed, and passed the third (D-028):** the labels and the [cross-validation](../experiments/results/2027-01-01_ml-heap-need/cv.md) are
+new, `models/` and the results below are still from the old labels. First results: [summary](../experiments/results/2026-12-31_ml-heap-need/summary.md), choices made in [cross-validation](../experiments/results/2026-12-31_ml-heap-need/cv.md).
 
     python3 -m venv ~/ml && ~/ml/bin/pip install -r ml/requirements.txt
     ~/ml/bin/python ml/labels.py                                                     # labels.csv, from dataset/ and the runs' GC logs
     ~/ml/bin/python ml/test_leakage.py                                               # no input may use the future
-    ~/ml/bin/python ml/train.py cv experiments/results/2026-12-31_ml-heap-need       # training runs only
-    ~/ml/bin/python ml/train.py test experiments/results/2026-12-31_ml-heap-need     # test runs, and the final model
+    ~/ml/bin/python ml/train.py cv experiments/results/2027-01-01_ml-heap-need       # training runs only
+    ~/ml/bin/python ml/train.py test experiments/results/2027-01-01_ml-heap-need     # test runs, and the final model
 
 Everything runs in seconds on a normal CPU; no GPU and no laptop testbed needed.
 
 | File | What it is |
 |---|---|
-| `heap_need.py` | The formula for the heap need (D-026) and its numbers |
+| `heap_need.py` | The formula for the heap need (D-026, D-028) and its numbers |
 | `labels.py`, `labels.csv` | The answers the model learns, one row per measured second of the 48 Java runs |
 | `features.py` | The model's inputs, and what is left out and why |
 | `check_labels.py` | Compares the labels' data in use with the sessions really alive |

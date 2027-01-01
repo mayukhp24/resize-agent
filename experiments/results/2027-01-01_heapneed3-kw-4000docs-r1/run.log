@@ -1,0 +1,25 @@
+19:53:57 Run 2027-01-01_heapneed3-kw-4000docs-r1: java, 90 s warmup + 360 s, 5 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-01_heapneed3-kw-4000docs-r1
+19:53:57 Deploying run-java (2 CPUs / 3Gi)
+19:54:10 [event] knob at start: 1024
+19:54:12 Load: 200 requests/s, 12 connections, 90 s warmup + 360 s measured; t = 0 at 19:55:43
+19:56:42 Event at t = 60 s: knob 528Mi
+19:56:42 [event] knob asked: 528 MiB
+19:56:43 [event] knob set: 528
+19:57:42 Event at t = 120 s: knob 464Mi
+19:57:42 [event] knob asked: 464 MiB
+19:57:43 [event] knob set: 464
+19:58:42 Event at t = 180 s: knob 416Mi
+19:58:42 [event] knob asked: 416 MiB
+19:58:43 [event] knob set: 416
+19:59:42 Event at t = 240 s: knob 376Mi
+19:59:42 [event] knob asked: 376 MiB
+19:59:43 [event] knob set: 376
+20:00:42 Event at t = 300 s: knob 336Mi
+20:00:42 [event] knob asked: 336 MiB
+20:00:43 [event] knob set: 336
+456 rows in cgroup.csv
+456 rows in host.csv
+20:01:47 Collecting the app's log and the pod's state
+20:01:49 Removing the app
+20:01:50 Done. Status: ok
+20:01:50 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-01_heapneed3-kw-4000docs-r1

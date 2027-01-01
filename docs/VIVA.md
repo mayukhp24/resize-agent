@@ -642,7 +642,7 @@ start a run on battery. Each such run was redone, decided from the power alone, 
 **What it does.** Once a second it answers: how much heap will this Java app need in the next 30 seconds? The agent sets Java's heap limit from that. Too little heap makes the app slow, too much wastes memory.
 
 **What it learns from.** 48 runs, one row a second. For each second we work out afterwards what the app really needed (the "label") with a formula: the data in use, plus room for garbage, so that cleanups stay rare enough for the
-CPU the app leaves free (D-026).
+CPU the app leaves free (D-026, corrected by D-028).
 
 **Gradient-boosted trees (LightGBM), in plain words.** A decision tree is a list of yes/no questions ("is traffic above its average of the last minute?") that ends in a number. One small tree is a weak guess. Boosting adds trees one after
 the other, each trained on what the ones before still got wrong. We use 300 small trees.
@@ -650,7 +650,7 @@ the other, each trained on what the ones before still got wrong. We use 300 smal
 **ACI, in plain words.** The model's guess is sometimes too low, so we add a margin. ACI watches its own record: after a second in which guess plus margin was too low it widens the margin, and while all goes well it narrows it a little.
 The aim is to be too low in 1% of the seconds.
 
-**What came out** ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md)). On traffic it had never seen, the model was off by 24 MiB on average, "same as now" by 48. With the margin it was too low in 1.1% of all test seconds.
+**What came out with the first labels, to be made again** ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md)). On traffic it had never seen, the model was off by 24 MiB on average, "same as now" by 48. With the margin it was too low in 1.1% of all test seconds.
 It set 292 and 490 MiB for the two apps, where the usual 75% rule sets about 1,600.
 
 **Q1. Why not a neural network?**
@@ -664,6 +664,7 @@ Neighbouring seconds are nearly the same, so with a split by row the model would
 
 **Q4. Why did the formula change?**
 The old one gave the keyword finder 197 MiB, but we had measured that it is already slow at 224. It left out that every cleanup has a fixed cost, however little data there is. The new formula fits all 14 tests; the old one can't.
+Then we tested the new one on five situations it had never seen, with the rules written down first, and it failed: right in 2 of 5 ([result](../experiments/results/2027-01-01_heapneed/summary.md)). See Q10.
 
 **Q5. What is the model's weak point?**
 Apps it has never seen. Trained on one app and tested on the other, it is no better than "same as now". We only have two training apps. And nobody can see a sudden traffic jump coming, so the margin has to cover it.
@@ -689,3 +690,12 @@ No. It sets the heap limit; something else resizes the pod. And freed memory hel
 **Q9. Is there an environmental benefit?**
 Only if smaller pods mean fewer servers running. Unused memory in a running server saves almost nothing: a memory stick draws about 2.3 W even when nearly idle
 ([study, 2014](https://compas.cs.stonybrook.edu/~mferdman/downloads.php/SOCC14_DIMMer_A_case_for_turning_off_DIMMs_in_clouds.pdf)).
+
+**Q10. Your formula failed its own test. What did you learn?**
+Fitting old data isn't proof, which is why we test on new runs with the rules fixed first. The failure showed something we had missed: a little below the right heap limit, cleanups don't get a bit more frequent, they jump from about 16 to
+about 100 a second and run without a break. The corrected formula (D-028) always leaves room for 0.15 s of garbage.
+
+**Q11. And the corrected one failed as well?**
+Yes, right in 2 of 6, this time always too high ([result](../experiments/results/2027-01-01_heapneed2/summary.md)). We had added a stricter rule for small pods because of one slow run. When we measured the same pod again, it was fast. So we had built a rule on something that didn't repeat, and we
+took it out. Without it the formula is right in 22 of all 25 situations ([table](../experiments/results/2027-01-01_heap-need-corrected/summary.md)). Because we chose it on those runs, we gave it a third test on
+five new situations, again with the rules written down first. It passed: right in 5 of 5, never too low ([result](../experiments/results/2027-01-01_heapneed3/summary.md)).

@@ -110,7 +110,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
       Go needs a resize past 2 CPUs: up to there `GOMAXPROCS` is always 2 (LOG 2026-12-16)
 - [x] Steady-load resize runs, all three runtimes, both apps: knob following, knob left alone (the "no change" baseline), half load, AWS size; 80 runs, all ok
       ([summary](../experiments/results/2026-12-20_steady/summary.md), D-025). Found: at the pilot's load the pods were never throttled, so the study plan needs a load at which they are
-- [ ] High-traffic pairs: the traffic rises, the pod grows, and the program is told or left alone (Java, Python; D-028). The steady runs compare this only at a load where the pod isn't short.
+- [ ] High-traffic pairs: the traffic rises, the pod grows, and the program is told or left alone (Java, Python; D-029). The steady runs compare this only at a load where the pod isn't short.
       Prepared 2027-01-01, **not run yet**: `scripts/run/campaigns/pairs.txt` (24 runs, about 4 hours), judged by `scripts/checks/pairs/compare.py`. After the confirming run of D-026
 - [ ] Reference runs: no resize, and restart-based resize (new pod at the new size)
 - [ ] Java: heap, GC, CPU use and latency after each in-place resize
@@ -148,10 +148,11 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
       460 MiB under a 512 MiB limit and about 1,440 MiB under 1536 MiB, because ZGC fills what it is allowed (D-019). DECISIONS entry.
       Done 2026-12-17 in three runs (LOG.md): data in use × (1 + garbage rate × k ÷ (x × CPU left free)), D-020
 - [x] Rule for the heap need when the app leaves almost no CPU free: it counts as at least 10% of the pod's CPUs (D-026)
-- [ ] Look at D-020 again before the labels are made (D-024): on the keyword finder its k came out outside the 15% allowed, and it gave a heap limit (197 MiB) at which the app was slow
+- [x] Look at D-020 again before the labels are made (D-024): on the keyword finder its k came out outside the 15% allowed, and it gave a heap limit (197 MiB) at which the app was slow
       (224 MiB already was). A cleanup cost 53 µs per MiB of data in use there and 22 µs in the session store; possibly a fixed part per cleanup
       ([pilot, afterwards](../experiments/results/2026-12-18_pilot/after_the_run.md)). Check any new formula on sweet spots of the study's apps, fixed before, as in D-020.
-      New formula found 2026-12-31 (D-026), fits all 14 tests; **still to do on the laptop:** the confirming run, `scripts/run/campaigns/heapneed.txt`, about 1 h 45 min
+      New formula 2026-12-31 (D-026); it failed its confirming run on 2027-01-01, 2 of 5 right ([result](../experiments/results/2027-01-01_heapneed/summary.md)). Corrected the same day (D-028), failed again, 2 of 6 ([result](../experiments/results/2027-01-01_heapneed2/summary.md)),
+      and made simpler. That version passed the third test, 5 of 5 ([result](../experiments/results/2027-01-01_heapneed3/summary.md))
 - [x] Dataset loads that change over time (rising, falling, spikes, repeating patterns): with a steady load the next 30 s look like the last 30 s, and the ML has nothing to predict
       Built 2026-12-20 (D-025): `[[load.step]]`, extra wrk2 runs on top of a base; 3 patterns, 36 configs with the AWS-size ones (`make_changing.py`).
       Ran 2026-12-21: 90 of 90 ok ([summary](../experiments/results/2026-12-21_changing/summary.md))
@@ -178,8 +179,9 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
       No clock speed or temperature as features: they describe this laptop, and the model has to work on AWS too
 - [x] Leakage test (`ml/test_leakage.py`): an automated check that no feature at time t uses data after t
 - [x] Simple predictors the model must beat: last value, rolling maximum, fixed share of the pod's memory, and a linear model (D-027)
-- [x] LightGBM model for peak heap need, tuned with cross-validation grouped by setup; peak non-heap overhead needs no model, a simple rule is as good (D-027, proposed)
-- [ ] Make labels and model again if the confirming run changes the formula (D-026)
+- [x] LightGBM model for peak heap need, tuned with cross-validation grouped by setup; peak non-heap overhead needs no model, a simple rule is as good (D-027)
+- [ ] Make labels and model again with the corrected formula (D-028): labels and [cross-validation](../experiments/results/2027-01-01_ml-heap-need/cv.md) done 2027-01-01;
+      the formula is confirmed, the test runs and the final model are next
 - [ ] Decide whether to add Java runs with other app settings: trained on one app, the model doesn't beat the simple guess on the other (D-027)
 - [x] ACI safety margin (Gibbs & Candès, 2021) at a 1% target miss rate; actual miss rate and margin size measured on test runs
 - [x] Ablation: ACI vs a fixed safety margin
