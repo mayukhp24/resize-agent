@@ -519,3 +519,20 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   - "Too low" is judged by the formula of D-026, not by latency. That comes with the agent on the cluster (phases 9 and 10).
 - **Alternatives considered:** a linear model (30 MiB off, second best); XGBoost (the same kind of model); neural networks (18 different setups are far too few).
 - **Status:** active; leaving out the second model waits for Mayukh's yes
+
+## D-028: High-traffic pairs: the same traffic rise and resize, with and without telling the program  (2027-01-01)
+- **Decision (proposed):** 4 cases, each with the program left alone and told, 3 rounds: 24 runs, about 4 hours (`scripts/run/make_pairs.py`, list `pairs.txt`). In every run the pilot's rate R holds until
+  t = 150 s, then the traffic rises; the pod grows from 2 to 3 CPUs and GiB at 160 s; measured from 280 to 360 s. "Told" is done by the run scripts, a stand-in for the agent.
+
+  | Case | Traffic after the rise | Deciding number | Expected before the run |
+  |---|---|---|---|
+  | Python keyword finder | 2 R (330/s) | answered requests per second | more: two workers manage about 275/s |
+  | Java session store | 2 R (1200/s) | p99 | open: the data in use (about 1170 MiB) outgrows the old 1024 MiB heap limit |
+  | Python keyword finder | 1.4 R (231/s) | p99 | lower |
+  | Java keyword finder | 2 R (670/s) | p99 | no difference: Java uses the CPU by itself and the old heap limit is large enough |
+- **Why:** the steady runs (D-025) have this comparison only at R, where the pod was never short, so they can't show whether the agent would pay off. The changing-load runs reach 1.2 R, but always with the program told.
+- **The rule, fixed before the run** (`scripts/checks/pairs/compare.py`): as D-019, the difference has the same sign in all three rounds and is at least 3 times the variation between repeats; p99 must differ by more than
+  2 ms, answered requests by more than 2%. One deciding number per case. All four results are reported, also if the change brings nothing.
+- **Alternatives considered:** high traffic from the start (an overloaded pod then builds up a queue for minutes, which hides the effect of the resize); adding Go (it adapts by itself, D-015); the AWS-size pod (later, if these show an effect).
+- **Limits:** the cases were chosen because the pod should be short in them, so they show what the change can bring, not what it brings on average. One resize up, three repeats. The agent's own cost isn't in it.
+- **Status:** prepared, not run; waits for Mayukh's go and comes after the confirming run of D-026

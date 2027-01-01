@@ -55,6 +55,8 @@ _Update at the end of every work session. Newest state at the top; move old "Thi
 - **ML for Java, first model** (2026-12-31, D-026, D-027, [how it works](../ml/README.md)): the heap need formula is fixed (it fits all 14 heap limit tests, but still has to pass a confirming run on the laptop).
   LightGBM + ACI on test runs with unseen traffic: off by 24 MiB against 48 for the best simple guess, too low in 1.1% of the seconds (target 1%) ([summary](../experiments/results/2026-12-31_ml-heap-need/summary.md)).
   Weak point: no gain on an app it wasn't trained on. Next: the confirming run (`scripts/run/campaigns/heapneed.txt`, about 1 h 45 min), then the model in the Java agent.
+- **High-traffic pairs prepared, not run yet** (2027-01-01, D-028): does telling the program pay off when the pod is really short? 24 runs, about 4 hours, after the confirming run
+  (`scripts/run/campaigns/pairs.txt`). They fill the gap the steady runs left.
 - Viva notes: [VIVA.md](VIVA.md), the three knob checks, the monitoring, the load generator, the speed limit, the Java heap limit under load, the run driver, the test apps and the pilot so far.
 - Dated history of what's been done: [TRACKER.md](TRACKER.md). Every remaining step: [CHECKLIST.md](CHECKLIST.md).
 
