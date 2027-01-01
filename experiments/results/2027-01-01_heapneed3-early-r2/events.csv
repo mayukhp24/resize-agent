@@ -1,0 +1,6 @@
+time,event,knob
+1798819319.086,knob at start,512
+1798819472.000,knob asked: 320 MiB,
+1798819474.119,knob set,320
+1798819532.000,knob asked: 256 MiB,
+1798819534.185,knob set,256
