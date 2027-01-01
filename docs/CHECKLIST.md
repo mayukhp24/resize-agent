@@ -111,7 +111,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] Steady-load resize runs, all three runtimes, both apps: knob following, knob left alone (the "no change" baseline), half load, AWS size; 80 runs, all ok
       ([summary](../experiments/results/2026-12-20_steady/summary.md), D-025). Found: at the pilot's load the pods were never throttled, so the study plan needs a load at which they are
 - [ ] High-traffic pairs: the traffic rises, the pod grows, and the program is told or left alone (Java, Python; D-029). The steady runs compare this only at a load where the pod isn't short.
-      Prepared 2027-01-01, **not run yet**: `scripts/run/campaigns/pairs.txt` (24 runs, about 4 hours), judged by `scripts/checks/pairs/compare.py`. After the confirming run of D-026
+      Prepared 2027-01-01, **not run yet**: `scripts/run/campaigns/pairs.txt` (24 runs, about 4 hours), judged by `scripts/checks/pairs/compare.py`. Waits for Mayukh's go
 - [ ] Reference runs: no resize, and restart-based resize (new pod at the new size)
 - [ ] Java: heap, GC, CPU use and latency after each in-place resize
 - [ ] Python: worker count, CPU use and latency after each in-place resize
