@@ -1,7 +1,7 @@
-# Dataset: resize-aware runtimes, laptop runs of December 2026
+# Dataset: resize-aware runtimes, laptop runs of December 2026 and January 2027
 
 By Mayukh Patra and Netra Gupta (SRM, final-year project 2026–27). One row per second from Kubernetes pods running a Java, Python or Go web app while the pod is resized in place (CPU and memory up, then back
-down) under a known request load. 170 runs, 81,600 measured seconds. Collected for the study "Resize-Aware Runtimes" (D-012); the Java rows
+down) under a known request load. 206 runs, 98,880 measured seconds. Collected for the study "Resize-Aware Runtimes" (D-012); the Java rows
 are the training data for the heap-need model (phase 9). Built from the run folders by `scripts/dataset/build.py`; each run folder in
 `experiments/results/` keeps everything behind its rows (raw sampler files, the config, the checks, the per-request log).
 
@@ -15,13 +15,16 @@ are the training data for the heap-need model (phase 9). Built from the run fold
 | `mixed/java.csv` | 24 | 13,752 (11,520) | 57 |
 | `mixed/python.csv` | 42 | 24,067 (20,160) | 42 |
 | `mixed/go.csv` | 24 | 13,752 (11,520) | 50 |
-| `runs.csv` | 170 | one row per run | 22 |
+| `varied/java.csv` | 36 | 20,868 (17,280) | 57 |
+| `runs.csv` | 206 | one row per run | 22 |
 
 - **Steady** (D-025): the same request rate for the whole run. Four setups per app: `normal` (the program is told about each resize: Java's heap
   limit `SoftMaxHeapSize`, Python's Gunicorn worker count, Go's `GOMEMLIMIT`), `noknob` (the same, but the program is left alone), `half` (half the
   request rate), `aws` (the small "AWS-size" pod, D-011). 3 repeats, Python's session store 5.
 - **Mixed** (changing load, D-025): the rate moves between R/3, 2/3 R, R and 1.2 R in three patterns (`steps`, `spikes`, `waves`), the program told
   about each resize, in the normal and the AWS-size pod. 2 repeats, Python's session store 5.
+- **Varied** (D-030, Java only): the same two apps with other settings (`setup`: keyword finder `few`, `many`, `short`, `long`; session store `small`, `big`, `reads`, `brief`, `lasting`) and random traffic between
+  R/3 and 1.2 R, the program told about each resize, in the normal and the AWS-size pod. `repeat` 1 and 2 are **two different random traffics**, not repeats, so don't use them to see how well runs repeat. Each run's settings are in its `config.toml`.
 - **Apps:** `keywords` (CPU-heavy keyword finder) and `sessions` (memory-heavy session store), the same work in all three languages (`apps/README.md`).
 - **Pod sizes:** normal 2 CPUs / 2 GiB, resized to 3 / 3 GiB at 160 s and back at 320 s; AWS size 0.4 CPUs / 1 GiB, to 0.8 / 2 GiB and back.
 - **Each run:** 90 s warmup at the starting rate, then 480 s measured (`phase` = `measured`), a few `after` rows at the end.

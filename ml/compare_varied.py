@@ -33,7 +33,7 @@ def sets(m):
     """Row masks: old training runs, old changing-load test runs, varied runs to train on, varied runs of the TEST settings."""
     varied = (m.kind == "varied").to_numpy()
     held = varied & m.setup.isin(TEST).to_numpy()
-    return (m.set == "train").to_numpy(), ((m.set == "test") & (m.kind == "mixed")).to_numpy(), varied & ~held, held
+    return ((m.set == "train") & ~varied).to_numpy(), ((m.set == "test") & (m.kind == "mixed")).to_numpy(), varied & ~held, held
 
 
 def error(y, p):
