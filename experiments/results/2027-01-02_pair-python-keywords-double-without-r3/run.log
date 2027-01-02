@@ -1,0 +1,18 @@
+12:40:55 Run 2027-01-02_pair-python-keywords-double-without-r3: python, 90 s warmup + 360 s, 1 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_pair-python-keywords-double-without-r3
+12:40:55 Deploying run-python (2 CPUs / 2Gi)
+12:41:02 [event] knob at start: 2
+12:41:04 Load: 165 requests/s, 10 connections, 90 s warmup + 360 s measured; t = 0 at 12:42:35
+12:41:04 Load steps: 1 more wrk2 runs on top of the base load, from 165 to 165 requests/s each
+12:45:04 [event] load step on: +165 requests/s
+12:45:14 Event at t = 160 s: cpu 3, memory 3Gi
+12:45:15 [event] resize asked: 3 CPUs / 3Gi
+12:45:15 [event] cpu limit applied: 3 CPUs
+12:45:15 [event] memory limit applied: 3072 MiB
+12:48:34 [event] load step off: -165 requests/s
+455 rows in cgroup.csv
+455 rows in host.csv
+456 rows in workers.csv
+12:48:39 Collecting the app's log and the pod's state
+12:48:39 Removing the app
+12:48:39 Done. Status: ok
+12:48:39 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_pair-python-keywords-double-without-r3

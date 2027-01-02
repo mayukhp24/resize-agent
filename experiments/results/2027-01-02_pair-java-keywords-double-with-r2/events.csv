@@ -1,0 +1,4 @@
+time,event,knob
+1798873216.055,knob at start,1024
+1798873459.001,load step on: +335 requests/s,
+1798873469.069,resize asked: 3 CPUs / 3Gi,
