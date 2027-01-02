@@ -637,11 +637,11 @@ Power went off three times that day. A run with any measured second on battery f
 start a run on battery. Each such run was redone, decided from the power alone, before looking at its numbers. Runs are never deleted: the set-aside runs are still in
 `experiments/results/` with the reason. After one cut the laptop was shut down; after the reboot we re-applied the speed limit and core settings and checked the cluster first.
 
-## Phases 8 and 9: the ML for Java (first model, final numbers of 2027-01-01)
+## Phases 8 and 9: the ML for Java (trained again with the varied runs, 2027-01-02)
 
 **What it does.** Once a second it answers: how much heap will this Java app need in the next 30 seconds? The agent sets Java's heap limit from that. Too little heap makes the app slow, too much wastes memory.
 
-**What it learns from.** 48 runs, one row a second. For each second we work out afterwards what the app really needed (the "label") with a formula: the data in use, plus room for garbage, so that cleanups stay rare enough for the
+**What it learns from.** 84 runs, 62 of them for training, one row a second. For each second we work out afterwards what the app really needed (the "label") with a formula: the data in use, plus room for garbage, so that cleanups stay rare enough for the
 CPU the app leaves free (D-026, corrected by D-028).
 
 **Gradient-boosted trees (LightGBM), in plain words.** A decision tree is a list of yes/no questions ("is traffic above its average of the last minute?") that ends in a number. One small tree is a weak guess. Boosting adds trees one after
@@ -650,14 +650,14 @@ the other, each trained on what the ones before still got wrong. We use 300 smal
 **ACI, in plain words.** The model's guess is sometimes too low, so we add a margin. ACI watches its own record: after a second in which guess plus margin was too low it widens the margin, and while all goes well it narrows it a little.
 The aim is to be too low in 1% of the seconds.
 
-**What came out** ([summary](../experiments/results/2027-01-01_ml-heap-need/summary.md)). On changing traffic it had never seen, the model was off by 24 MiB on average, "same as now" by 48. With the margin it was too low in 1.2% of those seconds, and in 0.7% of all test seconds.
-It set 325 and 478 MiB for the two apps, where the usual 75% rule sets about 1,600. Most of the gain is in the session store; for the keyword finder the model is only a little better than "same as now".
+**What came out** ([summary](../experiments/results/2027-01-02_ml-varied/summary.md), [new settings](../experiments/results/2027-01-02_ml-varied/varied.md)). On a regular traffic pattern it had never seen, the model was off by 23 MiB on average, "same as now" by 48. With the margin it was too low in 2.0% of those seconds, and in 1.2% of all test seconds.
+It set 340 and 499 MiB for the two apps, where the usual 75% rule sets about 1,600. With random traffic and app settings it had never seen, it was no better than "same as now" (46 against 44 MiB).
 
 **Q1. Why not a neural network?**
-We have 48 runs but only 18 really different setups. Seconds within a run are almost copies of each other. That is far too little for deep learning; trees do well on small tables, need no GPU and answer in under a millisecond.
+We have 84 runs but only 36 really different setups. Seconds within a run are almost copies of each other. That is far too little for deep learning; trees do well on small tables, need no GPU and answer in under a millisecond.
 
 **Q2. How do you know the model doesn't cheat by using the future?**
-A test replaces every row after a second with nonsense and works the inputs out again. They must not change. It checks 384 cases, and it also catches a cheating input we planted on purpose.
+A test replaces every row after a second with nonsense and works the inputs out again. They must not change. It checks 672 cases, and it also catches a cheating input we planted on purpose.
 
 **Q3. Why do you split by setup and not by row?**
 Neighbouring seconds are nearly the same, so with a split by row the model would be tested on what it has just seen. Repeats of a setup are nearly the same too, so we keep all repeats on one side. The scores are lower but honest.
@@ -667,7 +667,8 @@ The old one gave the keyword finder 197 MiB, but we had measured that it is alre
 Then we tested the new one on five situations it had never seen, with the rules written down first, and it failed: right in 2 of 5 ([result](../experiments/results/2027-01-01_heapneed/summary.md)). See Q10.
 
 **Q5. What is the model's weak point?**
-Apps it has never seen. Trained on one app and tested on the other, it is no better than "same as now". We only have two training apps. And nobody can see a sudden traffic jump coming, so the margin has to cover it.
+Two things. Random traffic: nobody can see a sudden jump coming, so there the model is hardly better than "same as now", and the margin has to cover it. And apps it has never seen: trained on one app and tested on the other, it doesn't beat "same as now" in both directions.
+We ran 36 more runs with other settings to fix this. They helped with new settings, not with a new app ([result](../experiments/results/2027-01-02_ml-varied/varied.md)).
 
 **Q6. Why no second model for the memory outside the heap?**
 We tried. That memory hardly changes, and "the highest of the last 30 seconds plus 10 MiB" is as good as the model.
@@ -699,3 +700,17 @@ about 100 a second and run without a break. The corrected formula (D-028) always
 Yes, right in 2 of 6, this time always too high ([result](../experiments/results/2027-01-01_heapneed2/summary.md)). We had added a stricter rule for small pods because of one slow run. When we measured the same pod again, it was fast. So we had built a rule on something that didn't repeat, and we
 took it out. Without it the formula is right in 22 of all 25 situations ([table](../experiments/results/2027-01-01_heap-need-corrected/summary.md)). Because we chose it on those runs, we gave it a third test on
 five new situations, again with the rules written down first. It passed: right in 5 of 5, never too low ([result](../experiments/results/2027-01-01_heapneed3/summary.md)).
+
+**Q12. If the model is no better than "same as now" with random traffic, why use ML at all?**
+With a regular pattern it halves the error; with random jumps it does about as well as the simple guess, with a larger margin. How regular real traffic is over half a minute we can't say from our runs, so we report both cases. Whether the
+ML beats a fixed rule in the running agent is measured in the final evaluation, not assumed.
+
+**Q13. Did you change the rules when the result was mixed?**
+No. Three rules were written down before the runs (D-030). Two hold, so we use the new model. The third doesn't, so we don't claim that it copes with new apps. We also report what the rules had left out: the comparison with "same as now" and the larger margin.
+
+**Q14. Does it pay off to tell the program about a resize?**
+It depends on the runtime. At double traffic Python answered 16% more requests, because it needs one more worker to use the third CPU. Java's session store showed no difference: with the old heap limit its cleanups used three times the CPU, but there was CPU to spare ([summary](../experiments/results/2027-01-02_pairs/summary.md)).
+
+**Q15. Why was your Java pod killed in one test?**
+Traffic doubled, both CPUs were busy, and the cleanups couldn't keep up. In 2 to 3 seconds the heap went through its soft limit to the pod's 2 GiB ([last seconds](../experiments/results/2027-01-02_pairs/killed.md)). The soft limit is only a wish to Java. The hard limit can't be changed
+while Java runs, so we set it to the size the pod may grow to later. The price is this risk, and the agent's design has to deal with it.

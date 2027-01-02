@@ -266,6 +266,8 @@ The program was told about each resize.
 
 ## Java ML, first model: can it tell the heap need of the next 30 seconds? (2027-01-01)
 
+*This is the model before the varied runs. The traffic here follows regular patterns; for random traffic see the next section.*
+
 **Yes for traffic it hasn't seen, not yet for an app it hasn't seen.** Trained on 34 Java runs, tested on 14 others (a traffic pattern and a load it never saw). The "need" comes from the formula that passed its test (D-028). Changing-load test runs:
 
 | Method | Off by, on average | Extra memory with the ACI margin | Too low (target 1%) |
@@ -288,3 +290,36 @@ The program was told about each resize.
 - **Weak point:** trained on one app and tested on the other, it is no better than "same as now".
 - **What this doesn't show:** latency. "Too low" is judged by the heap need formula. And the 14 test runs were used once before, on 2026-12-31 with the old formula's labels; the scores were nearly the same and nothing in the model was changed after them.
 - **Full results:** [model](../experiments/results/2027-01-01_ml-heap-need/summary.md), [formula](../experiments/results/2027-01-01_heapneed3/summary.md)
+
+## Java ML with 36 more varied runs: does it cope with new settings and a new app? (2027-01-02)
+
+**New settings: better than before, but no better than the simple guess. New app: no.** The same two apps ran with 9 other settings and random traffic; two of the settings were kept for testing. The rules were fixed before the runs (D-030).
+
+| Off by, on average | Same as now | Model before (34 runs) | Model now (62 runs) |
+|---|---|---|---|
+| Settings it never saw, random traffic | 44 MiB | 52 MiB | 46 MiB |
+| Old test runs, regular patterns | 48 MiB | 24 MiB | 23 MiB |
+| Keyword finder, trained only on the session store | 44 MiB | 45 MiB | 42 MiB |
+| Session store, trained only on the keyword finder | 47 MiB | 47 MiB | 69 MiB |
+
+- **Main point:** the model halves the error when the traffic follows a regular pattern. With random jumps it is hardly better than "same as now", because nothing in the past announces them.
+- **The price:** on the settings it never saw, the ACI margin is 269 MiB (165 for "same as now"), and it is too low in 3.0% of the seconds (4.2%; target 1%). On the old test runs too low in 2.0% of the changing-load seconds (1.2% before) and in 1.2% of all.
+- **Number of runs:** 27.7 MiB off after training on 20 runs, 24.0 on 40, 23.3 on all 62. More of the same runs would hardly help.
+- **What this doesn't show:** latency, and the held-out app, which nobody has looked at yet.
+- **Full results:** [the rules](../experiments/results/2027-01-02_ml-varied/varied.md), [the new model](../experiments/results/2027-01-02_ml-varied/summary.md), [by kind of traffic](../experiments/results/2027-01-02_ml-varied/cv.md)
+
+## Does telling the program about a resize pay off at high traffic? (2027-01-02)
+
+**For Python yes, for Java's session store no, for Java's keyword finder we can't say yet.** The traffic rises at 150 s, the pod grows from 2 to 3 CPUs and GiB at 160 s, measured from 280 to 360 s. Average of three rounds:
+
+| App, traffic after the rise | Program left alone | Program told | Result by the rule (D-029) |
+|---|---|---|---|
+| Python keyword finder, double | 284.6 answered/s, p99 about 29 s | 330.0 answered/s, p99 10.5 ms | better, +16% answered |
+| Python keyword finder, 1.4 times | p99 11.56 ms | p99 9.68 ms | no difference that counts (2 ms was asked) |
+| Java session store, double | p99 1.92 ms | p99 1.94 ms | no difference |
+| Java keyword finder, double | pod killed | pod killed | no verdict |
+
+- **Main point:** Python needs the extra worker to use the third CPU. At double traffic that makes the same pod cheaper per request: $0.113 instead of $0.132 per million answered (AWS Fargate prices).
+- **Java's killed pods:** all 6 ran out of memory 2 to 3 seconds after the traffic doubled, before the resize. Java's soft heap limit didn't hold, and the hard one is set for the later, bigger pod.
+- **What this doesn't show:** the agent itself (the run scripts did the telling), and pods that aren't short of CPU or memory.
+- **Full results:** [summary](../experiments/results/2027-01-02_pairs/summary.md), [the killed pods](../experiments/results/2027-01-02_pairs/killed.md)

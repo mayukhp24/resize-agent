@@ -110,8 +110,8 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
       Go needs a resize past 2 CPUs: up to there `GOMAXPROCS` is always 2 (LOG 2026-12-16)
 - [x] Steady-load resize runs, all three runtimes, both apps: knob following, knob left alone (the "no change" baseline), half load, AWS size; 80 runs, all ok
       ([summary](../experiments/results/2026-12-20_steady/summary.md), D-025). Found: at the pilot's load the pods were never throttled, so the study plan needs a load at which they are
-- [ ] High-traffic pairs: the traffic rises, the pod grows, and the program is told or left alone (Java, Python; D-029). The steady runs compare this only at a load where the pod isn't short.
-      Prepared 2027-01-01, **not run yet**: `scripts/run/campaigns/pairs.txt` (24 runs, about 4 hours), judged by `scripts/checks/pairs/compare.py`. Waits for Mayukh's go
+- [x] High-traffic pairs: the traffic rises, the pod grows, and the program is told or left alone (Java, Python; D-029). The steady runs compare this only at a load where the pod isn't short.
+      Ran 2027-01-02 ([summary](../experiments/results/2027-01-02_pairs/summary.md)): Python better when told (+16% answered at double traffic), Java's session store no difference, Java's keyword finder killed for memory before the resize, so no verdict
 - [ ] Reference runs: no resize, and restart-based resize (new pod at the new size)
 - [ ] Java: heap, GC, CPU use and latency after each in-place resize
 - [ ] Python: worker count, CPU use and latency after each in-place resize
@@ -125,6 +125,7 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [ ] Agent design: how it notices a resize (pod status or cgroup files), where it runs (sidecar or one per node), how
       it reaches the process (`jcmd`, signals), what permissions it needs; DECISIONS entry
 - [ ] Java rule: set `SoftMaxHeapSize` from the new memory limit by a fixed rule, never above `-Xmx`
+- [ ] Java: decide how to keep a traffic jump from getting the pod killed. `-Xmx` is above the pod's memory until it grows, and the heap ran through its soft limit to the pod's 2 GiB in 2 to 3 s ([runs](../experiments/results/2027-01-02_pairs/killed.md), D-029); DECISIONS entry, and measure Java's keyword finder at high traffic again
 - [ ] Python, built-in mechanism only, no ML (ML for Python is future work): set the Gunicorn worker count from the new CPU and memory limits with `TTIN` / `TTOU`.
       Read the limits from the cgroup files, not `os.cpu_count()`. One signal at a time, then count the workers, because signals sent
       together get lost. Never more workers than the memory limit fits: one too many kills the whole pod (LOG 2026-12-16)
@@ -167,9 +168,10 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
   - [x] Java, about 50 runs: 48 (24 steady + 24 changing)
   - [x] Python, about 20–25 runs: 74 (32 + 42; the session store 5 repeats per setup, D-024)
   - [x] Go, about 20–25 runs: 48 (24 + 24)
-- [ ] Learning curve (D-012): as the Java runs come in after the pilot, train on 20, 30, 40 and 50 runs to confirm
+- [x] Learning curve (D-012): as the Java runs come in after the pilot, train on 20, 30, 40 and 50 runs to confirm
       that ~50 is enough; the curve goes in the paper as a figure.
-      2026-12-31: with 34 training runs the error hardly falls after 15 (D-027); the figure is still to draw
+      2027-01-02, with 62 training runs: 27.7 MiB off after 20, 24.0 after 40, 23.3 with all ([table](../experiments/results/2027-01-02_ml-varied/summary.md)): past 40 hardly any gain
+- [ ] Learning curve drawn as a figure for the paper
 - [ ] Checks on every run; failed runs marked in the run list, not deleted
 - [x] Train / test split by run, never by row; the split list committed (`ml/split.csv`; stricter, by setup: D-027)
 - [x] VIVA.md: why we split by run, and why rows inside one run aren't independent samples
@@ -182,8 +184,9 @@ Every step from here to the viva, grouped by phase. `[x]` means done.
 - [x] LightGBM model for peak heap need, tuned with cross-validation grouped by setup; peak non-heap overhead needs no model, a simple rule is as good (D-027)
 - [x] Make labels and model again with the corrected formula (D-028): done 2027-01-01 ([summary](../experiments/results/2027-01-01_ml-heap-need/summary.md))
 - [x] Decide whether to add Java runs with other app settings: trained on one app, the model doesn't beat the simple guess on the other (D-027). Mayukh, 2027-01-01: yes (D-030)
-- [ ] Run the 36 varied Java runs (`scripts/run/campaigns/varied.txt`, one night, about 6 h 30 min). Prepared 2027-01-01, **not run yet**, waits for Mayukh's go
-- [ ] Judge them with `ml/compare_varied.py` (rules fixed before the run) and use the new model if it passes; describe the runs in `dataset/README.md`
+- [x] Run the 36 varied Java runs (`scripts/run/campaigns/varied.txt`): 2027-01-02, all ok
+- [x] Judge them with `ml/compare_varied.py` (rules fixed before the run) and use the new model if it passes; describe the runs in `dataset/README.md`.
+      Passed the two rules for using it, failed the one for a new app ([result](../experiments/results/2027-01-02_ml-varied/varied.md), D-030)
 - [x] ACI safety margin (Gibbs & Candès, 2021) at a 1% target miss rate; actual miss rate and margin size measured on test runs
 - [x] Ablation: ACI vs a fixed safety margin
 - [ ] Prediction + margin turned into a `SoftMaxHeapSize` value that fits inside the container limit
