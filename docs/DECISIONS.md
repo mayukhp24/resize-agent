@@ -573,6 +573,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   - Java keyword finder, double traffic: **no verdict, all 6 pods were killed for memory** 2 to 3 seconds after the rise, before the resize, told or not ([last seconds](../experiments/results/2027-01-02_pairs/killed.md)).
     The 2 CPUs were used up, cleanups couldn't keep up, and the heap went from 950 MiB through its 1 GiB soft limit to about 1.8 GiB. `SoftMaxHeapSize` is only a wish, and `-Xmx` is set to the later size of 3 GiB (D-002), so nothing stops the heap before the pod's 2 GiB.
 - **What follows for the agent:** a Java pod whose `-Xmx` is above its memory limit can be killed by a traffic jump, and an agent that decides once a second has 2 to 3 seconds to act. Its design (phase 7) has to deal with that.
+  Tried in the cloud the same day ([tries](../experiments/results/2027-01-02_memory-kill-cloud/meta.md)): a lower soft limit or a second cleanup thread doesn't stop the kill, a hard limit (`-Xmx` 1.6 GiB) does.
 - **Status:** done
 
 ## D-030: 36 more Java runs with other app settings, so the ML sees more kinds of behaviour  (2027-01-01)
