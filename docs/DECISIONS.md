@@ -517,14 +517,14 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   - **ACI against a fixed margin:** about equal under changing load on the test runs (109 and 111 MiB extra, too low in 1.2% and 0.2%); under steady load ACI needs 72 MiB instead of 109. In cross-validation the fixed margin's worst run was
     too low in 16.8% of its seconds, ACI's in 3.8%. ACI stays.
 - **Limits:**
-  - **Random traffic** (2027-01-02, D-030): the halved error holds for the regular patterns only. With random jumps the model is hardly better than "same as now" (28 against 28 MiB and 32 against 36, [cross-validation](../experiments/results/2027-01-02_ml-varied/cv.md)).
+  - **Random traffic** (2027-01-02, D-030; `ml/models/` is now the model trained with the varied runs too): the halved error holds for the regular patterns only. With random jumps the model is hardly better than "same as now" (28 against 28 MiB and 32 against 36, [cross-validation](../experiments/results/2027-01-02_ml-varied/cv.md)).
   - **An app it has never seen:** trained on one app and tested on the other, it is no better than "same as now" (45 against 44 MiB, 47 against 47). Two apps are too few to learn what holds for every app. The mixed app (D-005) may show no
     gain from the ML; ACI still protects it. More kinds of Java apps or app settings in training would help, more repeats wouldn't: the error hardly falls after 15 runs.
   - Most of the gain is in the session store (30 MiB off against 91 in the normal-size pod); for the keyword finder it is small (36 against 40).
   - A traffic jump can't be seen coming from the past. The margin has to cover it, for every method.
   - "Too low" is judged by the heap need formula (D-028), not by latency. That comes with the agent on the cluster (phases 9 and 10).
 - **Alternatives considered:** a linear model (28 MiB off, second best); XGBoost (the same kind of model); neural networks (18 different setups are far too few).
-- **Status:** active. Mayukh agreed to leave out the second model by merging PR 32 (2026-12-31). Model and numbers made again with D-028's labels on 2027-01-01. Since 2027-01-02 `ml/models/` is the model trained with the varied runs too (D-030).
+- **Status:** active. Mayukh agreed to leave out the second model by merging PR 32 (2026-12-31). Model and numbers made again with D-028's labels on 2027-01-01.
 
 ## D-028: The heap need formula always leaves room for 0.15 s of garbage  (2027-01-01)
 - **Decision:** `heap need = L + g × max(T, (C0 + C1 × L) ÷ (x × S))` with T = 0.15 s. C0, C1, x = 2.93% and the step from heap need to heap limit stay as in D-026. In code: `ml/heap_need.py`.

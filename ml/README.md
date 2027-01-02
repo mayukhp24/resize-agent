@@ -7,9 +7,9 @@ A LightGBM model (gradient-boosted trees) predicts Java's heap need once a secon
     python3 -m venv ~/ml && ~/ml/bin/pip install -r ml/requirements.txt
     ~/ml/bin/python ml/labels.py                                                     # labels.csv, from dataset/ and the runs' GC logs
     ~/ml/bin/python ml/test_leakage.py                                               # no input may use the future
+    ~/ml/bin/python ml/compare_varied.py experiments/results/2027-01-02_ml-varied    # did the varied runs help (D-030)?
     ~/ml/bin/python ml/train.py cv experiments/results/2027-01-02_ml-varied          # training runs only
     ~/ml/bin/python ml/train.py test experiments/results/2027-01-02_ml-varied        # test runs, and the final model
-    ~/ml/bin/python ml/compare_varied.py experiments/results/2027-01-02_ml-varied    # did the varied runs help?
 
 Everything runs in seconds on a normal CPU; no GPU and no laptop testbed needed.
 
