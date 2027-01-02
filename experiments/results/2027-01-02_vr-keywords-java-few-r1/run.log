@@ -1,0 +1,55 @@
+05:38:47 Run 2027-01-02_vr-keywords-java-few-r1: java, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_vr-keywords-java-few-r1
+05:38:47 Deploying run-java (2 CPUs / 2Gi)
+05:38:55 [event] knob at start: 1024
+05:38:57 Load: 112 requests/s, 8 connections, 90 s warmup + 480 s measured; t = 0 at 05:40:28
+05:38:57 Load steps: 16 more wrk2 runs on top of the base load, from 67 to 112 requests/s each
+05:38:57 [event] load step on: +112 requests/s
+05:38:58 [event] load step on: +112 requests/s
+05:40:27 [event] load step on: +67 requests/s
+05:40:47 [event] load step off: -112 requests/s
+05:40:47 [event] load step off: -112 requests/s
+05:40:47 [event] load step off: -67 requests/s
+05:41:06 [event] load step on: +112 requests/s
+05:41:17 [event] load step off: -112 requests/s
+05:41:41 [event] load step on: +67 requests/s
+05:41:41 [event] load step on: +112 requests/s
+05:41:42 [event] load step on: +112 requests/s
+05:42:02 [event] load step off: -67 requests/s
+05:42:02 [event] load step off: -112 requests/s
+05:42:02 [event] load step off: -112 requests/s
+05:42:39 [event] load step on: +67 requests/s
+05:42:40 [event] load step on: +112 requests/s
+05:42:40 [event] load step on: +112 requests/s
+05:42:49 [event] load step off: -67 requests/s
+05:43:07 Event at t = 160 s: cpu 3, memory 3Gi, knob_share 0.75
+05:43:08 [event] resize asked: 3 CPUs / 3Gi
+05:43:08 [event] cpu limit applied: 3 CPUs
+05:43:08 [event] memory limit applied: 3072 MiB
+05:43:08 [event] knob asked: 2304 MiB
+05:43:08 [event] knob set: 2304
+05:43:39 [event] load step on: +67 requests/s
+05:43:49 [event] load step off: -67 requests/s
+05:44:14 [event] load step off: -112 requests/s
+05:44:28 [event] load step on: +112 requests/s
+05:44:46 [event] load step off: -112 requests/s
+05:45:47 Event at t = 320 s: cpu 2, memory 2Gi, knob 1Gi
+05:45:47 [event] knob asked: 1024 MiB
+05:45:48 [event] knob set: 1024
+05:45:48 [event] resize asked: 2 CPUs / 2Gi
+05:45:57 [event] load step on: +112 requests/s
+05:46:13 [event] cpu limit applied: 2 CPUs
+05:46:13 [event] memory limit applied: 2048 MiB
+05:46:25 [event] load step off: -112 requests/s
+05:46:25 [event] load step off: -112 requests/s
+05:47:09 [event] load step on: +112 requests/s
+05:47:10 [event] load step on: +112 requests/s
+05:47:31 [event] load step on: +67 requests/s
+05:47:48 [event] load step off: -112 requests/s
+05:47:48 [event] load step off: -67 requests/s
+05:48:06 [event] load step off: -112 requests/s
+576 rows in cgroup.csv
+576 rows in host.csv
+05:48:32 Collecting the app's log and the pod's state
+05:48:32 Removing the app
+05:48:32 Done. Status: ok
+05:48:32 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_vr-keywords-java-few-r1

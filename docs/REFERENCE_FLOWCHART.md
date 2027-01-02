@@ -7,7 +7,7 @@ this file in the same PR.
 
 **Where we are (2026-12-22):**
 - **Done:** setup (phase 0), knob checks and gate 1 (phase 2), the run pipeline (phase 3, a few extras open), test apps
-  (phase 4), pilot and gate 2 (phase 5), and all dataset runs (first half of phase 8): 170 runs, every one passed its checks.
+  (phase 4), pilot and gate 2 (phase 5), and all dataset runs (first half of phase 8): 206 runs, every one passed its checks.
 - **In progress or next:** the empirical study (phase 6: the steady runs are in, the study plan is next) and the training data
   for the ML (second half of phase 8: columns, Java labels, train/test split).
 - **To do:** the rule-based agent (7), ML + ACI (9), final evaluation with AWS (10), dataset and code release (11).
@@ -151,11 +151,11 @@ Results: [steady](../experiments/results/2026-12-20_steady/summary.md), [changin
 
 ```mermaid
 flowchart LR
-    R["170 runs<br/>one row per second"]:::done --> SC["Columns and units<br/>written down in ml/"]:::now
+    R["206 runs<br/>one row per second"]:::done --> SC["Columns and units<br/>written down in ml/"]:::now
     SC --> K["Look at the heap need formula again (D-020)<br/>its k didn't hold for the keyword finder (D-024);<br/>a rule for when almost no CPU is left free"]:::now
     K --> LB["Java labels for each second<br/>peak heap need and peak non-heap<br/>over the next 30 s"]:::now
     LB --> SP["Train/test split by run,<br/>never by row, list committed"]:::now
-    SP --> LC["Learning curve<br/>are 48 Java runs enough?"]:::todo
+    SP --> LC["Learning curve<br/>past 40 Java runs<br/>hardly any gain"]:::done
     classDef done fill:#111418,color:#ffffff,stroke:#111418
     classDef passed fill:#111418,color:#ffffff,stroke:#00a05a,stroke-width:4px
     classDef now fill:#e6261f,color:#ffffff,stroke:#e6261f
@@ -185,7 +185,7 @@ resize, where it runs (sidecar or one per node), and `GOGC` for Go (D-015).
 
 ```mermaid
 flowchart LR
-    DS[("48 Java runs, labelled<br/>split by run, never by row")] --> F["Features from data before t only<br/>automated leakage test<br/>no clock speed or temperature"]
+    DS[("84 Java runs, labelled<br/>split by run, never by row")] --> F["Features from data before t only<br/>automated leakage test<br/>no clock speed or temperature"]
     F --> M["LightGBM or XGBoost<br/>peak heap need and peak non-heap<br/>overhead over the next 30 s"]
     M --> B{"Beats last value,<br/>rolling max and<br/>fixed ratio?"}
     B -- "yes" --> A["ACI safety margin<br/>target miss rate 1%"]

@@ -1,0 +1,20 @@
+10:43:08 Run 2027-01-02_pair-python-keywords-double-with-r1: python, 90 s warmup + 360 s, 1 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_pair-python-keywords-double-with-r1
+10:43:08 Deploying run-python (2 CPUs / 2Gi)
+10:43:15 [event] knob at start: 2
+10:43:17 Load: 165 requests/s, 10 connections, 90 s warmup + 360 s measured; t = 0 at 10:44:48
+10:43:17 Load steps: 1 more wrk2 runs on top of the base load, from 165 to 165 requests/s each
+10:47:17 [event] load step on: +165 requests/s
+10:47:27 Event at t = 160 s: cpu 3, memory 3Gi, knob 3
+10:47:28 [event] resize asked: 3 CPUs / 3Gi
+10:47:28 [event] cpu limit applied: 3 CPUs
+10:47:28 [event] memory limit applied: 3072 MiB
+10:47:28 [event] knob asked: 3
+10:47:28 [event] knob set: 3
+10:50:47 [event] load step off: -165 requests/s
+455 rows in cgroup.csv
+455 rows in host.csv
+456 rows in workers.csv
+10:50:52 Collecting the app's log and the pod's state
+10:50:52 Removing the app
+10:50:52 Done. Status: ok
+10:50:52 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_pair-python-keywords-double-with-r1

@@ -4,7 +4,8 @@
     python3 ml/train.py test OUT_FOLDER    train on all training runs, then look at the test runs. Writes summary.md, test_predictions.csv and the model
 
 Runs are split in ml/split.csv by setup: all repeats of a setup, and both steady kinds with the same load, are on the same side, because repeats have the
-same traffic and nearly the same numbers. Cross-validation keeps them together too.
+same traffic and nearly the same numbers. Cross-validation keeps them together too. The set "new" holds the varied runs with the two settings that no model trains on
+(D-030); ml/compare_varied.py uses them.
 """
 import sys
 import time
@@ -70,7 +71,7 @@ def with_margin(m, pred, scores, gamma):
 
 def line(name, m, pred, up):
     """One row of the result table. extra: how much the bound lies above the real need, on average."""
-    y, mixed = m.heap_need_30s_mib.to_numpy(), (m.kind == "mixed").to_numpy()
+    y, mixed = m.heap_need_30s_mib.to_numpy(), (m.kind != "steady").to_numpy()
     r = dict(name=name)
     for k, w in (("changing", mixed), ("steady", ~mixed)):
         r[f"error_{k}"] = np.abs(y - pred)[w].mean() if pred is not None else np.nan
@@ -140,7 +141,7 @@ def learning_curve(f_a, X_a, m_a, f_b, X_b, m_b):
     """Error on the test runs after training on fewer runs (D-012); 5 random picks of runs per size."""
     rng, y_b, runs = np.random.default_rng(1), m_b.heap_need_30s_mib.to_numpy(), m_a.run_id.unique()
     ratio, mixed, out = np.log(m_a.heap_need_30s_mib / f_a.need_now).to_numpy(), (m_b.kind == "mixed").to_numpy(), []
-    for n in (5, 10, 15, 20, 25, 30, len(runs)):
+    for n in (5, 10, 20, 30, 40, 50, len(runs)):
         e = []
         for _ in range(5 if n < len(runs) else 1):
             w = m_a.run_id.isin(rng.choice(runs, n, replace=False)).to_numpy()
@@ -153,10 +154,20 @@ def other_app(f, X, m):
     """Train on one app, predict the other: the hardest test of whether the model works on an app it has never seen. All runs of both apps."""
     y, base, out = m.heap_need_30s_mib.to_numpy(), f.need_now.to_numpy(), []
     for app in ("keywords", "sessions"):
-        a, b = (m.app != app).to_numpy(), ((m.app == app) & (m.kind == "mixed")).to_numpy()
+        a, b = ((m.app != app) & (m.set != "new")).to_numpy(), ((m.app == app) & (m.kind == "mixed")).to_numpy()
         p = base[b] * np.exp(fit(X[a], np.log(y[a] / base[a])).predict(X[b]))
         out.append(f"| {app} | {np.abs(y[b] - base[b]).mean():.0f} MiB | {np.abs(y[b] - f.need_now_max60[b]).mean():.0f} MiB | {np.abs(y[b] - p).mean():.0f} MiB |")
     return ["| Tested on (never trained on) | Same as now | Highest of last 60 s | LightGBM |", "|---|---|---|---|", *out]
+
+
+def by_traffic(m, oof):
+    """Errors in cross-validation per kind of traffic, and per setting of the varied runs: where does the model beat "same as now"?"""
+    y, names = m.heap_need_30s_mib, ("Same as now", "Linear model", "LightGBM")
+    e = pd.DataFrame({k: (y - oof[k]).abs() for k in names}).assign(need=y, kind=m.kind, app=m.app, setup=m.setup)
+    e["what"] = e.kind.map({"steady": "steady load", "mixed": "regular patterns (steps, spikes)", "varied": "random traffic"})
+    table = [*e[e.kind != "steady"].groupby(["what", "app"]), *((("random traffic, setting " + k[1], k[0]), g) for k, g in e[e.kind == "varied"].groupby(["app", "setup"]))]
+    return ["| Traffic | App | Need, average | " + " | ".join(names) + " |", "|---|---|---|" + "---|" * len(names),
+            *(f"| {what} | {app} | {g.need.mean():.0f} MiB | " + " | ".join(f"{g[k].mean():.0f} MiB" for k in names) + " |" for (what, app), g in table)]
 
 
 def split_info(m):
@@ -174,10 +185,11 @@ if __name__ == "__main__":
         oof, *_ = predictions(*a, a[0], a[1])
         rows, _ = compare(a[2], oof, y_a, oof, GAMMAS)
         p = a[0].need_now * np.exp(out_of_fold(a[0], np.log(y_a / a[0].need_now), a[2].group, fit))
-        raw = np.abs(y_a - p)[a[2].kind == "mixed"].mean()
+        raw = np.abs(y_a - p)[a[2].kind != "steady"].mean()
         (out / "cv.md").write_text("\n".join(["# Cross-validation on the training runs", "", f"Split: {split_info(m)}. The test runs aren't used here. {FOLDS} folds, whole setups left out.",
                                    "The fixed margins are learned from these same rows, so their 1% is by construction; the test runs show the real rate.", "", *markdown(rows), "",
-                                   f"The same LightGBM with inputs in MiB, CPUs and requests instead of ratios: error {raw:.0f} MiB under changing load."]) + "\n")
+                                   f"The same LightGBM with inputs in MiB, CPUs and requests instead of ratios: error {raw:.0f} MiB under changing load.", "",
+                                   "## Where the model is better: average error per kind of traffic", "", *by_traffic(a[2], oof)]) + "\n")
         print((out / "cv.md").read_text())
         sys.exit()
     b = pick((m.set == "test").to_numpy())
@@ -188,7 +200,7 @@ if __name__ == "__main__":
     for i in range(300):
         model.predict(b[1].iloc[[i]], num_threads=1)
     each = (time.perf_counter() - start) / 300 * 1000
-    lines = ["# Heap need model on the test runs", "", f"Split by setup (ml/split.csv): {split_info(m)}. Every choice was made in cross-validation on the training runs (cv.md) and committed before this run.",
+    lines = ["# Heap need model on the test runs", "", f"Split by setup (ml/split.csv): {split_info(m)}. Every choice about the model was made in cross-validation on the training runs (cv.md) and committed before this run.",
              "Error: average distance between prediction and real need. Extra heap: how far the bound (prediction + margin) lies above the real need, on average. Target for \"too low\": 1%.", "",
              *markdown(rows), "", "## Against the fixed rules", "", *fixed_rules(b[2], ups[CHOSEN]), "", "## Memory outside the heap", "", *nonheap(a[0], a[2], b[0], b[2]), "",
              "## Learning curve", "", *learning_curve(*a, *b), "", "## Trained on one app, tested on the other", "", *other_app(f, X, m), "",

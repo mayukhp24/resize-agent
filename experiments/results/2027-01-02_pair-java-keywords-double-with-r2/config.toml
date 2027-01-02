@@ -1,0 +1,39 @@
+# High-traffic pair (CHECKLIST phase 6): java keywords, 335 -> 670 requests/s at 150 s, 2 -> 3 CPUs and GiB at 160 s, the program told about the resize (heap limit 75% of the new memory).
+# Made by scripts/run/make_pairs.py; change that, not this file. Rules fixed before the run: scripts/checks/pairs/compare.py.
+name = "pair-java-keywords-double-with"
+runtime = "java"
+warmup_s = 90
+duration_s = 360
+notes = "High-traffic pair: java keywords, 335 -> 670 requests/s, then 2 -> 3 CPUs and GiB, the program told about the resize (heap limit 75% of the new memory)."
+
+[app]
+pod = "scripts/run/apps/java-app.yaml"
+files = ["apps/java/pom.xml", "apps/java/src/main/resources/application.properties", "apps/java/src/main/java/app/TestApp.java", "apps/java/src/main/java/app/Settings.java", "apps/java/src/main/java/app/SplitMix64.java", "apps/java/src/main/java/app/Keywords.java", "apps/java/src/main/java/app/Sessions.java", "apps/java/src/main/java/app/Search.java", "apps/java/src/main/java/app/Rows.java"]
+port = 8080
+path = "/keywords"
+vars = {APP_ARGS = "app=keywords docs=1000 words=10000 vocab=50000", UNCOMMIT_DELAY = "10"}
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"
+
+[start]
+xmx = "3Gi"            # the resize ceiling (D-002)
+softmax = "1Gi"
+
+[load]
+rate = 335
+connections = 20
+
+[[load.step]]
+at_s = 150
+for_s = 210
+rate = 335
+connections = 20
+
+[[event]]
+at_s = 160
+cpu = "3"
+memory = "3Gi"
+knob_share = 0.75

@@ -14,6 +14,27 @@ Newest entry at the top. One entry per experiment, failure or fix. Copy the temp
 
 ---
 
+## 2027-01-02: 24 high-traffic pair runs: Python gains, Java's keyword finder is killed for memory  (Claude, for Mayukh)
+- **Goal:** does telling the program about a resize pay off when the pod is really short of CPU or memory (D-029)?
+- **What we ran:** `scripts/run/campaigns/pairs.txt` on the laptop, 10:34 to about 13:50 IST, unattended. Judged by `scripts/checks/pairs/compare.py 2027-01-02`, as fixed before.
+- **Result:** Python's keyword finder answers 16% more at double traffic when told; at 1.4 times its p99 is 1.9 ms lower, just under the 2 ms the rule asks; Java's session store shows no difference ([summary](../experiments/results/2027-01-02_pairs/summary.md)).
+- **Problem / failure:** all 6 runs of Java's keyword finder at double traffic ended with the pod killed for memory, 2 to 3 s after the rise and 7 s before the resize, so this case has no verdict ([last seconds](../experiments/results/2027-01-02_pairs/killed.md), `scripts/checks/pairs/killed.py`).
+  The heap ran through its 1 GiB soft limit to the pod's 2 GiB, because `-Xmx` is set to 3 GiB for the later size.
+- **Workaround / fix:** none yet. It belongs to the Java agent's design (CHECKLIST, phase 7).
+- **Next:** the plan for the Java agent.
+
+## 2027-01-02: 36 varied Java runs, and the model trained with them  (Claude, for Mayukh)
+- **Goal:** does a model that has seen more app settings and random traffic cope better with new ones (D-030)?
+- **What we ran:** `scripts/run/campaigns/varied.txt` on the laptop, 03:05 to about 10:34 IST, all 36 ok, no failed requests. In the cloud: `scripts/dataset/build.py`, `ml/labels.py`, `ml/test_leakage.py` (672 cases, ok), `ml/compare_varied.py`, then `ml/train.py cv` and `test`.
+  The old rows of the dataset and the labels didn't change.
+- **Result:** rules 1 and 2 hold, rule 3 doesn't ([result](../experiments/results/2027-01-02_ml-varied/varied.md)). The new model is now in `ml/models/`.
+- **Problem / failure:**
+  - The model is no better than "same as now" on the new settings, and its margin there is large (269 MiB). Most of that comes from the random traffic ([table](../experiments/results/2027-01-02_ml-varied/cv.md)).
+  - The charger had no power from about 08:35 to 09:26 IST. The campaign waited between two runs; no run was cut.
+  - During `vr-sessions-java-lasting-r2` small commands ran on the laptop every 10 s by mistake. Its p99 is the same as the other run's of this setting (2.14 ms), so the run stays.
+- **Workaround / fix:** none needed for the runs. Quick tries in cross-validation, dropped, no results kept: predicting a high value instead of the average one, and a margin as a share of the prediction. Neither gave a clear gain.
+- **Next:** the plan for the Java agent.
+
 ## 2027-01-01: 36 varied Java runs prepared, not run  (Claude, for Mayukh)
 - **Goal:** more kinds of behaviour for the heap need model, because it has no gain on an app it wasn't trained on (D-027).
 - **What we ran:** nothing on the laptop. In the cloud: short tries of every new setting to size the rates; all 36 configs load with the run driver's own check; `scripts/dataset/build.py`, `ml/labels.py`, `ml/test_leakage.py` and

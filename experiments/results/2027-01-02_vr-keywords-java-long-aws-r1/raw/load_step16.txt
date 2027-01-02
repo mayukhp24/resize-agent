@@ -1,0 +1,83 @@
+Running 12s test @ http://10.244.0.188:8080/keywords
+  1 threads and 1 connections
+  Thread calibration: mean lat.: 22.341ms, rate sampling interval: 60ms
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency    18.25ms    5.26ms  26.72ms   66.67%
+    Req/Sec     5.16      7.48    16.00     67.74%
+  Latency Distribution (HdrHistogram - Recorded Latency)
+ 50.000%   15.11ms
+ 75.000%   24.51ms
+ 90.000%   25.55ms
+ 99.000%   26.74ms
+ 99.900%   26.74ms
+ 99.990%   26.74ms
+ 99.999%   26.74ms
+100.000%   26.74ms
+
+  Detailed Percentile spectrum:
+       Value   Percentile   TotalCount 1/(1-Percentile)
+
+      13.847     0.000000            1         1.00
+      13.847     0.100000            1         1.11
+      13.855     0.200000            2         1.25
+      13.863     0.300000            3         1.43
+      14.687     0.400000            4         1.67
+      15.111     0.500000            5         2.00
+      15.111     0.550000            5         2.22
+      16.151     0.600000            6         2.50
+      16.151     0.650000            6         2.86
+      24.511     0.700000            7         3.33
+      24.511     0.750000            7         4.00
+      24.511     0.775000            7         4.44
+      25.551     0.800000            8         5.00
+      25.551     0.825000            8         5.71
+      25.551     0.850000            8         6.67
+      25.551     0.875000            8         8.00
+      25.551     0.887500            8         8.89
+      26.735     0.900000            9        10.00
+      26.735     1.000000            9          inf
+#[Mean    =       18.252, StdDeviation   =        5.262]
+#[Max     =       26.720, Total count    =            9]
+#[Buckets =           27, SubBuckets     =         2048]
+----------------------------------------------------------
+
+  Latency Distribution (HdrHistogram - Uncorrected Latency (measured without taking delayed starts into account))
+ 50.000%   14.28ms
+ 75.000%   23.09ms
+ 90.000%   25.53ms
+ 99.000%   26.46ms
+ 99.900%   26.46ms
+ 99.990%   26.46ms
+ 99.999%   26.46ms
+100.000%   26.46ms
+
+  Detailed Percentile spectrum:
+       Value   Percentile   TotalCount 1/(1-Percentile)
+
+      13.631     0.000000            2         1.00
+      13.631     0.100000            2         1.11
+      13.631     0.200000            2         1.25
+      13.671     0.300000            3         1.43
+      13.807     0.400000            4         1.67
+      14.279     0.500000            5         2.00
+      14.279     0.550000            5         2.22
+      14.711     0.600000            6         2.50
+      14.711     0.650000            6         2.86
+      23.087     0.700000            7         3.33
+      23.087     0.750000            7         4.00
+      23.087     0.775000            7         4.44
+      25.535     0.800000            8         5.00
+      25.535     0.825000            8         5.71
+      25.535     0.850000            8         6.67
+      25.535     0.875000            8         8.00
+      25.535     0.887500            8         8.89
+      26.463     0.900000            9        10.00
+      26.463     1.000000            9          inf
+#[Mean    =       17.642, StdDeviation   =        5.293]
+#[Max     =       26.448, Total count    =            9]
+#[Buckets =           27, SubBuckets     =         2048]
+----------------------------------------------------------
+  61 requests in 12.06s, 26.68KB read
+Requests/sec:      5.06
+Transfer/sec:      2.21KB
+wrk2 itself: 0.00 s user, 0.00 s system, 12.07 s elapsed, 5984 KiB at most

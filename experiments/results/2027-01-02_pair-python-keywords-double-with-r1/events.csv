@@ -1,0 +1,9 @@
+time,event,knob
+1798866795.197,knob at start,2
+1798867038.001,load step on: +165 requests/s,
+1798867048.061,resize asked: 3 CPUs / 3Gi,
+1798867048.162,cpu limit applied: 3 CPUs,
+1798867048.162,memory limit applied: 3072 MiB,
+1798867048.262,knob asked: 3,
+1798867048.348,knob set,3
+1798867248.000,load step off: -165 requests/s,

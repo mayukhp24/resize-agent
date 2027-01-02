@@ -73,3 +73,5 @@ Dates are India time (IST). Keep each row to one line; the details go in `LOG.md
 | 2027-01-01 | 36 more Java runs prepared, not run yet: the two apps with 9 other settings, so the ML sees more kinds of behaviour; how they are judged is fixed beforehand | Mayukh | D-030, [varied.txt](../scripts/run/campaigns/varied.txt) |
 
 What comes next is in [STATUS.md](STATUS.md).
+| 2027-01-02 | 36 varied Java runs, all ok (dataset now 206 runs). Model trained again with them: better on settings it never saw (46 against 52 MiB off) and as good as before on the old test runs (23 against 24), but no better than "same as now" when the traffic is random (46 against 44), and it doesn't cope with a new app | Mayukh | [result](../experiments/results/2027-01-02_ml-varied/varied.md), D-030 |
+| 2027-01-02 | 24 high-traffic runs: telling the program about the resize gives Python 16% more answered requests at double traffic, makes no difference for Java's session store; Java's keyword finder was killed for memory before the resize in all 6 runs | Mayukh | [summary](../experiments/results/2027-01-02_pairs/summary.md), D-029 |

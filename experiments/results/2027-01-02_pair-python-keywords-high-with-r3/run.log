@@ -1,0 +1,20 @@
+13:32:01 Run 2027-01-02_pair-python-keywords-high-with-r3: python, 90 s warmup + 360 s, 1 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_pair-python-keywords-high-with-r3
+13:32:01 Deploying run-python (2 CPUs / 2Gi)
+13:32:07 [event] knob at start: 2
+13:32:09 Load: 165 requests/s, 10 connections, 90 s warmup + 360 s measured; t = 0 at 13:33:40
+13:32:09 Load steps: 1 more wrk2 runs on top of the base load, from 66 to 66 requests/s each
+13:36:09 [event] load step on: +66 requests/s
+13:36:19 Event at t = 160 s: cpu 3, memory 3Gi, knob 3
+13:36:20 [event] resize asked: 3 CPUs / 3Gi
+13:36:20 [event] cpu limit applied: 3 CPUs
+13:36:20 [event] memory limit applied: 3072 MiB
+13:36:20 [event] knob asked: 3
+13:36:20 [event] knob set: 3
+13:39:39 [event] load step off: -66 requests/s
+456 rows in cgroup.csv
+456 rows in host.csv
+457 rows in workers.csv
+13:39:45 Collecting the app's log and the pod's state
+13:39:45 Removing the app
+13:39:45 Done. Status: ok
+13:39:45 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_pair-python-keywords-high-with-r3

@@ -1,0 +1,17 @@
+12:03:53 Run 2027-01-02_pair-java-sessions-double-without-r2: java, 90 s warmup + 360 s, 1 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_pair-java-sessions-double-without-r2
+12:03:53 Deploying run-java (2 CPUs / 2Gi)
+12:04:00 [event] knob at start: 1024
+12:04:02 Load: 600 requests/s, 50 connections, 90 s warmup + 360 s measured; t = 0 at 12:05:33
+12:04:02 Load steps: 1 more wrk2 runs on top of the base load, from 600 to 600 requests/s each
+12:08:03 [event] load step on: +600 requests/s
+12:08:12 Event at t = 160 s: cpu 3, memory 3Gi
+12:08:13 [event] resize asked: 3 CPUs / 3Gi
+12:08:13 [event] cpu limit applied: 3 CPUs
+12:08:13 [event] memory limit applied: 3072 MiB
+12:11:32 [event] load step off: -600 requests/s
+457 rows in cgroup.csv
+457 rows in host.csv
+12:11:38 Collecting the app's log and the pod's state
+12:11:38 Removing the app
+12:11:38 Done. Status: ok
+12:11:38 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_pair-java-sessions-double-without-r2

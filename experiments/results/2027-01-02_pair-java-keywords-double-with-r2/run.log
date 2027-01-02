@@ -1,0 +1,23 @@
+12:30:07 Run 2027-01-02_pair-java-keywords-double-with-r2: java, 90 s warmup + 360 s, 1 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_pair-java-keywords-double-with-r2
+12:30:07 Deploying run-java (2 CPUs / 2Gi)
+12:30:16 [event] knob at start: 1024
+12:30:18 Load: 335 requests/s, 20 connections, 90 s warmup + 360 s measured; t = 0 at 12:31:49
+12:30:18 Load steps: 1 more wrk2 runs on top of the base load, from 335 to 335 requests/s each
+12:34:18 [event] load step on: +335 requests/s
+245 rows in cgroup.csv
+Traceback (most recent call last):
+  File "/home/mayukh24/resize-agent/scripts/monitoring/gc_cpu.py", line 27, in <module>
+    for t in Path(f"/proc/{pids[0]}/task").iterdir():
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 837, in iterdir
+    with os.scandir(root_dir) as scandir_it:
+         ~~~~~~~~~~^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/223242/task'
+12:34:28 Event at t = 160 s: cpu 3, memory 3Gi, knob_share 0.75
+12:34:29 [event] resize asked: 3 CPUs / 3Gi
+12:34:29 FAILED: [Errno 2] No such file or directory: '/sys/fs/cgroup/kubepods.slice/kubepods-poddb9aa7e3_2a6f_4922_a8fd_de0e1658f06a.slice/cri-containerd-a64999f0e3717914cf400ea2939774e6ac71cdb7c6eabc19f9601408d76bea25.scope/cpu.max'. Cleaning up, please wait.
+253 rows in host.csv
+12:34:30 Collecting the app's log and the pod's state
+12:34:30 Removing the app
+12:34:30 Done. Status: failed: [Errno 2] No such file or directory: '/sys/fs/cgroup/kubepods.slice/kubepods-poddb9aa7e3_2a6f_4922_a8fd_de0e1658f06a.slice/cri-containerd-a64999f0e3717914cf400ea2939774e6ac71cdb7c6eabc19f9601408d76bea25.scope/cpu.max'; Java's GC log could not be read (the pod has ended?); the app did not survive the run: Failed, 0 restarts, ended: OOMKilled; merge failed: no load data in raw/load_1s.csv
+12:34:30 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_pair-java-keywords-double-with-r2

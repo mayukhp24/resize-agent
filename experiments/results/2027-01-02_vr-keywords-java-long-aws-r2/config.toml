@@ -1,0 +1,118 @@
+# Varied Java run (D-030): keywords, long documents: few big requests, garbage in bursts. Made by scripts/run/make_varied.py; change that, not this file.
+# Level from t = 0 (start s, share of R = 16 requests/s), drawn at random from a fixed seed: 0 s 2/3, 13 s 1, 34 s 1.2, 81 s 1/3, 141 s 1, 170 s 1/3, 191 s 1.2, 259 s 1/3, 297 s 1, 307 s 1.2, 330 s 1, 392 s 1/3, 440 s 2/3.
+# Pod: AWS size (D-011: 400m -> 800m -> 400m CPUs, 1 -> 2 -> 1 GiB) at 160 and 320 s, heap limit following each resize.
+name = "vr-keywords-java-long-aws-2"
+runtime = "java"
+warmup_s = 90
+duration_s = 480
+notes = "Varied Java run for the ML (D-030): keywords, long (long documents: few big requests, garbage in bursts), R = 16 requests/s, traffic 2; AWS size (D-011: 400m -> 800m -> 400m CPUs, 1 -> 2 -> 1 GiB)."
+
+[app]
+pod = "scripts/run/apps/java-app.yaml"
+files = ["apps/java/pom.xml", "apps/java/src/main/resources/application.properties", "apps/java/src/main/java/app/TestApp.java", "apps/java/src/main/java/app/Settings.java", "apps/java/src/main/java/app/SplitMix64.java", "apps/java/src/main/java/app/Keywords.java", "apps/java/src/main/java/app/Sessions.java", "apps/java/src/main/java/app/Search.java", "apps/java/src/main/java/app/Rows.java"]
+port = 8080
+path = "/keywords"
+vars = {APP_ARGS = "app=keywords docs=500 words=40000 vocab=50000", UNCOMMIT_DELAY = "10"}
+
+[pod]
+cpu = "400m"
+memory = "1Gi"
+cores = "0,2"
+
+[start]
+xmx = "2Gi"            # the resize ceiling (D-002)
+softmax = "512Mi"
+
+[load]
+rate = 5            # base: R/3
+connections = 1
+
+[[load.step]]
+at_s = -90
+for_s = 90
+rate = 5
+connections = 1
+
+[[load.step]]
+at_s = -90
+for_s = 171
+rate = 5
+connections = 1
+
+[[load.step]]
+at_s = 13
+for_s = 68
+rate = 5
+connections = 1
+
+[[load.step]]
+at_s = 34
+for_s = 47
+rate = 3
+connections = 1
+
+[[load.step]]
+at_s = 141
+for_s = 29
+rate = 5
+connections = 1
+
+[[load.step]]
+at_s = 141
+for_s = 29
+rate = 5
+connections = 1
+
+[[load.step]]
+at_s = 191
+for_s = 68
+rate = 3
+connections = 1
+
+[[load.step]]
+at_s = 191
+for_s = 68
+rate = 5
+connections = 1
+
+[[load.step]]
+at_s = 191
+for_s = 68
+rate = 5
+connections = 1
+
+[[load.step]]
+at_s = 297
+for_s = 95
+rate = 5
+connections = 1
+
+[[load.step]]
+at_s = 297
+for_s = 95
+rate = 5
+connections = 1
+
+[[load.step]]
+at_s = 307
+for_s = 23
+rate = 3
+connections = 1
+
+[[load.step]]
+at_s = 440
+for_s = 40
+rate = 5
+connections = 1
+
+[[event]]
+at_s = 160
+cpu = "800m"
+memory = "2Gi"
+knob_share = 0.75
+
+[[event]]
+at_s = 320
+cpu = "400m"
+memory = "1Gi"
+knob = "512Mi"

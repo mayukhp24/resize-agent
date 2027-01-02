@@ -1,0 +1,49 @@
+08:13:59 Run 2027-01-02_vr-sessions-java-brief-r2: java, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_vr-sessions-java-brief-r2
+08:13:59 Deploying run-java (2 CPUs / 2Gi)
+08:14:06 [event] knob at start: 1024
+08:14:08 Load: 600 requests/s, 25 connections, 90 s warmup + 480 s measured; t = 0 at 08:15:39
+08:14:08 Load steps: 13 more wrk2 runs on top of the base load, from 360 to 600 requests/s each
+08:14:08 [event] load step on: +600 requests/s
+08:14:09 [event] load step on: +600 requests/s
+08:15:38 [event] load step on: +360 requests/s
+08:16:13 [event] load step off: -600 requests/s
+08:16:13 [event] load step off: -600 requests/s
+08:16:13 [event] load step off: -360 requests/s
+08:16:45 [event] load step on: +600 requests/s
+08:17:02 [event] load step off: -600 requests/s
+08:17:46 [event] load step on: +360 requests/s
+08:17:47 [event] load step on: +600 requests/s
+08:17:47 [event] load step on: +600 requests/s
+08:18:18 Event at t = 160 s: cpu 3, memory 3Gi, knob_share 0.75
+08:18:19 [event] resize asked: 3 CPUs / 3Gi
+08:18:19 [event] cpu limit applied: 3 CPUs
+08:18:19 [event] memory limit applied: 3072 MiB
+08:18:19 [event] knob asked: 2304 MiB
+08:18:19 [event] knob set: 2304
+08:18:29 [event] load step off: -360 requests/s
+08:18:54 [event] load step on: +360 requests/s
+08:19:19 [event] load step off: -360 requests/s
+08:20:00 [event] load step off: -600 requests/s
+08:20:10 [event] load step on: +360 requests/s
+08:20:11 [event] load step on: +600 requests/s
+08:20:58 Event at t = 320 s: cpu 2, memory 2Gi, knob 1Gi
+08:20:59 [event] knob asked: 1024 MiB
+08:20:59 [event] knob set: 1024
+08:20:59 [event] resize asked: 2 CPUs / 2Gi
+08:20:59 [event] cpu limit applied: 2 CPUs
+08:20:59 [event] memory limit applied: 2048 MiB
+08:21:08 [event] load step off: -600 requests/s
+08:21:08 [event] load step off: -360 requests/s
+08:21:08 [event] load step off: -600 requests/s
+08:21:39 [event] load step on: +600 requests/s
+08:21:54 [event] load step off: -600 requests/s
+08:22:27 [event] load step on: +600 requests/s
+08:23:03 [event] load step on: +600 requests/s
+08:23:24 [event] load step off: -600 requests/s
+08:23:38 [event] load step off: -600 requests/s
+579 rows in cgroup.csv
+579 rows in host.csv
+08:23:46 Collecting the app's log and the pod's state
+08:23:46 Removing the app
+08:23:46 Done. Status: ok
+08:23:46 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_vr-sessions-java-brief-r2

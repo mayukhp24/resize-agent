@@ -1,0 +1,45 @@
+09:36:50 Run 2027-01-02_vr-sessions-java-big-aws-r2: java, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_vr-sessions-java-big-aws-r2
+09:36:50 Deploying run-java (400m CPUs / 1Gi)
+09:37:15 [event] knob at start: 512
+09:37:17 Load: 50 requests/s, 4 connections, 90 s warmup + 480 s measured; t = 0 at 09:38:48
+09:37:17 Load steps: 11 more wrk2 runs on top of the base load, from 30 to 50 requests/s each
+09:37:17 [event] load step on: +50 requests/s
+09:37:18 [event] load step on: +50 requests/s
+09:39:35 [event] load step off: -50 requests/s
+09:39:35 [event] load step off: -50 requests/s
+09:39:46 [event] load step on: +30 requests/s
+09:39:47 [event] load step on: +50 requests/s
+09:39:47 [event] load step on: +50 requests/s
+09:40:44 [event] load step off: -30 requests/s
+09:41:27 Event at t = 160 s: cpu 800m, memory 2Gi, knob_share 0.75
+09:41:28 [event] resize asked: 800m CPUs / 2Gi
+09:41:28 [event] cpu limit applied: 0.8 CPUs
+09:41:28 [event] memory limit applied: 2048 MiB
+09:41:28 [event] knob asked: 1536 MiB
+09:41:28 [event] knob set: 1536
+09:41:38 [event] load step on: +30 requests/s
+09:41:50 [event] load step off: -30 requests/s
+09:42:02 [event] load step off: -50 requests/s
+09:42:17 [event] load step off: -50 requests/s
+09:42:28 [event] load step on: +50 requests/s
+09:42:29 [event] load step on: +50 requests/s
+09:42:42 [event] load step off: -50 requests/s
+09:43:01 [event] load step on: +50 requests/s
+09:44:07 Event at t = 320 s: cpu 400m, memory 1Gi, knob 512Mi
+09:44:07 [event] knob asked: 512 MiB
+09:44:08 [event] knob set: 512
+09:44:08 [event] resize asked: 400m CPUs / 1Gi
+09:44:08 [event] cpu limit applied: 0.4 CPUs
+09:44:08 [event] memory limit applied: 1024 MiB
+09:44:17 [event] load step off: -50 requests/s
+09:44:57 [event] load step on: +50 requests/s
+09:45:56 [event] load step on: +30 requests/s
+09:46:47 [event] load step off: -50 requests/s
+09:46:47 [event] load step off: -50 requests/s
+09:46:47 [event] load step off: -30 requests/s
+575 rows in cgroup.csv
+575 rows in host.csv
+09:46:51 Collecting the app's log and the pod's state
+09:46:51 Removing the app
+09:46:51 Done. Status: ok
+09:46:51 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_vr-sessions-java-big-aws-r2

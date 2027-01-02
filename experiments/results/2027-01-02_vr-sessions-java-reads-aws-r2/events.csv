@@ -1,0 +1,28 @@
+time,event,knob
+1798853245.846,knob at start,512
+1798853248.001,load step on: +67 requests/s,
+1798853248.001,load step on: +67 requests/s,
+1798853370.001,load step on: +40 requests/s,
+1798853397.000,load step off: -67 requests/s,
+1798853397.000,load step off: -40 requests/s,
+1798853446.001,load step on: +40 requests/s,
+1798853446.001,load step on: +67 requests/s,
+1798853498.068,resize asked: 800m CPUs / 2Gi,
+1798853498.168,cpu limit applied: 0.8 CPUs,
+1798853498.168,memory limit applied: 2048 MiB,
+1798853498.269,knob asked: 1536 MiB,
+1798853498.853,knob set,1536
+1798853516.000,load step off: -40 requests/s,
+1798853516.000,load step off: -67 requests/s,
+1798853579.001,load step on: +67 requests/s,
+1798853602.000,load step off: -67 requests/s,
+1798853638.000,load step off: -67 requests/s,
+1798853658.000,knob asked: 512 MiB,
+1798853658.543,knob set,512
+1798853658.592,resize asked: 400m CPUs / 1Gi,
+1798853658.692,cpu limit applied: 0.4 CPUs,
+1798853658.692,memory limit applied: 1024 MiB,
+1798853668.001,load step on: +67 requests/s,
+1798853713.001,load step on: +67 requests/s,
+1798853732.000,load step off: -67 requests/s,
+1798853818.000,load step off: -67 requests/s,

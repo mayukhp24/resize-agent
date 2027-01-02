@@ -517,6 +517,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   - **ACI against a fixed margin:** about equal under changing load on the test runs (109 and 111 MiB extra, too low in 1.2% and 0.2%); under steady load ACI needs 72 MiB instead of 109. In cross-validation the fixed margin's worst run was
     too low in 16.8% of its seconds, ACI's in 3.8%. ACI stays.
 - **Limits:**
+  - **Random traffic** (2027-01-02, D-030; `ml/models/` is now the model trained with the varied runs too): the halved error holds for the regular patterns only. With random jumps the model is hardly better than "same as now" (28 against 28 MiB and 32 against 36, [cross-validation](../experiments/results/2027-01-02_ml-varied/cv.md)).
   - **An app it has never seen:** trained on one app and tested on the other, it is no better than "same as now" (45 against 44 MiB, 47 against 47). Two apps are too few to learn what holds for every app. The mixed app (D-005) may show no
     gain from the ML; ACI still protects it. More kinds of Java apps or app settings in training would help, more repeats wouldn't: the error hardly falls after 15 runs.
   - Most of the gain is in the session store (30 MiB off against 91 in the normal-size pod); for the keyword finder it is small (36 against 40).
@@ -551,7 +552,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Status:** active
 
 ## D-029: High-traffic pairs: the same traffic rise and resize, with and without telling the program  (2027-01-01)
-- **Decision (proposed):** 4 cases, each with the program left alone and told, 3 rounds: 24 runs, about 4 hours (`scripts/run/make_pairs.py`, list `pairs.txt`). In every run the pilot's rate R holds until
+- **Decision:** 4 cases, each with the program left alone and told, 3 rounds: 24 runs, about 4 hours (`scripts/run/make_pairs.py`, list `pairs.txt`). In every run the pilot's rate R holds until
   t = 150 s, then the traffic rises; the pod grows from 2 to 3 CPUs and GiB at 160 s; measured from 280 to 360 s. "Told" is done by the run scripts, a stand-in for the agent.
 
   | Case | Traffic after the rise | Deciding number | Expected before the run |
@@ -565,7 +566,15 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   2 ms, answered requests by more than 2%. One deciding number per case. All four results are reported, also if the change brings nothing.
 - **Alternatives considered:** high traffic from the start (an overloaded pod then builds up a queue for minutes, which hides the effect of the resize); adding Go (it adapts by itself, D-015); the AWS-size pod (later, if these show an effect).
 - **Limits:** the cases were chosen because the pod should be short in them, so they show what the change can bring, not what it brings on average. One resize up, three repeats. The agent's own cost isn't in it.
-- **Status:** prepared, not run; waits for Mayukh's go
+- **Result** (2027-01-02, [summary](../experiments/results/2027-01-02_pairs/summary.md)), 18 of 24 runs usable:
+  - Python keyword finder, double traffic: **better when told**, 330.0 against 284.6 answered requests per second (+16%). Left alone it can't keep up, and its p99 is about 29 s against 10.5 ms.
+  - Python keyword finder, 1.4 times the traffic: p99 11.56 against 9.68 ms. By the rule that is no difference that counts: 1.9 ms, and 2 was asked.
+  - Java session store, double traffic: no difference, p99 1.92 against 1.94 ms. The guess that outgrowing the old heap limit would hurt was wrong: cleanups used three times the CPU (0.043 against 0.014 CPUs), but there was CPU to spare.
+  - Java keyword finder, double traffic: **no verdict, all 6 pods were killed for memory** 2 to 3 seconds after the rise, before the resize, told or not ([last seconds](../experiments/results/2027-01-02_pairs/killed.md)).
+    The 2 CPUs were used up, cleanups couldn't keep up, and the heap went from 950 MiB through its 1 GiB soft limit to about 1.8 GiB. `SoftMaxHeapSize` is only a wish, and `-Xmx` is set to the later size of 3 GiB (D-002), so nothing stops the heap before the pod's 2 GiB.
+- **What follows for the agent:** a Java pod whose `-Xmx` is above its memory limit can be killed by a traffic jump, and an agent that decides once a second has 2 to 3 seconds to act. Its design (phase 7) has to deal with that.
+  Tried in the cloud the same day ([tries](../experiments/results/2027-01-02_memory-kill-cloud/meta.md)): a lower soft limit or a second cleanup thread doesn't stop the kill, a hard limit (`-Xmx` 1.6 GiB) does.
+- **Status:** done
 
 ## D-030: 36 more Java runs with other app settings, so the ML sees more kinds of behaviour  (2027-01-01)
 - **Decision:** the two training apps run once more, each with 4 or 5 other settings, in both pod sizes, with 2 random traffics each: 9 × 2 × 2 = 36 runs, about 6 h 30 min, one night
@@ -579,7 +588,7 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
   | Keyword finder | **long (test only)** | 40,000 words a document: few big requests, garbage in bursts |
   | Session store | small | sessions of 2 KiB, not 16: many requests |
   | Session store | big | sessions of 64 KiB, kept 20 s |
-  | Session store | reads | 400 sessions read per request, not 4, kept 30 s: busy CPU and moving data |
+  | Session store | reads | 400 sessions read per request, not 4, kept 30 s: more CPU and moving data (on the laptop about 30% of the CPU, less than planned) |
   | Session store | **brief (test only)** | sessions kept 10 s, not 60: the data follows the traffic quickly |
   | Session store | lasting | sessions kept 120 s: the data follows the traffic slowly |
 - **Why:** trained on one app the model is no better than "same as now" on the other (D-027). Each app has one setting in the dataset, so the model knows two kinds of behaviour: data in use that never moves, and data in use
@@ -592,4 +601,16 @@ Design choices and why. Add a new entry rather than editing an old one; mark sup
 - **Alternatives considered:** a third training app that mixes CPU and memory (too close to the held-out app, D-005); more repeats (no gain expected); leaving the weak point as a limit (possible, if this brings nothing).
 - **Limits:** it may not help: they are still the same two apps. One run per setting, size and traffic, so these runs are for the ML, not for comparing latency. The settings were sized with short tries in the cloud, so the first
   runs on the laptop have to be checked by hand. Nothing was taken from the held-out search app.
-- **Status:** prepared, not run; waits for Mayukh's go
+- **Result** (2027-01-02, [the rules](../experiments/results/2027-01-02_ml-varied/varied.md), [new model](../experiments/results/2027-01-02_ml-varied/summary.md)): all 36 runs ok. **Rules 1 and 2 hold, rule 3 doesn't.** So the model trained on all 62 training runs is used from now on, and we don't say that it copes with new apps.
+
+  | Tested on | Same as now | Model before | Model after |
+  |---|---|---|---|
+  | New settings (8 runs) | 44.4 MiB off | 51.9 | **46.4** |
+  | Old changing-load test runs | 47.7 | 24.1 | **23.3** |
+  | Keyword finder, trained on the session store | 43.8 | 44.9 | 41.8 |
+  | Session store, trained on the keyword finder | 47.1 | 47.0 | 68.6 |
+- **What the rules didn't ask, and we report:**
+  - On the new settings the new model is better than the old one, but **not better than "same as now"** (46.4 against 44.4 MiB). Its margin is large there, 269 MiB against 165, and it is too low in 3.0% of the seconds (4.2% for "same as now"; target 1%).
+  - On the old test runs it is too low in 2.0% of the changing-load seconds, before 1.2%. Over all test seconds 1.2%, before 0.7%.
+  - **The reason is the traffic more than the app.** In cross-validation the model is 24 to 28 MiB off with regular patterns ("same as now": 39 to 50), and 28 to 32 with random traffic ("same as now": 28 to 36) ([table](../experiments/results/2027-01-02_ml-varied/cv.md)). A random jump can't be foreseen from the past.
+- **Status:** done
