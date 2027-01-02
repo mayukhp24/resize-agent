@@ -1,0 +1,59 @@
+04:00:08 Run 2027-01-02_vr-sessions-java-small-aws-r1: java, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_vr-sessions-java-small-aws-r1
+04:00:08 Deploying run-java (400m CPUs / 1Gi)
+04:00:32 [event] knob at start: 512
+04:00:34 Load: 400 requests/s, 25 connections, 90 s warmup + 480 s measured; t = 0 at 04:02:05
+04:00:34 Load steps: 18 more wrk2 runs on top of the base load, from 240 to 400 requests/s each
+04:00:34 [event] load step on: +400 requests/s
+04:00:35 [event] load step on: +400 requests/s
+04:02:04 [event] load step on: +240 requests/s
+04:02:29 [event] load step off: -400 requests/s
+04:02:29 [event] load step off: -240 requests/s
+04:02:50 [event] load step on: +240 requests/s
+04:02:51 [event] load step on: +400 requests/s
+04:03:52 [event] load step off: -240 requests/s
+04:04:34 [event] load step off: -400 requests/s
+04:04:44 Event at t = 160 s: cpu 800m, memory 2Gi, knob_share 0.75
+04:04:45 [event] resize asked: 800m CPUs / 2Gi
+04:04:45 [event] cpu limit applied: 0.8 CPUs
+04:04:45 [event] memory limit applied: 2048 MiB
+04:04:45 [event] knob asked: 1536 MiB
+04:04:45 [event] knob set: 1536
+04:04:54 [event] load step off: -400 requests/s
+04:05:05 [event] load step on: +240 requests/s
+04:05:06 [event] load step on: +400 requests/s
+04:05:06 [event] load step on: +400 requests/s
+04:05:47 [event] load step off: -240 requests/s
+04:05:47 [event] load step off: -400 requests/s
+04:05:47 [event] load step off: -400 requests/s
+04:06:07 [event] load step on: +400 requests/s
+04:06:43 [event] load step on: +240 requests/s
+04:06:44 [event] load step on: +400 requests/s
+04:07:01 [event] load step off: -240 requests/s
+04:07:01 [event] load step off: -400 requests/s
+04:07:24 Event at t = 320 s: cpu 400m, memory 1Gi, knob 512Mi
+04:07:24 [event] knob asked: 512 MiB
+04:07:25 [event] knob set: 512
+04:07:25 [event] resize asked: 400m CPUs / 1Gi
+04:07:25 [event] cpu limit applied: 0.4 CPUs
+04:07:25 [event] memory limit applied: 1024 MiB
+04:07:34 [event] load step on: +240 requests/s
+04:07:35 [event] load step on: +400 requests/s
+04:07:54 [event] load step off: -240 requests/s
+04:07:54 [event] load step off: -400 requests/s
+04:08:12 [event] load step off: -400 requests/s
+04:09:02 [event] load step on: +240 requests/s
+04:09:03 [event] load step on: +400 requests/s
+04:09:03 [event] load step on: +400 requests/s
+04:09:26 [event] load step off: -240 requests/s
+04:09:26 [event] load step off: -400 requests/s
+04:09:26 [event] load step off: -400 requests/s
+04:09:46 [event] load step on: +400 requests/s
+04:09:47 [event] load step on: +400 requests/s
+04:10:04 [event] load step off: -400 requests/s
+04:10:04 [event] load step off: -400 requests/s
+578 rows in cgroup.csv
+578 rows in host.csv
+04:10:11 Collecting the app's log and the pod's state
+04:10:11 Removing the app
+04:10:11 Done. Status: ok
+04:10:11 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_vr-sessions-java-small-aws-r1

@@ -1,0 +1,142 @@
+# Varied Java run (D-030): keywords, 4 times the documents (2 times at AWS size): much data in use, and garbage. Made by scripts/run/make_varied.py; change that, not this file.
+# Level from t = 0 (start s, share of R = 300 requests/s), drawn at random from a fixed seed: 0 s 1.2, 52 s 1/3, 111 s 1.2, 126 s 1/3, 141 s 2/3, 170 s 1/3, 193 s 1, 221 s 1.2, 239 s 2/3, 252 s 1.2, 266 s 2/3, 330 s 1/3, 345 s 1, 374 s 1/3, 448 s 1.2.
+# Pod: 2 -> 3 -> 2 CPUs and GiB at 160 and 320 s, heap limit following each resize.
+name = "vr-keywords-java-many-2"
+runtime = "java"
+warmup_s = 90
+duration_s = 480
+notes = "Varied Java run for the ML (D-030): keywords, many (4 times the documents (2 times at AWS size): much data in use, and garbage), R = 300 requests/s, traffic 2; 2 -> 3 -> 2 CPUs and GiB."
+
+[app]
+pod = "scripts/run/apps/java-app.yaml"
+files = ["apps/java/pom.xml", "apps/java/src/main/resources/application.properties", "apps/java/src/main/java/app/TestApp.java", "apps/java/src/main/java/app/Settings.java", "apps/java/src/main/java/app/SplitMix64.java", "apps/java/src/main/java/app/Keywords.java", "apps/java/src/main/java/app/Sessions.java", "apps/java/src/main/java/app/Search.java", "apps/java/src/main/java/app/Rows.java"]
+port = 8080
+path = "/keywords"
+vars = {APP_ARGS = "app=keywords docs=4000 words=10000 vocab=50000", UNCOMMIT_DELAY = "10"}
+
+[pod]
+cpu = "2"
+memory = "2Gi"
+cores = "0,2,4,6"
+
+[start]
+xmx = "3Gi"            # the resize ceiling (D-002)
+softmax = "1Gi"
+
+[load]
+rate = 100            # base: R/3
+connections = 7
+
+[[load.step]]
+at_s = -90
+for_s = 142
+rate = 100
+connections = 7
+
+[[load.step]]
+at_s = -90
+for_s = 142
+rate = 100
+connections = 7
+
+[[load.step]]
+at_s = 0
+for_s = 52
+rate = 60
+connections = 4
+
+[[load.step]]
+at_s = 111
+for_s = 15
+rate = 60
+connections = 4
+
+[[load.step]]
+at_s = 111
+for_s = 15
+rate = 100
+connections = 7
+
+[[load.step]]
+at_s = 111
+for_s = 15
+rate = 100
+connections = 7
+
+[[load.step]]
+at_s = 141
+for_s = 29
+rate = 100
+connections = 7
+
+[[load.step]]
+at_s = 193
+for_s = 46
+rate = 100
+connections = 7
+
+[[load.step]]
+at_s = 193
+for_s = 137
+rate = 100
+connections = 7
+
+[[load.step]]
+at_s = 221
+for_s = 18
+rate = 60
+connections = 4
+
+[[load.step]]
+at_s = 252
+for_s = 14
+rate = 60
+connections = 4
+
+[[load.step]]
+at_s = 252
+for_s = 14
+rate = 100
+connections = 7
+
+[[load.step]]
+at_s = 345
+for_s = 29
+rate = 100
+connections = 7
+
+[[load.step]]
+at_s = 345
+for_s = 29
+rate = 100
+connections = 7
+
+[[load.step]]
+at_s = 448
+for_s = 32
+rate = 60
+connections = 4
+
+[[load.step]]
+at_s = 448
+for_s = 32
+rate = 100
+connections = 7
+
+[[load.step]]
+at_s = 448
+for_s = 32
+rate = 100
+connections = 7
+
+[[event]]
+at_s = 160
+cpu = "3"
+memory = "3Gi"
+knob_share = 0.75
+
+[[event]]
+at_s = 320
+cpu = "2"
+memory = "2Gi"
+knob = "1Gi"

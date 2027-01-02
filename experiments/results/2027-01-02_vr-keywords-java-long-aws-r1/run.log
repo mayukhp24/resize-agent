@@ -1,0 +1,55 @@
+04:44:02 Run 2027-01-02_vr-keywords-java-long-aws-r1: java, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_vr-keywords-java-long-aws-r1
+04:44:02 Deploying run-java (400m CPUs / 1Gi)
+04:44:36 [event] knob at start: 512
+04:44:38 Load: 5 requests/s, 1 connections, 90 s warmup + 480 s measured; t = 0 at 04:46:09
+04:44:38 Load steps: 16 more wrk2 runs on top of the base load, from 3 to 5 requests/s each
+04:44:38 [event] load step on: +5 requests/s
+04:44:39 [event] load step on: +5 requests/s
+04:46:08 [event] load step on: +3 requests/s
+04:46:24 [event] load step off: -3 requests/s
+04:46:37 [event] load step off: -5 requests/s
+04:46:37 [event] load step off: -5 requests/s
+04:47:51 [event] load step on: +3 requests/s
+04:47:51 [event] load step on: +5 requests/s
+04:47:51 [event] load step on: +5 requests/s
+04:48:05 [event] load step off: -3 requests/s
+04:48:05 [event] load step off: -5 requests/s
+04:48:30 [event] load step on: +3 requests/s
+04:48:31 [event] load step on: +5 requests/s
+04:48:48 Event at t = 160 s: cpu 800m, memory 2Gi, knob_share 0.75
+04:48:49 [event] resize asked: 800m CPUs / 2Gi
+04:48:49 [event] cpu limit applied: 0.8 CPUs
+04:48:49 [event] memory limit applied: 2048 MiB
+04:48:49 [event] knob asked: 1536 MiB
+04:48:49 [event] knob set: 1536
+04:48:58 [event] load step off: -5 requests/s
+04:48:58 [event] load step off: -3 requests/s
+04:48:58 [event] load step off: -5 requests/s
+04:49:36 [event] load step on: +5 requests/s
+04:50:06 [event] load step off: -5 requests/s
+04:50:28 [event] load step on: +3 requests/s
+04:50:28 [event] load step on: +5 requests/s
+04:50:28 [event] load step on: +5 requests/s
+04:51:28 Event at t = 320 s: cpu 400m, memory 1Gi, knob 512Mi
+04:51:28 [event] knob asked: 512 MiB
+04:51:29 [event] knob set: 512
+04:51:29 [event] resize asked: 400m CPUs / 1Gi
+04:51:44 [event] load step off: -3 requests/s
+04:51:44 [event] load step off: -5 requests/s
+04:51:55 [event] load step on: +3 requests/s
+04:51:56 [event] load step on: +5 requests/s
+04:52:21 [event] memory limit applied: 1024 MiB
+04:52:21 [event] cpu limit applied: 0.4 CPUs
+04:52:27 [event] load step off: -3 requests/s
+04:52:27 [event] load step off: -5 requests/s
+04:52:41 [event] load step off: -5 requests/s
+04:53:56 [event] load step on: +5 requests/s
+04:53:57 [event] load step on: +5 requests/s
+04:54:09 [event] load step off: -5 requests/s
+04:54:09 [event] load step off: -5 requests/s
+575 rows in cgroup.csv
+575 rows in host.csv
+04:54:12 Collecting the app's log and the pod's state
+04:54:12 Removing the app
+04:54:12 Done. Status: ok
+04:54:12 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_vr-keywords-java-long-aws-r1

@@ -1,0 +1,43 @@
+04:22:03 Run 2027-01-02_vr-keywords-java-many-aws-r1: java, 90 s warmup + 480 s, 2 events. Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_vr-keywords-java-many-aws-r1
+04:22:03 Deploying run-java (400m CPUs / 1Gi)
+04:22:38 [event] knob at start: 512
+04:22:40 Load: 18 requests/s, 2 connections, 90 s warmup + 480 s measured; t = 0 at 04:24:11
+04:22:40 Load steps: 10 more wrk2 runs on top of the base load, from 11 to 18 requests/s each
+04:22:40 [event] load step on: +18 requests/s
+04:22:41 [event] load step on: +18 requests/s
+04:24:10 [event] load step off: -18 requests/s
+04:24:10 [event] load step off: -18 requests/s
+04:25:29 [event] load step on: +18 requests/s
+04:25:29 [event] load step on: +18 requests/s
+04:26:04 [event] load step off: -18 requests/s
+04:26:50 Event at t = 160 s: cpu 800m, memory 2Gi, knob_share 0.75
+04:26:51 [event] resize asked: 800m CPUs / 2Gi
+04:26:51 [event] cpu limit applied: 0.8 CPUs
+04:26:51 [event] memory limit applied: 2048 MiB
+04:26:51 [event] knob asked: 1536 MiB
+04:26:51 [event] knob set: 1536
+04:27:00 [event] load step on: +11 requests/s
+04:27:01 [event] load step on: +18 requests/s
+04:27:35 [event] load step off: -11 requests/s
+04:27:35 [event] load step off: -18 requests/s
+04:28:26 [event] load step off: -18 requests/s
+04:28:38 [event] load step on: +18 requests/s
+04:28:38 [event] load step on: +18 requests/s
+04:29:19 [event] load step off: -18 requests/s
+04:29:30 Event at t = 320 s: cpu 400m, memory 1Gi, knob 512Mi
+04:29:31 [event] knob asked: 512 MiB
+04:29:31 [event] knob set: 512
+04:29:31 [event] resize asked: 400m CPUs / 1Gi
+04:29:31 [event] cpu limit applied: 0.4 CPUs
+04:29:31 [event] memory limit applied: 1024 MiB
+04:29:40 [event] load step off: -18 requests/s
+04:29:52 [event] load step on: +18 requests/s
+04:30:13 [event] load step on: +18 requests/s
+04:31:31 [event] load step off: -18 requests/s
+04:32:10 [event] load step off: -18 requests/s
+575 rows in cgroup.csv
+575 rows in host.csv
+04:32:14 Collecting the app's log and the pod's state
+04:32:14 Removing the app
+04:32:14 Done. Status: ok
+04:32:14 Folder: /home/mayukh24/resize-agent/experiments/results/2027-01-02_vr-keywords-java-many-aws-r1
